@@ -8,7 +8,7 @@ import {
 } from '../types/fitness';
 
 export const EXERCISES = exercisesData as Exercise[];
-export const PLAN = planData as TrainingPlan;
+export const PLAN = planData as unknown as TrainingPlan;
 
 const exerciseMap = new Map<string, Exercise>(
     EXERCISES.map((ex) => [ex.id, ex])

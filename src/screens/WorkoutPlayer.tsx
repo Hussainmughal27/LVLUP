@@ -10,6 +10,7 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
+import { ExerciseAnimation } from '../components/ExerciseAnimation';
 import { RestTimer } from '../components/RestTimer';
 import { t } from '../i18n';
 import { storage } from '../storage';
@@ -61,6 +62,8 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
   const [weightDraft, setWeightDraft] = useState<string>('');
 
   const saveTimeoutRef = useRef<number | null>(null);
+  // true once the player is closed on purpose (finish / discard / save & exit)
+  const closedRef = useRef(false);
   const latestSessionRef = useRef<WorkoutSession>(initialSession);
   latestSessionRef.current = session;
 
@@ -132,6 +135,7 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
         window.clearTimeout(saveTimeoutRef.current);
       }
       saveTimeoutRef.current = window.setTimeout(() => {
+        saveTimeoutRef.current = null;
         storage.saveSession(nextSession).catch(() => {
           onStorageError();
         });
@@ -140,10 +144,16 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
     [onStorageError]
   );
 
+  // If the player is torn down mid-debounce (e.g. phone back button),
+  // write the latest state instead of losing the last change.
   useEffect(() => {
     return () => {
       if (saveTimeoutRef.current) {
         window.clearTimeout(saveTimeoutRef.current);
+        saveTimeoutRef.current = null;
+        if (!closedRef.current) {
+          void storage.saveSession(latestSessionRef.current).catch(() => {});
+        }
       }
     };
   }, []);
@@ -254,6 +264,7 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
   };
 
   const handleSaveAndExit = async () => {
+    closedRef.current = true;
     if (saveTimeoutRef.current) window.clearTimeout(saveTimeoutRef.current);
     try {
       await storage.saveSession(latestSessionRef.current);
@@ -264,6 +275,7 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
   };
 
   const handleDiscardSession = async () => {
+    closedRef.current = true;
     if (saveTimeoutRef.current) window.clearTimeout(saveTimeoutRef.current);
     try {
       await storage.deleteSession(session.id);
@@ -279,6 +291,7 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
   );
 
   const finalizeWorkout = async () => {
+    closedRef.current = true;
     if (saveTimeoutRef.current) window.clearTimeout(saveTimeoutRef.current);
     setTimerEndAt(null);
     const completed: WorkoutSession = {
@@ -370,7 +383,22 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
         {/* Exercise Title, Muscle Badge & Cues Button */}
         <section className="rounded-2xl border border-[#272733] bg-[#16161D] p-4">
           <div className="flex items-start justify-between gap-3">
-            <div>
+            <div className="flex min-w-0 flex-1 items-start gap-3">
+              {exerciseMeta?.media && (
+                <button
+                  type="button"
+                  onClick={() => onOpenExerciseDetail(exerciseMeta)}
+                  aria-label={t('player.cuesBtn')}
+                  className="h-[72px] w-[72px] shrink-0 rounded-xl border border-[#272733] active:opacity-80"
+                >
+                  <ExerciseAnimation
+                    variant="thumb"
+                    frames={exerciseMeta.media.frames}
+                    alt={exerciseMeta.name}
+                  />
+                </button>
+              )}
+              <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 {exerciseMeta && (
                   <span className="rounded-lg bg-[#C6FF3D]/15 px-2.5 py-0.5 text-xs font-bold text-[#C6FF3D]">
@@ -385,6 +413,7 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
               <h1 className="mt-2 text-xl font-black leading-tight text-[#F2F2F5]">
                 {exerciseMeta?.name ?? currentExerciseLog.exerciseId}
               </h1>
+              </div>
             </div>
 
             {exerciseMeta && (

@@ -1,46 +1,61 @@
 import React from 'react';
-import { CalendarDays, Flame, TrendingUp } from 'lucide-react';
+import {
+  CalendarDays,
+  Dumbbell,
+  House,
+  TrendingUp,
+  UserRound,
+} from 'lucide-react';
 import { t } from '../i18n';
-import { TabId } from '../types/fitness';
+import { navigate, RoutePath } from '../router';
 
-interface TabBarProps {
-    activeTab: TabId;
-    onSelectTab: (tab: TabId) => void;
-}
-
-const TABS: { id: Exclude<TabId, 'exercises'>; labelKey: string; Icon: React.FC<{ className?: string }> }[] = [
-    { id: 'today', labelKey: 'nav.today', Icon: Flame },
-    { id: 'plan', labelKey: 'nav.plan', Icon: CalendarDays },
-    { id: 'progress', labelKey: 'nav.progress', Icon: TrendingUp },
+const TABS: {
+  path: RoutePath;
+  labelKey: string;
+  Icon: React.FC<{ className?: string }>;
+}[] = [
+  { path: '/', labelKey: 'nav.home', Icon: House },
+  { path: '/plan', labelKey: 'nav.plan', Icon: CalendarDays },
+  { path: '/exercises', labelKey: 'nav.exercises', Icon: Dumbbell },
+  { path: '/progress', labelKey: 'nav.progress', Icon: TrendingUp },
+  { path: '/profile', labelKey: 'nav.profile', Icon: UserRound },
 ];
 
-export const TabBar: React.FC<TabBarProps> = ({ activeTab, onSelectTab }) => {
-    return (
-        <nav
-            aria-label="Primary Navigation"
-            className="fixed bottom-0 left-1/2 z-30 w-full max-w-[390px] -translate-x-1/2 border-t border-[#272733] bg-[#16161D]/95 px-3 py-2 backdrop-blur"
-        >
-            <div className="grid grid-cols-3 gap-2">
-                {TABS.map(({ id, labelKey, Icon }) => {
-                    const isActive = activeTab === id;
-                    return (
-                        <button
-                            key={id}
-                            type="button"
-                            onClick={() => onSelectTab(id)}
-                            className={`flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-2xl transition-colors ${isActive
-                                    ? 'bg-[#C6FF3D] text-[#0B0B0F]'
-                                    : 'text-[#8E8E9E] hover:text-[#F2F2F5] active:bg-[#1E1E28]'
-                                }`}
-                        >
-                            <Icon className="h-5 w-5 stroke-[2.25]" />
-                            <span className="text-xs font-bold tracking-wide">
-                                {t(labelKey)}
-                            </span>
-                        </button>
-                    );
-                })}
-            </div>
-        </nav>
-    );
-};
+export const TAB_PATHS = TABS.map((tab) => tab.path);
+
+export const TabBar: React.FC<{ current: RoutePath }> = ({ current }) => (
+  <nav
+    aria-label="Primary"
+    className="fixed bottom-0 left-1/2 z-30 w-full max-w-[390px] -translate-x-1/2 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+  >
+    <div className="grid grid-cols-5 px-1 pt-1.5 pb-1">
+      {TABS.map(({ path, labelKey, Icon }) => {
+        const active = current === path;
+        return (
+          <button
+            key={path}
+            type="button"
+            aria-current={active ? 'page' : undefined}
+            onClick={() => navigate(path)}
+            className="flex min-h-[56px] flex-col items-center justify-center gap-0.5"
+          >
+            <span
+              className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
+                active ? 'bg-accent/15 text-accent' : 'text-muted'
+              }`}
+            >
+              <Icon className="h-5 w-5" />
+            </span>
+            <span
+              className={`text-[10px] font-bold ${
+                active ? 'text-accent' : 'text-muted'
+              }`}
+            >
+              {t(labelKey)}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  </nav>
+);

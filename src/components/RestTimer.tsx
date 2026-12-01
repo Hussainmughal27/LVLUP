@@ -75,7 +75,7 @@ export const RestTimer: React.FC<RestTimerProps> = ({
   const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 
   return (
-    <div className="fixed bottom-0 left-1/2 z-40 w-full max-w-[390px] -translate-x-1/2 rounded-t-3xl border-t border-[#272733] bg-[#16161D] px-5 pt-4 pb-6 shadow-2xl">
+    <div className="anim-sheet fixed bottom-0 left-1/2 z-40 w-full max-w-[390px] -translate-x-1/2 rounded-t-3xl border-t border-[#272733] bg-[#16161D] px-5 pt-4 pb-6 shadow-2xl">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8E8E9E]">
           <Timer className="h-4 w-4 text-[#C6FF3D]" />

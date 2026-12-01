@@ -1,20 +1,79 @@
 @import "tailwindcss";
 
+/* ---------- Design tokens (single source of truth for new UI) ---------- */
+@theme {
+  --color-bg: #0b0b0f;
+  --color-surface: #16161d;
+  --color-elevated: #1e1e28;
+  --color-line: #272733;
+  --color-accent: #c6ff3d;
+  --color-accent-ink: #0b0b0f;
+  --color-ink: #f2f2f5;
+  --color-muted: #8e8e9e;
+  --color-danger: #ff5c5c;
+}
+
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 150ms;
+  --dur-base: 240ms;
+  --dur-slow: 320ms;
+}
+
 @layer base {
   body {
-    background-color: var(--app-bg, #0B0B0F);
-    color: var(--app-text, #F2F2F5);
+    background-color: var(--color-bg);
+    color: var(--color-ink);
     font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Every button gets the same tactile press feedback */
+  button {
+    transition:
+      transform var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) ease,
+      border-color var(--dur-fast) ease,
+      opacity var(--dur-fast) ease;
+  }
+  button:not(:disabled):active {
+    transform: scale(0.97);
+  }
+}
+
+/* ---------- Motion ---------- */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pop-in {
+  0% { transform: scale(0.85); opacity: 0; }
+  60% { transform: scale(1.04); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+.anim-page { animation: page-in var(--dur-base) var(--ease-out) both; }
+.anim-sheet { animation: sheet-up var(--dur-slow) var(--ease-out) both; }
+.anim-fade { animation: fade-in var(--dur-base) ease both; }
+.anim-pop { animation: pop-in var(--dur-slow) var(--ease-out) both; }
+
+/* Respect "reduce motion" system setting */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
 /* Hide scrollbars on horizontal filter chips while preserving scroll */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

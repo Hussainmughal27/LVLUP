@@ -19,6 +19,10 @@ export type EquipmentType =
 
 export type LoadType = 'weight' | 'assist' | 'time' | 'bodyweight';
 
+export interface ExerciseMedia {
+  frames: string[];
+}
+
 export interface Exercise {
   id: string;
   name: string;
@@ -26,7 +30,8 @@ export interface Exercise {
   equipment: EquipmentType;
   loadType?: LoadType;
   cues: string[];
-  media: string | null;
+  media: ExerciseMedia | null;
+  instructions?: string[];
 }
 
 export interface TrainingBlock {

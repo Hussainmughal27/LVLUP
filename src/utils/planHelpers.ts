@@ -1,4 +1,5 @@
 import exercisesData from '../data/exercises.json';
+import mediaData from '../data/exercise-media.json';
 import planData from '../data/plan.json';
 import {
   Exercise,
@@ -10,7 +11,24 @@ import {
   WorkoutSession,
 } from '../types/fitness';
 
-export const EXERCISES = exercisesData as unknown as Exercise[];
+interface MediaEntry {
+  frames?: string[];
+  instructions?: string[];
+}
+
+const MEDIA = mediaData as unknown as Record<string, MediaEntry>;
+
+export const EXERCISES: Exercise[] = (
+  exercisesData as unknown as Exercise[]
+).map((ex) => {
+  const entry = MEDIA[ex.id];
+  const frames = entry?.frames?.filter(Boolean) ?? [];
+  return {
+    ...ex,
+    media: frames.length > 0 ? { frames } : null,
+    instructions: entry?.instructions?.length ? entry.instructions : undefined,
+  };
+});
 export const PLAN = planData as unknown as TrainingPlan;
 
 const exerciseMap = new Map<string, Exercise>(
@@ -175,4 +193,43 @@ export function getProgramProgress(
     isPreStart: false,
     currentBlock: matchedBlock,
   };
+}
+export function getSessionKeys(): string[] {
+  return Object.keys(PLAN.days);
+}
+
+export function countPlannedSets(sessionKey: string): number {
+  return (PLAN.days[sessionKey] ?? []).reduce((acc, item) => acc + item.sets, 0);
+}
+
+/** Rough duration: ~45s of work per set plus the rest timer, rounded to 5 min. */
+export function estimateSessionMinutes(
+  sessionKey: string,
+  restSeconds: number
+): number {
+  const seconds = countPlannedSets(sessionKey) * (45 + restSeconds);
+  return Math.max(5, Math.round(seconds / 60 / 5) * 5);
+}
+
+function toISO(d: Date): string {
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${mm}-${dd}`;
+}
+
+export interface WeekDay {
+  key: WeekdayKey;
+  date: Date;
+  iso: string;
+}
+
+/** The 7 days (Mon to Sun) of the week that contains `ref`. */
+export function getWeekDates(ref = new Date()): WeekDay[] {
+  const start = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate());
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  return WEEKDAY_ORDER.map((key, i) => {
+    const date = new Date(start);
+    date.setDate(start.getDate() + i);
+    return { key, date, iso: toISO(date) };
+  });
 }

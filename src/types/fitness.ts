@@ -1,54 +1,89 @@
 export type MuscleGroup =
-    | 'chest'
-    | 'back'
-    | 'shoulders'
-    | 'biceps'
-    | 'triceps'
-    | 'quads'
-    | 'hamstrings'
-    | 'glutes'
-    | 'calves'
-    | 'core';
+  | 'chest'
+  | 'back'
+  | 'shoulders'
+  | 'biceps'
+  | 'triceps'
+  | 'quads'
+  | 'hamstrings'
+  | 'glutes'
+  | 'calves'
+  | 'core';
 
 export type EquipmentType =
-    | 'dumbbell'
-    | 'cable'
-    | 'machine'
-    | 'barbell'
-    | 'bodyweight';
+  | 'dumbbell'
+  | 'cable'
+  | 'machine'
+  | 'barbell'
+  | 'bodyweight';
+
+export type LoadType = 'weight' | 'assist' | 'time' | 'bodyweight';
 
 export interface Exercise {
-    id: string;
-    name: string;
-    muscle: MuscleGroup;
-    equipment: EquipmentType;
-    cues: string[];
-    media: string | null;
+  id: string;
+  name: string;
+  muscle: MuscleGroup;
+  equipment: EquipmentType;
+  loadType?: LoadType;
+  cues: string[];
+  media: string | null;
 }
 
 export interface TrainingBlock {
-    id: string;
-    name: string;
-    weeks: [number, number];
+  id: string;
+  name: string;
+  weeks: [number, number];
 }
 
 export type WeekdayKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
 
 export interface PlannedExercise {
-    exerciseId: string;
-    sets: number;
-    reps: string;
+  exerciseId: string;
+  sets: number;
+  reps: string;
 }
 
 export interface TrainingPlan {
-    blocks: TrainingBlock[];
-    week_template: Record<WeekdayKey, string>;
-    days: Record<string, PlannedExercise[]>;
+  blocks: TrainingBlock[];
+  week_template: Record<WeekdayKey, string>;
+  days: Record<string, PlannedExercise[]>;
 }
 
 export interface UserSettings {
-    startDate: string; // YYYY-MM-DD
-    locale: 'en';
+  startDate: string; // YYYY-MM-DD
+  locale: 'en';
+  restSeconds: number;
+}
+
+export interface SetLog {
+  weightKg: number;
+  reps: number; // stores seconds when loadType === 'time'
+  done: boolean;
+}
+
+export interface ExerciseLog {
+  exerciseId: string;
+  targetSets: number;
+  targetReps: string;
+  sets: SetLog[];
+}
+
+export interface WorkoutSession {
+  id: string;
+  date: string; // local YYYY-MM-DD
+  sessionKey: string;
+  weekNumber: number;
+  status: 'in_progress' | 'completed';
+  startedAt: number;
+  finishedAt?: number;
+  exercises: ExerciseLog[];
+}
+
+export interface BackupPayload {
+  version: 1;
+  exportedAt: string;
+  settings: UserSettings;
+  sessions: WorkoutSession[];
 }
 
 export type TabId = 'today' | 'plan' | 'exercises' | 'progress';

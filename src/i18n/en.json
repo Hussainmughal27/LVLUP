@@ -13,7 +13,14 @@
         "todaysSession": "Today's Session",
         "exerciseCount": "{count} exercises",
         "startWorkout": "Start Workout",
-        "comingPhase2": "Coming in Phase 2",
+        "resumeWorkout": "Resume Workout",
+    "startAgain": "Start Another Session",
+        "setsProgress": "{done} of {total} sets done",
+        "workoutCompleteTitle": "Workout Complete",
+        "workoutCompleteBadge": "Locked In",
+        "statSets": "Sets Done",
+        "statVolume": "Volume",
+        "statDuration": "Duration",
         "restDayTitle": "Rest & Recovery",
         "restDayBadge": "Active Recovery",
         "restTipTitle": "Recovery Focus",
@@ -22,6 +29,48 @@
             "Do 10 minutes of light thoracic and hip mobility work to stay loose for your next lift.",
             "Keep protein intake high today—muscle repair happens outside the gym."
         ]
+    },
+    "player": {
+        "exerciseProgress": "Exercise {current} of {total}",
+        "cuesBtn": "Cues",
+        "lastTime": "Last time: {summary}",
+        "firstTime": "First time",
+        "hintAddWeight": "Try +{amount} kg",
+        "hintLessAssist": "Try less assistance",
+        "colSet": "Set",
+        "colWeight": "Weight kg",
+        "colAssist": "Assist kg",
+        "colReps": "Reps",
+        "colSeconds": "Sec",
+        "colDone": "Done",
+        "addSet": "+ Add set",
+        "removeLastSet": "Remove last set",
+        "prevExercise": "Previous",
+        "nextExercise": "Next",
+        "finishWorkout": "Finish Workout",
+        "incompleteConfirm": "{remaining} set(s) are not marked done. Finish workout anyway?",
+        "exitTitle": "Leave Workout?",
+        "exitBody": "Your progress is autosaved. Save & exit to resume later, or discard this session.",
+        "saveAndExit": "Save & exit",
+        "discardSession": "Discard",
+        "cancel": "Cancel"
+    },
+    "timer": {
+        "title": "Rest Timer",
+        "go": "Go!",
+        "minus15": "-15s",
+        "plus15": "+15s",
+        "skip": "Skip"
+    },
+    "summary": {
+        "badge": "Session Logged",
+        "title": "Workout Summary",
+        "totalSets": "Total Sets",
+        "totalVolume": "Total Volume",
+        "duration": "Duration",
+        "breakdownTitle": "Exercise Breakdown",
+        "noSetsDone": "No sets marked done",
+        "backToToday": "Back to Today"
     },
     "plan": {
         "title": "Training Plan",
@@ -47,8 +96,22 @@
     },
     "progress": {
         "title": "Progress",
-        "badge": "Coming in Phase 4",
-        "description": "Volume trends, estimated 1RM progression, and body-weight tracking will live here once workout logging is active."
+        "phase4Note": "Charts and streaks: Phase 4",
+        "recentWorkoutsTitle": "Recent Workouts",
+        "noWorkouts": "No completed workouts yet. Lock in your first session from Today.",
+        "setsLabel": "{count} sets",
+        "restTimerTitle": "Rest Timer Default",
+        "secondsOption": "{sec}s",
+        "backupTitle": "Backup & Restore",
+        "backupDescription": "Export all settings and workout logs as JSON, or restore from a previous backup.",
+        "exportBtn": "Export JSON",
+        "importBtn": "Import JSON",
+        "importConfirm": "Replace all local settings and workout history with this backup ({count} sessions)?",
+        "importSuccess": "Backup restored successfully.",
+        "importInvalid": "Invalid backup file format."
+    },
+    "errors": {
+        "storage": "Local storage encountered an issue. Changes may not persist."
     },
     "days": {
         "mon": "Mon",

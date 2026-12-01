@@ -124,6 +124,7 @@
         "name": "Forearm Plank",
         "muscle": "core",
         "equipment": "bodyweight",
+        "loadType": "time",
         "cues": [
             "Tuck your pelvis under (posterior tilt) and squeeze glutes and quads.",
             "Push forearms down into the floor to keep upper back active.",
@@ -160,6 +161,7 @@
         "name": "Assisted Pull-Up",
         "muscle": "back",
         "equipment": "machine",
+        "loadType": "assist",
         "cues": [
             "Start from a dead hang with shoulders pulled down away from your ears.",
             "Drive elbows down to bring your chin cleanly over the bar.",
@@ -232,6 +234,7 @@
         "name": "Hanging Knee Raise",
         "muscle": "core",
         "equipment": "bodyweight",
+        "loadType": "bodyweight",
         "cues": [
             "Engage lats slightly to stop body swing before lifting knees.",
             "Curl your pelvis upward at the top rather than just lifting thighs.",

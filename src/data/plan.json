@@ -1,0 +1,162 @@
+{
+    "blocks": [
+        {
+            "id": "foundation",
+            "name": "Foundation",
+            "weeks": [
+                1,
+                8
+            ]
+        },
+        {
+            "id": "build",
+            "name": "Build",
+            "weeks": [
+                9,
+                16
+            ]
+        },
+        {
+            "id": "aesthetic",
+            "name": "Aesthetic",
+            "weeks": [
+                17,
+                24
+            ]
+        }
+    ],
+    "week_template": {
+        "mon": "upper_a",
+        "tue": "lower_a",
+        "wed": "rest",
+        "thu": "upper_b",
+        "fri": "lower_b",
+        "sat": "rest",
+        "sun": "rest"
+    },
+    "days": {
+        "upper_a": [
+            {
+                "exerciseId": "incline_dumbbell_press",
+                "sets": 3,
+                "reps": "8-12"
+            },
+            {
+                "exerciseId": "lat_pulldown",
+                "sets": 3,
+                "reps": "8-12"
+            },
+            {
+                "exerciseId": "seated_cable_row",
+                "sets": 3,
+                "reps": "8-12"
+            },
+            {
+                "exerciseId": "lateral_raise",
+                "sets": 3,
+                "reps": "12-15"
+            },
+            {
+                "exerciseId": "biceps_curl",
+                "sets": 2,
+                "reps": "10-12"
+            },
+            {
+                "exerciseId": "triceps_pushdown",
+                "sets": 2,
+                "reps": "10-12"
+            }
+        ],
+        "lower_a": [
+            {
+                "exerciseId": "squat",
+                "sets": 3,
+                "reps": "8-10"
+            },
+            {
+                "exerciseId": "romanian_deadlift",
+                "sets": 3,
+                "reps": "8-10"
+            },
+            {
+                "exerciseId": "leg_curl",
+                "sets": 2,
+                "reps": "10-12"
+            },
+            {
+                "exerciseId": "calf_raise",
+                "sets": 3,
+                "reps": "12-15"
+            },
+            {
+                "exerciseId": "plank",
+                "sets": 3,
+                "reps": "30-60s"
+            }
+        ],
+        "upper_b": [
+            {
+                "exerciseId": "dumbbell_shoulder_press",
+                "sets": 3,
+                "reps": "8-12"
+            },
+            {
+                "exerciseId": "flat_chest_press",
+                "sets": 3,
+                "reps": "8-12"
+            },
+            {
+                "exerciseId": "assisted_pull_up",
+                "sets": 3,
+                "reps": "6-10"
+            },
+            {
+                "exerciseId": "chest_supported_row",
+                "sets": 2,
+                "reps": "10-12"
+            },
+            {
+                "exerciseId": "lateral_raise",
+                "sets": 3,
+                "reps": "12-15"
+            },
+            {
+                "exerciseId": "hammer_curl",
+                "sets": 2,
+                "reps": "10-12"
+            },
+            {
+                "exerciseId": "overhead_triceps_extension",
+                "sets": 2,
+                "reps": "10-12"
+            }
+        ],
+        "lower_b": [
+            {
+                "exerciseId": "leg_press",
+                "sets": 3,
+                "reps": "10-12"
+            },
+            {
+                "exerciseId": "walking_lunge",
+                "sets": 2,
+                "reps": "10 each leg"
+            },
+            {
+                "exerciseId": "leg_curl",
+                "sets": 3,
+                "reps": "10-12"
+            },
+            {
+                "exerciseId": "calf_raise",
+                "sets": 3,
+                "reps": "12-15"
+            },
+            {
+                "exerciseId": "hanging_knee_raise",
+                "sets": 3,
+                "reps": "8-12"
+            }
+        ]
+    }
+}

@@ -1,0 +1,88 @@
+{
+    "nav": {
+        "today": "Today",
+        "plan": "Plan",
+        "exercises": "Exercises",
+        "progress": "Progress"
+    },
+    "today": {
+        "weekLabel": "Week {week}",
+        "preStartLabel": "Starts {date}",
+        "startDateLabel": "Program Start",
+        "editDate": "Edit",
+        "todaysSession": "Today's Session",
+        "exerciseCount": "{count} exercises",
+        "startWorkout": "Start Workout",
+        "comingPhase2": "Coming in Phase 2",
+        "restDayTitle": "Rest & Recovery",
+        "restDayBadge": "Active Recovery",
+        "restTipTitle": "Recovery Focus",
+        "restTips": [
+            "Hit 8,000+ steps, drink 3L water, and aim for 7.5–9 hours of sleep tonight.",
+            "Do 10 minutes of light thoracic and hip mobility work to stay loose for your next lift.",
+            "Keep protein intake high today—muscle repair happens outside the gym."
+        ]
+    },
+    "plan": {
+        "title": "Training Plan",
+        "subtitle": "24-Week Periodized Split",
+        "blocksTitle": "Training Blocks",
+        "weeksRange": "Weeks {start}–{end}",
+        "currentBadge": "Current",
+        "weeklySplitTitle": "Weekly Split",
+        "tapDayHint": "Tap any day to inspect exercises",
+        "restDay": "Rest Day",
+        "restSummary": "Mobility, steps, and sleep recovery",
+        "exercisesInSession": "Session Exercises",
+        "lockedBlockNote": "Block programming unlocks in future updates. Showing Foundation split."
+    },
+    "exercises": {
+        "title": "Exercise Library",
+        "searchPlaceholder": "Search exercises...",
+        "allFilter": "All",
+        "noResults": "No exercises match your filter.",
+        "cuesTitle": "Execution Cues",
+        "mediaPlaceholder": "Form video / 3D demo coming soon",
+        "close": "Close"
+    },
+    "progress": {
+        "title": "Progress",
+        "badge": "Coming in Phase 4",
+        "description": "Volume trends, estimated 1RM progression, and body-weight tracking will live here once workout logging is active."
+    },
+    "days": {
+        "mon": "Mon",
+        "tue": "Tue",
+        "wed": "Wed",
+        "thu": "Thu",
+        "fri": "Fri",
+        "sat": "Sat",
+        "sun": "Sun"
+    },
+    "sessions": {
+        "upper_a": "Upper A",
+        "lower_a": "Lower A",
+        "upper_b": "Upper B",
+        "lower_b": "Lower B",
+        "rest": "Rest Day"
+    },
+    "muscles": {
+        "chest": "Chest",
+        "back": "Back",
+        "shoulders": "Shoulders",
+        "biceps": "Biceps",
+        "triceps": "Triceps",
+        "quads": "Quads",
+        "hamstrings": "Hamstrings",
+        "glutes": "Glutes",
+        "calves": "Calves",
+        "core": "Core"
+    },
+    "equipment": {
+        "dumbbell": "Dumbbell",
+        "cable": "Cable",
+        "machine": "Machine",
+        "barbell": "Barbell",
+        "bodyweight": "Bodyweight"
+    }
+}

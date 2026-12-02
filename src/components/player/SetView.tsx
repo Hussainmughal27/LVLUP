@@ -15,7 +15,7 @@ import {
   Tone,
   WeightUnit,
 } from '../../types/fitness';
-import { INPUT_LIMITS, pickInputRoast } from '../../utils/messages';
+import { INPUT_LIMITS, pickInputRoast, pickZeroRoast } from '../../utils/messages';
 import {
   fromDisplayWeight,
   getExerciseLoadType,
@@ -37,6 +37,7 @@ interface SetViewProps {
   log: ExerciseLog;
   activeSet: number;
   lastSummary: string | null;
+  lastNote: string | null;
   best: ExerciseBest | null;
   tone: Tone;
   displayName: string;
@@ -44,6 +45,7 @@ interface SetViewProps {
   onWeight: (kg: number) => void;
   onReps: (reps: number) => void;
   onSetType: (type: SetType) => void;
+  onNote: (note: string) => void;
   onCopyPrevSet: () => void;
   onDone: () => void;
   onSelectSet: (index: number) => void;
@@ -57,6 +59,7 @@ export const SetView: React.FC<SetViewProps> = ({
   log,
   activeSet,
   lastSummary,
+  lastNote,
   best,
   tone,
   displayName,
@@ -64,6 +67,7 @@ export const SetView: React.FC<SetViewProps> = ({
   onWeight,
   onReps,
   onSetType,
+  onNote,
   onCopyPrevSet,
   onDone,
   onSelectSet,
@@ -87,6 +91,18 @@ export const SetView: React.FC<SetViewProps> = ({
   const frames = exercise?.media?.frames ?? [];
   const firstCue = exercise?.cues[0];
   const repKind = isTime ? 'seconds' : 'reps';
+
+  const handleDone = () => {
+    if (set.reps <= 0) {
+      setRoast(pickZeroRoast(repKind, tone, displayName));
+      return;
+    }
+    if (loadType === 'weight' && set.weightKg <= 0) {
+      setRoast(pickZeroRoast('weight', tone, displayName));
+      return;
+    }
+    onDone();
+  };
 
   return (
     <>
@@ -204,7 +220,11 @@ export const SetView: React.FC<SetViewProps> = ({
             max={INPUT_LIMITS[repKind].max}
             onChange={onReps}
             onAttemptedValue={(attempted) =>
-              setRoast(pickInputRoast(repKind, attempted, tone, displayName))
+              setRoast(
+                attempted <= 0
+                  ? pickZeroRoast(repKind, tone, displayName)
+                  : pickInputRoast(repKind, attempted, tone, displayName)
+              )
             }
           />
 
@@ -244,6 +264,21 @@ export const SetView: React.FC<SetViewProps> = ({
               )}
             </div>
           </div>
+          <div className="pt-1">
+            {lastNote && (
+              <p className="mb-1.5 text-xs text-accent">
+                {t('player.lastNote', { note: lastNote })}
+              </p>
+            )}
+            <input
+              type="text"
+              maxLength={140}
+              value={log.note ?? ''}
+              placeholder={t('player.notePlaceholder')}
+              onChange={(e) => onNote(e.target.value)}
+              className="min-h-10 w-full rounded-2xl border border-line bg-bg px-3.5 text-xs text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none"
+            />
+          </div>
         </Card>
 
         {firstCue && (
@@ -263,7 +298,7 @@ export const SetView: React.FC<SetViewProps> = ({
       </div>
 
       <PlayerFooter>
-        <Button size="lg" full onClick={onDone}>
+        <Button size="lg" full onClick={handleDone}>
           <Check className="h-5 w-5 stroke-[3]" />
           {set.done ? t('player.saveSet') : t('player.doneSet')}
         </Button>

@@ -7,7 +7,7 @@ import { PlayerFooter } from './PlayerFooter';
 import { Stepper } from './Stepper';
 import { t } from '../../i18n';
 import { Exercise, ExerciseLog, Tone, WeightUnit } from '../../types/fitness';
-import { INPUT_LIMITS, pickInputRoast } from '../../utils/messages';
+import { INPUT_LIMITS, pickInputRoast, pickZeroRoast } from '../../utils/messages';
 import {
   fromDisplayWeight,
   getExerciseLoadType,
@@ -20,6 +20,7 @@ interface ExerciseSetupProps {
   exercise?: Exercise;
   log: ExerciseLog;
   lastSummary: string | null;
+  lastNote: string | null;
   hint: string | null;
   restSeconds: number;
   tone: Tone;
@@ -29,6 +30,7 @@ interface ExerciseSetupProps {
   onReps: (reps: number) => void;
   onSetCount: (count: number) => void;
   onRest: (seconds: number) => void;
+  onNote: (note: string) => void;
   onStart: () => void;
   onOpenDetail: () => void;
 }
@@ -38,6 +40,7 @@ export const ExerciseSetup: React.FC<ExerciseSetupProps> = ({
   exercise,
   log,
   lastSummary,
+  lastNote,
   hint,
   restSeconds,
   tone,
@@ -47,6 +50,7 @@ export const ExerciseSetup: React.FC<ExerciseSetupProps> = ({
   onReps,
   onSetCount,
   onRest,
+  onNote,
   onStart,
   onOpenDetail,
 }) => {
@@ -57,7 +61,9 @@ export const ExerciseSetup: React.FC<ExerciseSetupProps> = ({
   const firstOpen = log.sets.find((s) => !s.done) ?? log.sets[0];
   const doneCount = log.sets.filter((s) => s.done).length;
   const frames = exercise?.media?.frames ?? [];
-  const canStart = loadType !== 'weight' || firstOpen.weightKg > 0;
+  const hasWeight = loadType !== 'weight' || firstOpen.weightKg > 0;
+  const hasReps = firstOpen.reps > 0;
+  const canStart = hasWeight && hasReps;
   const repKind = isTime ? 'seconds' : 'reps';
 
   return (
@@ -131,7 +137,11 @@ export const ExerciseSetup: React.FC<ExerciseSetupProps> = ({
             max={INPUT_LIMITS[repKind].max}
             onChange={onReps}
             onAttemptedValue={(attempted) =>
-              setRoast(pickInputRoast(repKind, attempted, tone, displayName))
+              setRoast(
+                attempted <= 0
+                  ? pickZeroRoast(repKind, tone, displayName)
+                  : pickInputRoast(repKind, attempted, tone, displayName)
+              )
             }
           />
           {roast && (
@@ -160,13 +170,31 @@ export const ExerciseSetup: React.FC<ExerciseSetupProps> = ({
               onChange={onRest}
             />
           </div>
+          <div>
+            <p className="mb-1 text-xs font-bold text-muted">{t('player.noteLabel')}</p>
+            {lastNote && (
+              <p className="mb-1.5 text-xs text-accent">
+                {t('player.lastNote', { note: lastNote })}
+              </p>
+            )}
+            <input
+              type="text"
+              maxLength={140}
+              value={log.note ?? ''}
+              placeholder={t('player.notePlaceholder')}
+              onChange={(e) => onNote(e.target.value)}
+              className="min-h-11 w-full rounded-2xl border border-line bg-bg px-3.5 text-xs text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none"
+            />
+          </div>
         </Card>
       </div>
 
       <PlayerFooter>
         {!canStart && (
           <p className="mb-2 text-center text-xs font-semibold text-muted">
-            {t('player.chooseWeight')}
+            {!hasReps
+              ? t(isTime ? 'player.chooseSeconds' : 'player.chooseReps')
+              : t('player.chooseWeight')}
           </p>
         )}
         <Button size="lg" full disabled={!canStart} onClick={onStart}>

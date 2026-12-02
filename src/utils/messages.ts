@@ -119,6 +119,32 @@ export function pickInputRoast(
   return msg;
 }
 
+const ZERO_ROAST_POOLS: Record<Tone, string[]> = {
+  spicy: [
+    '0 {unit}, {name}?! Did you just stare at the weights?',
+    'Zero {unit}?! Bro didn\'t even lift a finger. Put real numbers in.',
+    'Nice air reps, {name}. Enter at least 1 {unit} to log this set.',
+  ],
+  clean: [
+    '0 {unit} can\'t be logged, {name} — enter at least 1.',
+    'Please enter at least 1 {unit} before starting or logging.',
+  ],
+  off: ['Enter at least 1 {unit} to continue.'],
+};
+
+export function pickZeroRoast(
+  kind: InputFieldKind,
+  tone: Tone,
+  name?: string
+): string {
+  const unit = kind === 'seconds' ? 'sec' : kind === 'weight' ? 'weight' : 'reps';
+  const pool = ZERO_ROAST_POOLS[tone];
+  const idx = Math.floor(Math.random() * pool.length);
+  return pool[idx]
+    .replace(/\{name\}/g, name?.trim() || 'champ')
+    .replace(/\{unit\}/g, unit);
+}
+
 const lastIndex: Partial<Record<MessageKind, number>> = {};
 
 export function pickMessage(

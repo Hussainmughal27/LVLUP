@@ -64,6 +64,8 @@
     "setsCount": "Sets",
     "restLabel": "Rest (sec)",
     "chooseWeight": "Choose your working weight to start",
+    "chooseReps": "Enter at least 1 rep to start",
+    "chooseSeconds": "Enter at least 1 second to start",
     "startExercise": "Start exercise",
     "setOf": "Set {current} of {total}",
     "target": "Target: {reps}",
@@ -93,7 +95,10 @@
     "plateCalcBar": "{bar} {unit} barbell",
     "plateCalcBarOnly": "Barbell only ({bar} {unit}) — no plates needed.",
     "plateCalcPerSide": "Load per side",
-    "plateCalcRemainder": "+ {remainder} {unit} per side remaining"
+    "plateCalcRemainder": "+ {remainder} {unit} per side remaining",
+    "noteLabel": "Exercise note",
+    "notePlaceholder": "Seat height, grip, cue, or how it felt...",
+    "lastNote": "Last note: {note}"
   },
   "timer": {
     "title": "Rest Timer",

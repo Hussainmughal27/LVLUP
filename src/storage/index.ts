@@ -20,6 +20,7 @@ export interface StorageAdapter {
   getInProgressSession(): Promise<WorkoutSession | undefined>;
   listSessions(limit?: number): Promise<WorkoutSession[]>;
   getLastPerformance(exerciseId: string): Promise<SetLog[] | null>;
+  getLastNote(exerciseId: string): Promise<string | null>;
   getExerciseBest(exerciseId: string): Promise<ExerciseBest | null>;
   exportAll(): Promise<BackupPayload>;
   importAll(data: unknown): Promise<void>;
@@ -189,6 +190,21 @@ class IndexedDBAdapter implements StorageAdapter {
         const doneSets = entry.sets.filter((s) => s.done);
         return doneSets.length > 0 ? doneSets : entry.sets;
       }
+    }
+    return null;
+  }
+
+  async getLastNote(exerciseId: string): Promise<string | null> {
+    const db = await this.getDB();
+    const all = await db.getAll('sessions');
+    const completed = all
+      .filter((s) => s.status === 'completed')
+      .sort((a, b) => (b.finishedAt ?? b.startedAt) - (a.finishedAt ?? a.startedAt));
+
+    for (const session of completed) {
+      const entry = session.exercises.find((e) => e.exerciseId === exerciseId);
+      const trimmed = entry?.note?.trim();
+      if (trimmed) return trimmed;
     }
     return null;
   }

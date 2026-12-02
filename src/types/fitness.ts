@@ -102,6 +102,7 @@ export interface ExerciseLog {
   loadType?: LoadType;
   // Rest between sets for this exercise in this session (seconds)
   restSeconds?: number;
+  note?: string;
 }
 
 export interface WorkoutSession {

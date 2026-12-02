@@ -84,6 +84,7 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
   const [pos, setPos] = useState<Position>(() => initialPosition(initialSession));
   const [rest, setRest] = useState<{ endAt: number; totalMs: number } | null>(null);
   const [lastPerfMap, setLastPerfMap] = useState<Record<string, SetLog[] | null>>({});
+  const [lastNoteMap, setLastNoteMap] = useState<Record<string, string | null>>({});
   const [bestMap, setBestMap] = useState<Record<string, ExerciseBest | null>>({});
   const [showExit, setShowExit] = useState(false);
   const [showFinishConfirm, setShowFinishConfirm] = useState(false);
@@ -109,16 +110,18 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
       try {
         const entries = await Promise.all(
           initialSession.exercises.map(async (ex) => {
-            const [perf, best] = await Promise.all([
+            const [perf, best, note] = await Promise.all([
               storage.getLastPerformance(ex.exerciseId),
               storage.getExerciseBest(ex.exerciseId),
+              storage.getLastNote(ex.exerciseId),
             ]);
-            return { id: ex.exerciseId, perf, best };
+            return { id: ex.exerciseId, perf, best, note };
           })
         );
         if (active) {
           setLastPerfMap(Object.fromEntries(entries.map((e) => [e.id, e.perf])));
           setBestMap(Object.fromEntries(entries.map((e) => [e.id, e.best])));
+          setLastNoteMap(Object.fromEntries(entries.map((e) => [e.id, e.note])));
         }
       } catch {
         onStorageError();
@@ -198,6 +201,7 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
   const loadType = current.loadType ?? getExerciseLoadType(meta);
   const frames = meta?.media?.frames ?? [];
   const lastSets = lastPerfMap[current.exerciseId] ?? null;
+  const lastNote = lastNoteMap[current.exerciseId] ?? null;
   const best = bestMap[current.exerciseId] ?? null;
   const target = parseRepTarget(current.targetReps);
   const exerciseRest = current.restSeconds ?? restSeconds;
@@ -262,6 +266,8 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
     });
   const setupRest = (sec: number) =>
     updateExercise(pos.idx, (log) => ({ ...log, restSeconds: sec }));
+  const updateNote = (note: string) =>
+    updateExercise(pos.idx, (log) => ({ ...log, note }));
   const startExercise = () => {
     const first = current.sets.findIndex((s) => !s.done);
     setPos({ ...pos, view: 'set', activeSet: Math.max(0, first) });
@@ -501,6 +507,7 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
           exercise={meta}
           log={current}
           lastSummary={lastSummary}
+          lastNote={lastNote}
           hint={hint}
           restSeconds={exerciseRest}
           tone={tone}
@@ -510,6 +517,7 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
           onReps={setupReps}
           onSetCount={setupSetCount}
           onRest={setupRest}
+          onNote={updateNote}
           onStart={startExercise}
           onOpenDetail={() => meta && onOpenExerciseDetail(meta)}
         />
@@ -523,6 +531,7 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
           log={current}
           activeSet={pos.activeSet}
           lastSummary={lastSummary}
+          lastNote={lastNote}
           best={best}
           tone={tone}
           displayName={displayName}
@@ -530,6 +539,7 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
           onWeight={setWeightFromActive}
           onReps={setRepsActive}
           onSetType={setTypeActive}
+          onNote={updateNote}
           onCopyPrevSet={copyPrevSet}
           onDone={finishSet}
           onSelectSet={(i) => setPos({ ...pos, activeSet: i })}

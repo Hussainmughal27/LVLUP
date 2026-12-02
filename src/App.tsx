@@ -170,7 +170,7 @@ export function App() {
             const ref = lastSets?.[idx] ?? lastSets?.[lastSets.length - 1];
             return {
               weightKg: ref?.weightKg ?? 0,
-              reps: ref?.reps ?? target.min,
+              reps: ref?.reps ?? (target.isTime ? target.min : target.max),
               done: false,
             };
           });
@@ -228,6 +228,8 @@ export function App() {
             key={activePlayerSession.id}
             initialSession={activePlayerSession}
             restSeconds={settings.restSeconds}
+            tone={settings.tone}
+            displayName={settings.displayName}
             onOpenExerciseDetail={setSelectedExercise}
             onCompleteSession={(completed) => {
               hasSummaryRef.current = true;
@@ -242,6 +244,8 @@ export function App() {
         summarySession && (
           <FinishSummary
             session={summarySession}
+            tone={settings.tone}
+            displayName={settings.displayName}
             onBackToToday={() => navigate('/', { replace: true })}
           />
         )

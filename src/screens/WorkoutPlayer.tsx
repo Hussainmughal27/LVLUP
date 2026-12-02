@@ -1,80 +1,94 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  ArrowLeft,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Info,
-  Minus,
-  Plus,
-  Sparkles,
-  Trash2,
-} from 'lucide-react';
-import { ExerciseAnimation } from '../components/ExerciseAnimation';
-import { RestTimer } from '../components/RestTimer';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ListChecks } from 'lucide-react';
+import { EditSetsSheet } from '../components/player/EditSetsSheet';
+import { ExerciseComplete } from '../components/player/ExerciseComplete';
+import { ExerciseSetup } from '../components/player/ExerciseSetup';
+import { OverviewSheet } from '../components/player/OverviewSheet';
+import { RestView } from '../components/player/RestView';
+import { SetView } from '../components/player/SetView';
+import { Button } from '../components/ui/Button';
 import { t } from '../i18n';
 import { storage } from '../storage';
-import { unlockAudio } from '../utils/sound';
 import {
   Exercise,
   ExerciseLog,
+  LoadType,
   SetLog,
+  Tone,
   WorkoutSession,
 } from '../types/fitness';
+import { pickMessage } from '../utils/messages';
 import {
   getExerciseById,
   getExerciseLoadType,
   getWeightIncrementKg,
   parseRepTarget,
 } from '../utils/planHelpers';
+import { unlockAudio } from '../utils/sound';
 
 interface WorkoutPlayerProps {
   initialSession: WorkoutSession;
   restSeconds: number;
+  tone: Tone;
+  displayName: string;
   onOpenExerciseDetail: (exercise: Exercise) => void;
   onCompleteSession: (completedSession: WorkoutSession) => void;
   onExitToToday: () => void;
   onStorageError: () => void;
 }
 
+type View = 'setup' | 'set' | 'rest' | 'complete';
+interface Position {
+  idx: number;
+  view: View;
+  activeSet: number;
+}
+
+function deriveView(log: ExerciseLog): { view: View; activeSet: number } {
+  const done = log.sets.filter((s) => s.done).length;
+  const firstUndone = log.sets.findIndex((s) => !s.done);
+  if (done === 0) return { view: 'setup', activeSet: 0 };
+  if (firstUndone === -1) return { view: 'complete', activeSet: log.sets.length - 1 };
+  return { view: 'set', activeSet: firstUndone };
+}
+
+function initialPosition(session: WorkoutSession): Position {
+  const found = session.exercises.findIndex((ex) => ex.sets.some((s) => !s.done));
+  const idx = found >= 0 ? found : 0;
+  return { idx, ...deriveView(session.exercises[idx]) };
+}
+
+function setText(loadType: LoadType, s: SetLog): string {
+  if (loadType === 'time') return `${s.reps}s`;
+  if (loadType === 'bodyweight') return `${s.reps} reps`;
+  return `${s.weightKg} kg × ${s.reps}`;
+}
+
 export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
   initialSession,
   restSeconds,
+  tone,
+  displayName,
   onOpenExerciseDetail,
   onCompleteSession,
   onExitToToday,
   onStorageError,
 }) => {
   const [session, setSession] = useState<WorkoutSession>(initialSession);
-  const [currentIdx, setCurrentIdx] = useState<number>(() => {
-    const firstIncomplete = initialSession.exercises.findIndex((ex) =>
-      ex.sets.some((s) => !s.done)
-    );
-    return firstIncomplete >= 0 ? firstIncomplete : 0;
-  });
-  const [lastPerfMap, setLastPerfMap] = useState<
-    Record<string, SetLog[] | null>
-  >({});
-  const [timerEndAt, setTimerEndAt] = useState<number | null>(null);
-  const [showExitDialog, setShowExitDialog] = useState(false);
+  const [pos, setPos] = useState<Position>(() => initialPosition(initialSession));
+  const [rest, setRest] = useState<{ endAt: number; totalMs: number } | null>(null);
+  const [lastPerfMap, setLastPerfMap] = useState<Record<string, SetLog[] | null>>({});
+  const [showExit, setShowExit] = useState(false);
   const [showFinishConfirm, setShowFinishConfirm] = useState(false);
-  const [editingWeightRow, setEditingWeightRow] = useState<number | null>(null);
-  const [weightDraft, setWeightDraft] = useState<string>('');
+  const [showEdit, setShowEdit] = useState(false);
+  const [showOverview, setShowOverview] = useState(false);
 
   const saveTimeoutRef = useRef<number | null>(null);
+  const latestSessionRef = useRef<WorkoutSession>(initialSession);
   // true once the player is closed on purpose (finish / discard / save & exit)
   const closedRef = useRef(false);
-  const latestSessionRef = useRef<WorkoutSession>(initialSession);
-  latestSessionRef.current = session;
 
-  const dismissTimer = useCallback(() => setTimerEndAt(null), []);
-  const adjustTimer = useCallback(
-    (delta: number) =>
-      setTimerEndAt((prev) => (prev ? prev + delta * 1000 : null)),
-    []
-  );
-
-  // Load last performance for all exercises in session
+  /* ---------- load "last time" for every exercise ---------- */
   useEffect(() => {
     let active = true;
     (async () => {
@@ -85,9 +99,7 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
             return [ex.exerciseId, perf] as const;
           })
         );
-        if (active) {
-          setLastPerfMap(Object.fromEntries(entries));
-        }
+        if (active) setLastPerfMap(Object.fromEntries(entries));
       } catch {
         onStorageError();
       }
@@ -97,55 +109,45 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
     };
   }, [initialSession.exercises, onStorageError]);
 
-  // Wake lock while player is open
+  /* ---------- keep the screen awake ---------- */
   useEffect(() => {
     let wakeLock: WakeLockSentinel | null = null;
     let released = false;
-
     const requestLock = async () => {
       try {
         if ('wakeLock' in navigator && !released) {
           wakeLock = await navigator.wakeLock.request('screen');
         }
       } catch {
-        // Fail silently if unsupported or battery-restricted
+        // unsupported or battery-restricted: ignore
       }
     };
-
     void requestLock();
-
-    const handleVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        void requestLock();
-      }
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void requestLock();
     };
-
-    document.addEventListener('visibilitychange', handleVisibility);
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       released = true;
-      document.removeEventListener('visibilitychange', handleVisibility);
+      document.removeEventListener('visibilitychange', onVisible);
       void wakeLock?.release().catch(() => {});
     };
   }, []);
 
-  // Debounced autosave (~300ms)
+  /* ---------- autosave (debounced) ---------- */
   const scheduleAutosave = useCallback(
-    (nextSession: WorkoutSession) => {
-      if (saveTimeoutRef.current) {
-        window.clearTimeout(saveTimeoutRef.current);
-      }
+    (next: WorkoutSession) => {
+      if (saveTimeoutRef.current) window.clearTimeout(saveTimeoutRef.current);
       saveTimeoutRef.current = window.setTimeout(() => {
         saveTimeoutRef.current = null;
-        storage.saveSession(nextSession).catch(() => {
-          onStorageError();
-        });
+        storage.saveSession(next).catch(() => onStorageError());
       }, 300);
     },
     [onStorageError]
   );
 
-  // If the player is torn down mid-debounce (e.g. phone back button),
-  // write the latest state instead of losing the last change.
+  // If the player is torn down mid-debounce (phone back button), write the
+  // latest state instead of losing the last change.
   useEffect(() => {
     return () => {
       if (saveTimeoutRef.current) {
@@ -158,111 +160,183 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
     };
   }, []);
 
-  const currentExerciseLog: ExerciseLog = session.exercises[currentIdx];
-  const exerciseMeta = getExerciseById(currentExerciseLog.exerciseId);
-  const loadType = getExerciseLoadType(exerciseMeta);
-  const isTime = loadType === 'time';
-  const isAssist = loadType === 'assist';
-  const showWeight = loadType === 'weight' || loadType === 'assist';
+  const updateExercise = (i: number, fn: (log: ExerciseLog) => ExerciseLog) => {
+    const prev = latestSessionRef.current;
+    const next: WorkoutSession = {
+      ...prev,
+      exercises: prev.exercises.map((e, k) => (k === i ? fn(e) : e)),
+    };
+    latestSessionRef.current = next;
+    setSession(next);
+    scheduleAutosave(next);
+  };
 
-  const lastSets = lastPerfMap[currentExerciseLog.exerciseId] ?? null;
-  const parsedTarget = parseRepTarget(currentExerciseLog.targetReps);
+  /* ---------- current exercise ---------- */
+  const current = session.exercises[pos.idx];
+  const meta = getExerciseById(current.exerciseId);
+  const name = current.name ?? meta?.name ?? current.exerciseId;
+  const loadType = current.loadType ?? getExerciseLoadType(meta);
+  const frames = meta?.media?.frames ?? [];
+  const lastSets = lastPerfMap[current.exerciseId] ?? null;
+  const target = parseRepTarget(current.targetReps);
+  const exerciseRest = current.restSeconds ?? restSeconds;
 
-  // Progression hint calculation
-  let progressionHint: string | null = null;
-  if (lastSets && lastSets.length > 0) {
-    const allReachedTop = lastSets.every((s) => s.reps >= parsedTarget.max);
-    if (allReachedTop) {
-      if (loadType === 'weight' && exerciseMeta) {
-        const inc = getWeightIncrementKg(exerciseMeta.muscle);
-        progressionHint = t('player.hintAddWeight', { amount: inc });
-      } else if (loadType === 'assist') {
-        progressionHint = t('player.hintLessAssist');
-      }
+  const lastSummary =
+    lastSets && lastSets.length > 0
+      ? (() => {
+          if (loadType === 'time') return lastSets.map((s) => `${s.reps}s`).join(', ');
+          if (loadType === 'bodyweight') return lastSets.map((s) => s.reps).join(', ');
+          const w = lastSets[0].weightKg;
+          return lastSets.every((s) => s.weightKg === w)
+            ? `${w} kg × ${lastSets.map((s) => s.reps).join(', ')}`
+            : lastSets.map((s) => `${s.weightKg}×${s.reps}`).join(', ');
+        })()
+      : null;
+
+  let hint: string | null = null;
+  if (lastSets && lastSets.length > 0 && lastSets.every((s) => s.reps >= target.max)) {
+    if (loadType === 'weight' && meta) {
+      hint = t('player.hintAddWeight', { amount: getWeightIncrementKg(meta.muscle) });
+    } else if (loadType === 'assist') {
+      hint = t('player.hintLessAssist');
     }
   }
 
-  const updateCurrentExerciseSets = (
-    updater: (sets: SetLog[]) => SetLog[]
-  ) => {
-    setSession((prev) => {
-      const updatedExercises = prev.exercises.map((ex, i) =>
-        i === currentIdx ? { ...ex, sets: updater(ex.sets) } : ex
-      );
-      const next: WorkoutSession = { ...prev, exercises: updatedExercises };
-      scheduleAutosave(next);
-      return next;
+  const goToExercise = (i: number) => {
+    const log = latestSessionRef.current.exercises[i];
+    setRest(null);
+    setShowOverview(false);
+    setPos({ idx: i, ...deriveView(log) });
+  };
+
+  /* ---------- setup handlers ---------- */
+  const setupWeight = (w: number) =>
+    updateExercise(pos.idx, (log) => ({
+      ...log,
+      sets: log.sets.map((s) => (s.done ? s : { ...s, weightKg: w })),
+    }));
+  const setupReps = (r: number) =>
+    updateExercise(pos.idx, (log) => ({
+      ...log,
+      sets: log.sets.map((s) => (s.done ? s : { ...s, reps: r })),
+    }));
+  const setupSetCount = (n: number) =>
+    updateExercise(pos.idx, (log) => {
+      const sets = [...log.sets];
+      while (sets.length < n) {
+        const last = sets[sets.length - 1];
+        sets.push({ weightKg: last.weightKg, reps: last.reps, done: false });
+      }
+      while (sets.length > n && sets.length > 1 && !sets[sets.length - 1].done) {
+        sets.pop();
+      }
+      return { ...log, sets };
+    });
+  const setupRest = (sec: number) =>
+    updateExercise(pos.idx, (log) => ({ ...log, restSeconds: sec }));
+  const startExercise = () => {
+    const first = current.sets.findIndex((s) => !s.done);
+    setPos({ ...pos, view: 'set', activeSet: Math.max(0, first) });
+  };
+
+  /* ---------- set handlers ---------- */
+  const a = pos.activeSet;
+  // Changing the weight on a set also updates every later set not yet done.
+  const setWeightFromActive = (w: number) =>
+    updateExercise(pos.idx, (log) => ({
+      ...log,
+      sets: log.sets.map((s, k) =>
+        k === a || (k > a && !s.done) ? { ...s, weightKg: w } : s
+      ),
+    }));
+  const setRepsActive = (r: number) =>
+    updateExercise(pos.idx, (log) => {
+      const prevReps = log.sets[a]?.reps;
+      return {
+        ...log,
+        sets: log.sets.map((s, k) =>
+          k === a || (k > a && !s.done && s.reps === prevReps)
+            ? { ...s, reps: r }
+            : s
+        ),
+      };
+    });
+
+  const copyPrevSet = () => {
+    if (a <= 0) return;
+    updateExercise(pos.idx, (log) => {
+      const prev = log.sets[a - 1];
+      if (!prev) return log;
+      return {
+        ...log,
+        sets: log.sets.map((s, k) =>
+          k === a ? { ...s, weightKg: prev.weightKg, reps: prev.reps } : s
+        ),
+      };
     });
   };
 
-  const handleAdjustWeight = (setIdx: number, delta: number) => {
-    unlockAudio();
-    updateCurrentExerciseSets((sets) =>
-      sets.map((s, i) =>
-        i === setIdx
-          ? { ...s, weightKg: Math.max(0, Math.round((s.weightKg + delta) * 10) / 10) }
-          : s
-      )
-    );
-  };
+  const finishSet = () => {
+    const active = current.sets[a];
+    const wasDone = active.done;
+    const nextLog: ExerciseLog = wasDone
+      ? current
+      : {
+          ...current,
+          sets: current.sets.map((s, k) => {
+            if (k === a) return { ...s, done: true };
+            if (k > a && !s.done && loadType !== 'bodyweight' && s.weightKg === 0) {
+              return { ...s, weightKg: active.weightKg, reps: active.reps };
+            }
+            return s;
+          }),
+        };
+    if (!wasDone) updateExercise(pos.idx, () => nextLog);
 
-  const commitWeightDraft = (setIdx: number) => {
-    const parsed = parseFloat(weightDraft);
-    const clean = Number.isFinite(parsed) && parsed >= 0 ? Math.round(parsed * 10) / 10 : 0;
-    updateCurrentExerciseSets((sets) =>
-      sets.map((s, i) => (i === setIdx ? { ...s, weightKg: clean } : s))
-    );
-    setEditingWeightRow(null);
-  };
-
-  const handleAdjustReps = (setIdx: number, delta: number) => {
-    unlockAudio();
-    updateCurrentExerciseSets((sets) =>
-      sets.map((s, i) =>
-        i === setIdx ? { ...s, reps: Math.max(0, s.reps + delta) } : s
-      )
-    );
-  };
-
-  const handleToggleSetDone = (setIdx: number) => {
-    unlockAudio();
-    const targetSet = currentExerciseLog.sets[setIdx];
-    const nextDone = !targetSet.done;
-
-    updateCurrentExerciseSets((sets) =>
-      sets.map((s, i) => (i === setIdx ? { ...s, done: nextDone } : s))
-    );
-
-    const isFinalExercise = currentIdx === session.exercises.length - 1;
-    const isFinalSet = setIdx === currentExerciseLog.sets.length - 1;
-
-    if (nextDone && !(isFinalExercise && isFinalSet)) {
-      setTimerEndAt(Date.now() + restSeconds * 1000);
+    const nextUndone = nextLog.sets.findIndex((s) => !s.done);
+    if (nextUndone === -1) {
+      setRest(null);
+      setPos({ ...pos, view: 'complete' });
+    } else if (wasDone) {
+      setPos({ ...pos, view: 'set', activeSet: nextUndone });
+    } else {
+      const sec = nextLog.restSeconds ?? restSeconds;
+      setRest({ endAt: Date.now() + sec * 1000, totalMs: sec * 1000 });
+      setPos({ ...pos, view: 'rest', activeSet: nextUndone });
     }
   };
 
-  const handleAddSet = () => {
-    unlockAudio();
-    updateCurrentExerciseSets((sets) => {
-      const nextIndex = sets.length;
-      const fromLast =
-        lastSets?.[nextIndex] ?? lastSets?.[lastSets.length - 1];
-      const fallback = sets[sets.length - 1];
-      const newSet: SetLog = {
-        weightKg: fromLast?.weightKg ?? fallback?.weightKg ?? 0,
-        reps: fromLast?.reps ?? fallback?.reps ?? parsedTarget.min,
-        done: false,
-      };
-      return [...sets, newSet];
-    });
+  const continueFromRest = useCallback(() => {
+    setRest(null);
+    setPos((p) => ({ ...p, view: 'set' }));
+  }, []);
+  const adjustRest = useCallback((delta: number) => {
+    setRest((r) =>
+      r
+        ? {
+            endAt: r.endAt + delta * 1000,
+            totalMs: Math.max(1000, r.totalMs + delta * 1000),
+          }
+        : r
+    );
+  }, []);
+
+  const editSet = (i: number, patch: Partial<SetLog>) =>
+    updateExercise(pos.idx, (log) => ({
+      ...log,
+      sets: log.sets.map((s, k) => (k === i ? { ...s, ...patch } : s)),
+    }));
+  const closeEdit = () => {
+    setShowEdit(false);
+    const d = deriveView(latestSessionRef.current.exercises[pos.idx]);
+    if (pos.view === 'complete' && d.view !== 'complete') {
+      setPos({ idx: pos.idx, view: 'set', activeSet: d.activeSet });
+    } else if (pos.view === 'set' && d.view === 'complete') {
+      setPos({ idx: pos.idx, view: 'complete', activeSet: d.activeSet });
+    }
   };
 
-  const handleRemoveLastSet = () => {
-    unlockAudio();
-    if (currentExerciseLog.sets.length <= 1) return;
-    updateCurrentExerciseSets((sets) => sets.slice(0, -1));
-  };
-
+  /* ---------- exit / finish ---------- */
   const handleSaveAndExit = async () => {
     closedRef.current = true;
     if (saveTimeoutRef.current) window.clearTimeout(saveTimeoutRef.current);
@@ -274,7 +348,7 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
     onExitToToday();
   };
 
-  const handleDiscardSession = async () => {
+  const handleDiscard = async () => {
     closedRef.current = true;
     if (saveTimeoutRef.current) window.clearTimeout(saveTimeoutRef.current);
     try {
@@ -285,15 +359,17 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
     onExitToToday();
   };
 
-  const remainingUndoneCount = session.exercises.reduce(
+  const remainingUndone = session.exercises.reduce(
     (acc, ex) => acc + ex.sets.filter((s) => !s.done).length,
     0
   );
+  const totalSets = session.exercises.reduce((acc, ex) => acc + ex.sets.length, 0);
+  const progressPct = Math.round(((totalSets - remainingUndone) / Math.max(1, totalSets)) * 100);
 
   const finalizeWorkout = async () => {
     closedRef.current = true;
     if (saveTimeoutRef.current) window.clearTimeout(saveTimeoutRef.current);
-    setTimerEndAt(null);
+    setRest(null);
     const completed: WorkoutSession = {
       ...latestSessionRef.current,
       status: 'completed',
@@ -308,415 +384,229 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
   };
 
   const handleFinishClick = () => {
-    unlockAudio();
-    if (remainingUndoneCount > 0) {
-      setShowFinishConfirm(true);
-    } else {
-      void finalizeWorkout();
-    }
+    if (remainingUndone > 0) setShowFinishConfirm(true);
+    else void finalizeWorkout();
   };
 
-  const formatLastTimeSummary = (sets: SetLog[]): string => {
-    if (loadType === 'time') {
-      return sets.map((s) => `${s.reps}s`).join(', ');
-    }
-    if (loadType === 'bodyweight') {
-      return sets.map((s) => `${s.reps}`).join(', ');
-    }
-    const primaryWeight = sets[0]?.weightKg ?? 0;
-    const allSameWeight = sets.every((s) => s.weightKg === primaryWeight);
-    if (allSameWeight) {
-      return `${primaryWeight} kg × ${sets.map((s) => s.reps).join(', ')}`;
-    }
-    return sets.map((s) => `${s.weightKg}×${s.reps}`).join(', ');
-  };
+  const isLastExercise = pos.idx === session.exercises.length - 1;
+  const nextExercise = isLastExercise ? null : session.exercises[pos.idx + 1];
+  const nextMeta = nextExercise ? getExerciseById(nextExercise.exerciseId) : undefined;
+  const nextName = nextExercise
+    ? (nextExercise.name ?? nextMeta?.name ?? nextExercise.exerciseId)
+    : null;
 
-  const progressPct = Math.round(
-    ((currentIdx + 1) / session.exercises.length) * 100
+  const completeMessage = useMemo(
+    () =>
+      pos.view === 'complete'
+        ? pickMessage('exerciseDone', tone, { name: displayName, exercise: name })
+        : null,
+    [pos.view, pos.idx, tone, displayName, name]
   );
-  const isLastExercise = currentIdx === session.exercises.length - 1;
-  const repStep = isTime ? 5 : 1;
+
+  const restMessage = useMemo(
+    () =>
+      pos.view === 'rest'
+        ? pickMessage('restMotivation', tone, { name: displayName, exercise: name })
+        : null,
+    [pos.view, pos.idx, pos.activeSet, tone, displayName, name]
+  );
+
+  const overviewItems = session.exercises.map((ex) => ({
+    name: ex.name ?? getExerciseById(ex.exerciseId)?.name ?? ex.exerciseId,
+    done: ex.sets.filter((s) => s.done).length,
+    total: ex.sets.length,
+  }));
 
   return (
     <div
-      className="flex min-h-dvh flex-col bg-[#0B0B0F] text-[#F2F2F5]"
+      className="flex min-h-dvh flex-col bg-bg text-ink"
       onPointerDown={unlockAudio}
     >
-      {/* Top Player Bar */}
-      <header className="sticky top-0 z-20 border-b border-[#272733] bg-[#0B0B0F]/95 px-4 pt-3 pb-3 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-line bg-bg/95 px-4 pt-3 pb-3 backdrop-blur">
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
-            onClick={() => setShowExitDialog(true)}
+            onClick={() => setShowExit(true)}
             aria-label={t('player.exitTitle')}
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#272733] bg-[#16161D] text-[#F2F2F5] active:bg-[#1E1E28]"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-line bg-surface"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
 
           <div className="text-center">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[#C6FF3D]">
+            <p className="text-xs font-extrabold tracking-wider text-accent uppercase">
               {t(`sessions.${session.sessionKey}`)}
             </p>
-            <p className="text-xs font-semibold text-[#8E8E9E]">
+            <p className="text-xs font-semibold text-muted">
               {t('player.exerciseProgress', {
-                current: currentIdx + 1,
+                current: pos.idx + 1,
                 total: session.exercises.length,
               })}
             </p>
           </div>
 
-          <div className="w-12" />
+          <button
+            type="button"
+            onClick={() => setShowOverview(true)}
+            aria-label={t('player.overview')}
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-line bg-surface"
+          >
+            <ListChecks className="h-5 w-5" />
+          </button>
         </div>
-
-        {/* Progress Bar */}
-        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#16161D]">
+        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-surface">
           <div
-            className="h-full rounded-full bg-[#C6FF3D] transition-all duration-200"
+            className="h-full rounded-full bg-accent transition-all duration-500"
             style={{ width: `${progressPct}%` }}
           />
         </div>
       </header>
 
-      {/* Main Exercise Body */}
-      <div className="flex-1 space-y-4 px-4 pt-4 pb-36">
-        {/* Exercise Title, Muscle Badge & Cues Button */}
-        <section className="rounded-2xl border border-[#272733] bg-[#16161D] p-4">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex min-w-0 flex-1 items-start gap-3">
-              {exerciseMeta?.media && (
-                <button
-                  type="button"
-                  onClick={() => onOpenExerciseDetail(exerciseMeta)}
-                  aria-label={t('player.cuesBtn')}
-                  className="h-[72px] w-[72px] shrink-0 rounded-xl border border-[#272733] active:opacity-80"
-                >
-                  <ExerciseAnimation
-                    variant="thumb"
-                    frames={exerciseMeta.media.frames}
-                    alt={exerciseMeta.name}
-                  />
-                </button>
-              )}
-              <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                {exerciseMeta && (
-                  <span className="rounded-lg bg-[#C6FF3D]/15 px-2.5 py-0.5 text-xs font-bold text-[#C6FF3D]">
-                    {t(`muscles.${exerciseMeta.muscle}`)}
-                  </span>
-                )}
-                <span className="rounded-lg bg-[#0B0B0F] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#8E8E9E]">
-                  {currentExerciseLog.targetSets} × {currentExerciseLog.targetReps}
-                </span>
-              </div>
+      {pos.view === 'setup' && (
+        <ExerciseSetup
+          key={pos.idx}
+          name={name}
+          exercise={meta}
+          log={current}
+          lastSummary={lastSummary}
+          hint={hint}
+          restSeconds={exerciseRest}
+          tone={tone}
+          displayName={displayName}
+          onWeight={setupWeight}
+          onReps={setupReps}
+          onSetCount={setupSetCount}
+          onRest={setupRest}
+          onStart={startExercise}
+          onOpenDetail={() => meta && onOpenExerciseDetail(meta)}
+        />
+      )}
 
-              <h1 className="mt-2 text-xl font-black leading-tight text-[#F2F2F5]">
-                {exerciseMeta?.name ?? currentExerciseLog.exerciseId}
-              </h1>
-              </div>
-            </div>
+      {pos.view === 'set' && (
+        <SetView
+          key={`${pos.idx}-${pos.activeSet}`}
+          name={name}
+          exercise={meta}
+          log={current}
+          activeSet={pos.activeSet}
+          lastSummary={lastSummary}
+          tone={tone}
+          displayName={displayName}
+          onWeight={setWeightFromActive}
+          onReps={setRepsActive}
+          onCopyPrevSet={copyPrevSet}
+          onDone={finishSet}
+          onSelectSet={(i) => setPos({ ...pos, activeSet: i })}
+          onOpenDetail={() => meta && onOpenExerciseDetail(meta)}
+          onEditAll={() => setShowEdit(true)}
+        />
+      )}
 
-            {exerciseMeta && (
-              <button
-                type="button"
-                onClick={() => onOpenExerciseDetail(exerciseMeta)}
-                className="flex min-h-[48px] shrink-0 items-center gap-1.5 rounded-xl border border-[#272733] bg-[#0B0B0F] px-3 text-xs font-bold text-[#F2F2F5] active:bg-[#1E1E28]"
-              >
-                <Info className="h-4 w-4 text-[#C6FF3D]" />
-                <span>{t('player.cuesBtn')}</span>
-              </button>
-            )}
-          </div>
+      {pos.view === 'rest' && rest && (
+        <RestView
+          endAt={rest.endAt}
+          totalMs={rest.totalMs}
+          exerciseName={name}
+          nextTitle={t('player.setOf', {
+            current: pos.activeSet + 1,
+            total: current.sets.length,
+          })}
+          nextDetail={setText(loadType, current.sets[pos.activeSet])}
+          frames={frames}
+          message={restMessage}
+          onAdjust={adjustRest}
+          onContinue={continueFromRest}
+        />
+      )}
 
-          {/* Last Time & Progression Hint */}
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#272733] pt-3 text-xs">
-            <span className="font-medium text-[#8E8E9E]">
-              {lastSets && lastSets.length > 0
-                ? t('player.lastTime', {
-                    summary: formatLastTimeSummary(lastSets),
-                  })
-                : t('player.firstTime')}
-            </span>
+      {pos.view === 'complete' && (
+        <ExerciseComplete
+          key={pos.idx}
+          name={name}
+          log={current}
+          loadType={loadType}
+          message={completeMessage}
+          nextName={nextName}
+          nextFrames={nextMeta?.media?.frames ?? []}
+          onNext={() => (isLastExercise ? handleFinishClick() : goToExercise(pos.idx + 1))}
+          onEditAll={() => setShowEdit(true)}
+        />
+      )}
 
-            {progressionHint && (
-              <span className="inline-flex items-center gap-1 rounded-lg bg-[#C6FF3D] px-2 py-0.5 text-[11px] font-extrabold text-[#0B0B0F]">
-                <Sparkles className="h-3 w-3" />
-                {progressionHint}
-              </span>
-            )}
-          </div>
-        </section>
+      <EditSetsSheet
+        open={showEdit}
+        name={name}
+        loadType={loadType}
+        sets={current.sets}
+        tone={tone}
+        displayName={displayName}
+        onUpdate={editSet}
+        onClose={closeEdit}
+      />
 
-        {/* Set Rows */}
-        <section className="space-y-2.5">
-          {currentExerciseLog.sets.map((set, idx) => (
-            <div
-              key={idx}
-              className={`rounded-2xl border p-3 transition-colors ${
-                set.done
-                  ? 'border-[#C6FF3D]/60 bg-[#1E1E28]'
-                  : 'border-[#272733] bg-[#16161D]'
-              }`}
-            >
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-[#8E8E9E]">
-                  {t('player.colSet')} {idx + 1}
-                </span>
-                {showWeight && (
-                  <span className="text-[11px] font-semibold text-[#8E8E9E]">
-                    {isAssist ? t('player.colAssist') : t('player.colWeight')}
-                  </span>
-                )}
-                <span className="text-[11px] font-semibold text-[#8E8E9E]">
-                  {isTime ? t('player.colSeconds') : t('player.colReps')}
-                </span>
-              </div>
+      <OverviewSheet
+        open={showOverview}
+        items={overviewItems}
+        currentIdx={pos.idx}
+        onSelect={goToExercise}
+        onClose={() => setShowOverview(false)}
+      />
 
-              <div className="flex items-center gap-2">
-                {/* Weight Stepper (hidden for bodyweight & time) */}
-                {showWeight && (
-                  <div className="flex flex-1 items-center justify-between rounded-xl border border-[#272733] bg-[#0B0B0F] p-1">
-                    <button
-                      type="button"
-                      onClick={() => handleAdjustWeight(idx, -2.5)}
-                      aria-label="Decrease weight"
-                      className="flex h-11 w-10 items-center justify-center rounded-lg text-[#F2F2F5] active:bg-[#1E1E28]"
-                    >
-                      <Minus className="h-4 w-4" />
-                    </button>
-
-                    {editingWeightRow === idx ? (
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        autoFocus
-                        value={weightDraft}
-                        onChange={(e) => setWeightDraft(e.target.value)}
-                        onBlur={() => commitWeightDraft(idx)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') commitWeightDraft(idx);
-                        }}
-                        className="w-14 bg-transparent text-center font-mono text-sm font-extrabold text-[#C6FF3D] focus:outline-none"
-                      />
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingWeightRow(idx);
-                          setWeightDraft(String(set.weightKg));
-                        }}
-                        className="min-h-[44px] min-w-[44px] font-mono text-sm font-extrabold text-[#F2F2F5]"
-                      >
-                        {set.weightKg}
-                      </button>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => handleAdjustWeight(idx, 2.5)}
-                      aria-label="Increase weight"
-                      className="flex h-11 w-10 items-center justify-center rounded-lg text-[#F2F2F5] active:bg-[#1E1E28]"
-                    >
-                      <Plus className="h-4 w-4" />
-                    </button>
-                  </div>
-                )}
-
-                {/* Reps / Seconds Stepper */}
-                <div className="flex flex-1 items-center justify-between rounded-xl border border-[#272733] bg-[#0B0B0F] p-1">
-                  <button
-                    type="button"
-                    onClick={() => handleAdjustReps(idx, -repStep)}
-                    aria-label="Decrease reps"
-                    className="flex h-11 w-10 items-center justify-center rounded-lg text-[#F2F2F5] active:bg-[#1E1E28]"
-                  >
-                    <Minus className="h-4 w-4" />
-                  </button>
-
-                  <span className="font-mono text-sm font-extrabold text-[#F2F2F5]">
-                    {set.reps}
-                    {isTime ? 's' : ''}
-                  </span>
-
-                  <button
-                    type="button"
-                    onClick={() => handleAdjustReps(idx, repStep)}
-                    aria-label="Increase reps"
-                    className="flex h-11 w-10 items-center justify-center rounded-lg text-[#F2F2F5] active:bg-[#1E1E28]"
-                  >
-                    <Plus className="h-4 w-4" />
-                  </button>
-                </div>
-
-                {/* Big Done Toggle */}
-                <button
-                  type="button"
-                  onClick={() => handleToggleSetDone(idx)}
-                  aria-label={t('player.colDone')}
-                  className={`flex h-13 w-14 shrink-0 items-center justify-center rounded-xl border transition-colors ${
-                    set.done
-                      ? 'border-[#C6FF3D] bg-[#C6FF3D] text-[#0B0B0F]'
-                      : 'border-[#272733] bg-[#0B0B0F] text-[#8E8E9E] active:bg-[#1E1E28]'
-                  }`}
-                >
-                  <Check className="h-6 w-6 stroke-[2.75]" />
-                </button>
-              </div>
-            </div>
-          ))}
-        </section>
-
-        {/* Add / Remove Set Controls */}
-        <div className="grid grid-cols-2 gap-2.5">
-          <button
-            type="button"
-            onClick={handleAddSet}
-            className="min-h-[48px] rounded-2xl border border-[#272733] bg-[#16161D] px-3 text-xs font-bold text-[#F2F2F5] active:bg-[#1E1E28]"
-          >
-            {t('player.addSet')}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleRemoveLastSet}
-            disabled={currentExerciseLog.sets.length <= 1}
-            className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-2xl border border-[#272733] bg-[#16161D] px-3 text-xs font-bold text-[#8E8E9E] disabled:opacity-40 active:bg-[#1E1E28]"
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-            <span>{t('player.removeLastSet')}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Bottom Exercise Navigation Bar */}
-      <footer className="fixed bottom-0 left-1/2 z-30 w-full max-w-[390px] -translate-x-1/2 border-t border-[#272733] bg-[#16161D]/95 px-4 py-3 backdrop-blur">
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            disabled={currentIdx === 0}
-            onClick={() => {
-              setEditingWeightRow(null);
-              setCurrentIdx((i) => Math.max(0, i - 1));
-            }}
-            className="flex min-h-[52px] items-center justify-center gap-1.5 rounded-2xl border border-[#272733] bg-[#0B0B0F] text-sm font-bold text-[#F2F2F5] disabled:opacity-40 active:bg-[#1E1E28]"
-          >
-            <ChevronLeft className="h-5 w-5" />
-            <span>{t('player.prevExercise')}</span>
-          </button>
-
-          {isLastExercise ? (
-            <button
-              type="button"
-              onClick={handleFinishClick}
-              className="flex min-h-[52px] items-center justify-center gap-1.5 rounded-2xl bg-[#C6FF3D] text-sm font-black text-[#0B0B0F] active:opacity-90"
-            >
-              <Check className="h-5 w-5 stroke-[2.75]" />
-              <span>{t('player.finishWorkout')}</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                setEditingWeightRow(null);
-                setCurrentIdx((i) =>
-                  Math.min(session.exercises.length - 1, i + 1)
-                );
-              }}
-              className="flex min-h-[52px] items-center justify-center gap-1.5 rounded-2xl bg-[#C6FF3D] text-sm font-black text-[#0B0B0F] active:opacity-90"
-            >
-              <span>{t('player.nextExercise')}</span>
-              <ChevronRight className="h-5 w-5" />
-            </button>
-          )}
-        </div>
-      </footer>
-<RestTimer
-  endAt={timerEndAt}
-  onAdjustSeconds={adjustTimer}
-  onDismiss={dismissTimer}
-/>
-
-      {/* Exit Confirmation Dialog */}
-      {showExitDialog && (
+      {showExit && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-5 backdrop-blur-xs"
-          onClick={() => setShowExitDialog(false)}
+          className="anim-fade fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-5 backdrop-blur-xs"
+          onClick={() => setShowExit(false)}
         >
           <div
-            className="w-full max-w-[350px] rounded-3xl border border-[#272733] bg-[#16161D] p-5"
+            className="anim-pop w-full max-w-[350px] rounded-3xl border border-line bg-surface p-5"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 className="text-lg font-black text-[#F2F2F5]">
-              {t('player.exitTitle')}
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#8E8E9E]">
-              {t('player.exitBody')}
-            </p>
-
+            <h2 className="text-lg font-black">{t('player.exitTitle')}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{t('player.exitBody')}</p>
             <div className="mt-5 space-y-2.5">
-              <button
-                type="button"
-                onClick={handleSaveAndExit}
-                className="min-h-[48px] w-full rounded-2xl bg-[#C6FF3D] text-sm font-black text-[#0B0B0F]"
-              >
+              <Button full onClick={handleSaveAndExit}>
                 {t('player.saveAndExit')}
-              </button>
+              </Button>
               <button
                 type="button"
-                onClick={handleDiscardSession}
-                className="min-h-[48px] w-full rounded-2xl border border-red-500/40 bg-red-500/10 text-sm font-bold text-red-400"
+                onClick={handleDiscard}
+                className="min-h-12 w-full rounded-2xl border border-danger/40 bg-danger/10 text-sm font-bold text-danger"
               >
                 {t('player.discardSession')}
               </button>
-              <button
-                type="button"
-                onClick={() => setShowExitDialog(false)}
-                className="min-h-[48px] w-full rounded-2xl border border-[#272733] bg-[#0B0B0F] text-sm font-bold text-[#F2F2F5]"
-              >
+              <Button variant="secondary" full onClick={() => setShowExit(false)}>
                 {t('player.cancel')}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Incomplete Sets Finish Confirmation Dialog */}
       {showFinishConfirm && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-5 backdrop-blur-xs"
+          className="anim-fade fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-5 backdrop-blur-xs"
           onClick={() => setShowFinishConfirm(false)}
         >
           <div
-            className="w-full max-w-[350px] rounded-3xl border border-[#272733] bg-[#16161D] p-5"
+            className="anim-pop w-full max-w-[350px] rounded-3xl border border-line bg-surface p-5"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 className="text-lg font-black text-[#F2F2F5]">
-              {t('player.finishWorkout')}
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#8E8E9E]">
-              {t('player.incompleteConfirm', {
-                remaining: remainingUndoneCount,
-              })}
+            <h2 className="text-lg font-black">{t('player.finishWorkout')}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              {t('player.incompleteConfirm', { remaining: remainingUndone })}
             </p>
-
             <div className="mt-5 grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={() => setShowFinishConfirm(false)}
-                className="min-h-[48px] rounded-2xl border border-[#272733] bg-[#0B0B0F] text-sm font-bold text-[#F2F2F5]"
-              >
+              <Button variant="secondary" onClick={() => setShowFinishConfirm(false)}>
                 {t('player.cancel')}
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
                 onClick={() => {
                   setShowFinishConfirm(false);
                   void finalizeWorkout();
                 }}
-                className="min-h-[48px] rounded-2xl bg-[#C6FF3D] text-sm font-black text-[#0B0B0F]"
               >
                 {t('player.finishWorkout')}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

@@ -1,10 +1,11 @@
-import React, { useRef, useState } from 'react';
-import { Download, Upload } from 'lucide-react';
+import React, { useMemo, useRef, useState } from 'react';
+import { Download, RefreshCw, Upload } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card, SectionTitle } from '../components/ui/Card';
 import { t } from '../i18n';
 import { getLocalDateISO, storage } from '../storage';
-import { BackupPayload, Goal, UserSettings } from '../types/fitness';
+import { BackupPayload, Goal, Tone, UserSettings } from '../types/fitness';
+import { MessageKind, pickMessage } from '../utils/messages';
 import { cleanName, LIMITS, parseBounded } from '../utils/profile';
 
 interface ProfileProps {
@@ -13,7 +14,7 @@ interface ProfileProps {
   onUpdateRestSeconds: (seconds: number) => void;
   onUpdateProfile: (
     patch: Partial<
-      Pick<UserSettings, 'displayName' | 'ageYears' | 'heightCm' | 'weightKg' | 'goal'>
+      Pick<UserSettings, 'displayName' | 'ageYears' | 'heightCm' | 'weightKg' | 'goal' | 'tone'>
     >
   ) => void;
   onResetAll: () => Promise<void>;
@@ -23,6 +24,7 @@ interface ProfileProps {
 
 const REST_OPTIONS = [30, 45, 60, 90, 120, 180];
 const GOALS: Goal[] = ['muscle_gain', 'fat_loss', 'strength', 'general'];
+const TONES: Tone[] = ['clean', 'spicy', 'off'];
 
 const fieldClass =
   'mt-1.5 min-h-12 w-full rounded-2xl border border-line bg-bg px-4 text-sm text-ink focus:border-accent focus:outline-none';
@@ -44,6 +46,17 @@ export const Profile: React.FC<ProfileProps> = ({
   const [age, setAge] = useState(settings.ageYears?.toString() ?? '');
   const [height, setHeight] = useState(settings.heightCm?.toString() ?? '');
   const [weight, setWeight] = useState(settings.weightKg?.toString() ?? '');
+  const [previewSeed, setPreviewSeed] = useState(0);
+
+  const previewMessage = useMemo(() => {
+    const kinds: MessageKind[] = ['restMotivation', 'exerciseDone', 'workoutDone'];
+    const kind = kinds[previewSeed % kinds.length];
+    return pickMessage(kind, settings.tone, {
+      name: settings.displayName,
+      exercise: 'Bench Press',
+      session: 'Push A',
+    });
+  }, [settings.tone, settings.displayName, previewSeed]);
 
   // Save a field when it loses focus; invalid input snaps back to the saved value.
   const commitName = () => {
@@ -213,6 +226,54 @@ export const Profile: React.FC<ProfileProps> = ({
             {t('profile.startDateHint')}
           </span>
         </label>
+      </Card>
+
+      <Card className="space-y-3">
+        <SectionTitle>{t('profile.toneTitle')}</SectionTitle>
+        <p className="text-xs text-muted">{t('profile.toneHint')}</p>
+        <div className="grid grid-cols-3 gap-2">
+          {TONES.map((tone) => (
+            <button
+              key={tone}
+              type="button"
+              onClick={() => onUpdateProfile({ tone })}
+              className={`min-h-12 rounded-2xl border text-sm font-extrabold ${
+                settings.tone === tone
+                  ? 'border-accent bg-accent text-accent-ink'
+                  : 'border-line bg-bg text-ink active:bg-elevated'
+              }`}
+            >
+              {t(`profile.tone${tone.charAt(0).toUpperCase()}${tone.slice(1)}`)}
+            </button>
+          ))}
+        </div>
+        {settings.tone === 'spicy' && (
+          <p className="text-xs text-muted">{t('profile.toneSpicyNote')}</p>
+        )}
+        <div className="rounded-2xl border border-line bg-bg p-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold tracking-wider text-muted uppercase">
+              {t('profile.tonePreviewLabel')}
+            </span>
+            {settings.tone !== 'off' && (
+              <button
+                type="button"
+                onClick={() => setPreviewSeed((n) => n + 1)}
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-accent active:bg-elevated"
+              >
+                <RefreshCw className="h-3 w-3" />
+                {t('profile.tonePreviewRefresh')}
+              </button>
+            )}
+          </div>
+          <p
+            className={`mt-1.5 text-sm leading-relaxed font-bold ${
+              previewMessage ? 'text-accent' : 'text-muted'
+            }`}
+          >
+            {previewMessage ?? t('profile.toneOffPreview')}
+          </p>
+        </div>
       </Card>
 
       <Card className="space-y-3">

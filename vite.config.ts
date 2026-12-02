@@ -9,8 +9,21 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['media/**/*.jpg'],
+      includeAssets: ['icon-192.png', 'icon-512.png'],
+      workbox: {
+        // Cache the app shell AND the exercise photos so everything works in a
+        // gym with no signal.
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,webp,woff2}'],
+        navigateFallback: 'index.html',
+        cleanupOutdatedCaches: true,
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+      },
       manifest: {
+        id: '/',
+        start_url: '/',
+        scope: '/',
+        orientation: 'portrait',
+        categories: ['health', 'fitness', 'sports'],
         name: 'LVLUP',
         short_name: 'LVLUP',
         description: 'Lock in. Level up.',
@@ -22,11 +35,13 @@ export default defineConfig({
             src: '/icon-192.png',
             sizes: '192x192',
             type: 'image/png',
+            purpose: 'any',
           },
           {
             src: '/icon-512.png',
             sizes: '512x512',
             type: 'image/png',
+            purpose: 'any',
           },
         ],
       },

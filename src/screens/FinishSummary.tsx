@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { t } from '../i18n';
-import { WorkoutSession } from '../types/fitness';
+import { Tone, WorkoutSession } from '../types/fitness';
+import { pickMessage } from '../utils/messages';
 import {
   computeSessionVolumeKg,
   countDoneSets,
@@ -12,13 +13,25 @@ import {
 
 interface FinishSummaryProps {
   session: WorkoutSession;
+  tone: Tone;
+  displayName: string;
   onBackToToday: () => void;
 }
 
 export const FinishSummary: React.FC<FinishSummaryProps> = ({
   session,
+  tone,
+  displayName,
   onBackToToday,
 }) => {
+  const message = useMemo(
+    () =>
+      pickMessage('workoutDone', tone, {
+        name: displayName,
+        session: t(`sessions.${session.sessionKey}`),
+      }),
+    [tone, displayName, session.sessionKey]
+  );
   const { done: doneSets } = countDoneSets(session);
   const volumeKg = computeSessionVolumeKg(session);
   const duration = formatDurationMinutes(session.startedAt, session.finishedAt);
@@ -37,6 +50,12 @@ export const FinishSummary: React.FC<FinishSummaryProps> = ({
         <h1 className="mt-2 text-2xl font-black text-[#F2F2F5]">
           {t(`sessions.${session.sessionKey}`)}
         </h1>
+
+        {message && (
+          <p className="mt-4 rounded-2xl border border-[#C6FF3D]/40 bg-[#C6FF3D]/10 px-4 py-3 text-sm leading-relaxed font-bold text-[#C6FF3D]">
+            {message}
+          </p>
+        )}
 
         <div className="mt-5 grid grid-cols-3 gap-2">
           <div className="rounded-2xl bg-[#0B0B0F] p-3">

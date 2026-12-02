@@ -54,6 +54,8 @@ export interface TrainingPlan {
   days: Record<string, PlannedExercise[]>;
 }
 
+export type Tone = 'clean' | 'spicy' | 'off';
+
 export type Goal = 'muscle_gain' | 'fat_loss' | 'strength' | 'general';
 
 export interface UserSettings {
@@ -65,6 +67,7 @@ export interface UserSettings {
   heightCm: number | null;
   weightKg: number | null;
   goal: Goal;
+  tone: Tone;
   onboarded: boolean;
 }
 
@@ -84,6 +87,8 @@ export interface ExerciseLog {
   name?: string;
   muscle?: MuscleGroup;
   loadType?: LoadType;
+  // Rest between sets for this exercise in this session (seconds)
+  restSeconds?: number;
 }
 
 export interface WorkoutSession {

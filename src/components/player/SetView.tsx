@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertTriangle, Check, Copy, Disc, Info, Trophy } from 'lucide-react';
+import { AlertTriangle, ArrowLeftRight, Check, Copy, Disc, History, Info, Trophy } from 'lucide-react';
 import { ExerciseAnimation } from '../ExerciseAnimation';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
@@ -50,6 +50,8 @@ interface SetViewProps {
   onDone: () => void;
   onSelectSet: (index: number) => void;
   onOpenDetail: () => void;
+  onOpenHistory: () => void;
+  onSwap: () => void;
   onEditAll: () => void;
 }
 
@@ -72,6 +74,8 @@ export const SetView: React.FC<SetViewProps> = ({
   onDone,
   onSelectSet,
   onOpenDetail,
+  onOpenHistory,
+  onSwap,
   onEditAll,
 }) => {
   const [roast, setRoast] = useState<string | null>(null);
@@ -291,6 +295,17 @@ export const SetView: React.FC<SetViewProps> = ({
             <span>{firstCue}</span>
           </button>
         )}
+
+        <div className="grid grid-cols-2 gap-2">
+          <Button variant="ghost" full onClick={onOpenHistory}>
+            <History className="h-4 w-4" />
+            {t('player.historyBtn')}
+          </Button>
+          <Button variant="ghost" full onClick={onSwap}>
+            <ArrowLeftRight className="h-4 w-4" />
+            {t('player.swapBtn')}
+          </Button>
+        </div>
 
         <Button variant="ghost" full onClick={onEditAll}>
           {t('player.editAllSets')}

@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ListChecks } from 'lucide-react';
 import { EditSetsSheet } from '../components/player/EditSetsSheet';
 import { ExerciseComplete } from '../components/player/ExerciseComplete';
+import { ExerciseHistorySheet } from '../components/player/ExerciseHistorySheet';
+import { ExercisePickerModal } from '../components/player/ExercisePickerModal';
 import { ExerciseSetup } from '../components/player/ExerciseSetup';
 import { OverviewSheet } from '../components/player/OverviewSheet';
 import { RestView } from '../components/player/RestView';
@@ -12,6 +14,7 @@ import { storage } from '../storage';
 import {
   Exercise,
   ExerciseBest,
+  ExerciseHistoryEntry,
   ExerciseLog,
   LoadType,
   SetLog,
@@ -90,6 +93,9 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
   const [showFinishConfirm, setShowFinishConfirm] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
   const [showOverview, setShowOverview] = useState(false);
+  const [pickerMode, setPickerMode] = useState<'swap' | 'add' | null>(null);
+  const [showHistory, setShowHistory] = useState(false);
+  const [historyEntries, setHistoryEntries] = useState<ExerciseHistoryEntry[]>([]);
   const [playerMessage, setPlayerMessage] = useState<string | null>(() => {
     const p = initialPosition(initialSession);
     if (p.view !== 'complete') return null;
@@ -373,6 +379,84 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
       ...log,
       sets: log.sets.map((s, k) => (k === i ? { ...s, ...patch } : s)),
     }));
+  const openHistory = async () => {
+    setShowHistory(true);
+    try {
+      const entries = await storage.getExerciseHistory(current.exerciseId, 5);
+      setHistoryEntries(entries);
+    } catch {
+      onStorageError();
+    }
+  };
+
+  const buildExerciseLog = async (
+    ex: Exercise,
+    targetSets: number,
+    targetReps: string
+  ): Promise<ExerciseLog> => {
+    const [lastSets, bestRes, noteRes] = await Promise.all([
+      storage.getLastPerformance(ex.id),
+      storage.getExerciseBest(ex.id),
+      storage.getLastNote(ex.id),
+    ]);
+    setLastPerfMap((m) => ({ ...m, [ex.id]: lastSets }));
+    setBestMap((m) => ({ ...m, [ex.id]: bestRes }));
+    setLastNoteMap((m) => ({ ...m, [ex.id]: noteRes }));
+
+    const parsed = parseRepTarget(targetReps);
+    const sets: SetLog[] = Array.from({ length: targetSets }, (_, idx) => {
+      const ref = lastSets?.[idx] ?? lastSets?.[lastSets.length - 1];
+      return {
+        weightKg: ref?.weightKg ?? 0,
+        reps: ref?.reps ?? (parsed.isTime ? parsed.min : parsed.max),
+        done: false,
+      };
+    });
+    return {
+      exerciseId: ex.id,
+      targetSets,
+      targetReps,
+      sets,
+      name: ex.name,
+      muscle: ex.muscle,
+      loadType: getExerciseLoadType(ex),
+    };
+  };
+
+  const handlePickExercise = async (ex: Exercise) => {
+    const mode = pickerMode;
+    setPickerMode(null);
+    if (!mode) return;
+    try {
+      if (mode === 'swap') {
+        const log = await buildExerciseLog(
+          ex,
+          current.targetSets,
+          current.targetReps
+        );
+        updateExercise(pos.idx, () => log);
+        setRest(null);
+        setPlayerMessage(null);
+        setPos({ idx: pos.idx, view: 'setup', activeSet: 0 });
+      } else {
+        const log = await buildExerciseLog(ex, 3, '8-12');
+        const prev = latestSessionRef.current;
+        const next: WorkoutSession = {
+          ...prev,
+          exercises: [...prev.exercises, log],
+        };
+        latestSessionRef.current = next;
+        setSession(next);
+        scheduleAutosave(next);
+        setRest(null);
+        setPlayerMessage(null);
+        setPos({ idx: next.exercises.length - 1, view: 'setup', activeSet: 0 });
+      }
+    } catch {
+      onStorageError();
+    }
+  };
+
   const closeEdit = () => {
     setShowEdit(false);
     const d = deriveView(latestSessionRef.current.exercises[pos.idx]);
@@ -520,6 +604,8 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
           onNote={updateNote}
           onStart={startExercise}
           onOpenDetail={() => meta && onOpenExerciseDetail(meta)}
+          onOpenHistory={() => void openHistory()}
+          onSwap={() => setPickerMode('swap')}
         />
       )}
 
@@ -544,6 +630,8 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
           onDone={finishSet}
           onSelectSet={(i) => setPos({ ...pos, activeSet: i })}
           onOpenDetail={() => meta && onOpenExerciseDetail(meta)}
+          onOpenHistory={() => void openHistory()}
+          onSwap={() => setPickerMode('swap')}
           onEditAll={() => setShowEdit(true)}
         />
       )}
@@ -598,8 +686,32 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
         items={overviewItems}
         currentIdx={pos.idx}
         onSelect={goToExercise}
+        onAddExercise={() => {
+          setShowOverview(false);
+          setPickerMode('add');
+        }}
         onClose={() => setShowOverview(false)}
       />
+
+      <ExerciseHistorySheet
+        open={showHistory}
+        name={name}
+        loadType={loadType}
+        weightUnit={weightUnit}
+        entries={historyEntries}
+        onClose={() => setShowHistory(false)}
+      />
+
+      {pickerMode && (
+        <ExercisePickerModal
+          open
+          mode={pickerMode}
+          defaultMuscle={pickerMode === 'swap' ? (current.muscle ?? meta?.muscle) : undefined}
+          excludeIds={session.exercises.map((e) => e.exerciseId)}
+          onPick={(ex) => void handlePickExercise(ex)}
+          onClose={() => setPickerMode(null)}
+        />
+      )}
 
       {showExit && (
         <div

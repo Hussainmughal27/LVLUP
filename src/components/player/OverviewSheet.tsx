@@ -13,6 +13,7 @@ interface OverviewSheetProps {
   items: OverviewItem[];
   currentIdx: number;
   onSelect: (index: number) => void;
+  onAddExercise: () => void;
   onClose: () => void;
 }
 
@@ -21,6 +22,7 @@ export const OverviewSheet: React.FC<OverviewSheetProps> = ({
   items,
   currentIdx,
   onSelect,
+  onAddExercise,
   onClose,
 }) => {
   if (!open) return null;
@@ -77,6 +79,13 @@ export const OverviewSheet: React.FC<OverviewSheetProps> = ({
             );
           })}
         </ul>
+        <button
+          type="button"
+          onClick={onAddExercise}
+          className="mt-4 min-h-12 w-full rounded-2xl border border-dashed border-accent/50 bg-accent/10 text-sm font-extrabold text-accent active:bg-accent/20"
+        >
+          {t('player.addExerciseBtn')}
+        </button>
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertTriangle, Info, Sparkles } from 'lucide-react';
+import { AlertTriangle, ArrowLeftRight, History, Info, Sparkles } from 'lucide-react';
 import { ExerciseAnimation } from '../ExerciseAnimation';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
@@ -33,6 +33,8 @@ interface ExerciseSetupProps {
   onNote: (note: string) => void;
   onStart: () => void;
   onOpenDetail: () => void;
+  onOpenHistory: () => void;
+  onSwap: () => void;
 }
 
 export const ExerciseSetup: React.FC<ExerciseSetupProps> = ({
@@ -53,6 +55,8 @@ export const ExerciseSetup: React.FC<ExerciseSetupProps> = ({
   onNote,
   onStart,
   onOpenDetail,
+  onOpenHistory,
+  onSwap,
 }) => {
   const [roast, setRoast] = useState<string | null>(null);
   const loadType = getExerciseLoadType(exercise);
@@ -98,16 +102,34 @@ export const ExerciseSetup: React.FC<ExerciseSetupProps> = ({
               </span>
             )}
           </div>
-          {exercise && (
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            {exercise && (
+              <button
+                type="button"
+                onClick={onOpenDetail}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-bg px-3 text-xs font-bold text-accent"
+              >
+                <Info className="h-3.5 w-3.5" />
+                {t('player.formCues')}
+              </button>
+            )}
             <button
               type="button"
-              onClick={onOpenDetail}
-              className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-accent"
+              onClick={onOpenHistory}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-bg px-3 text-xs font-bold text-ink"
             >
-              <Info className="h-4 w-4" />
-              {t('player.formCues')}
+              <History className="h-3.5 w-3.5 text-accent" />
+              {t('player.historyBtn')}
             </button>
-          )}
+            <button
+              type="button"
+              onClick={onSwap}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-bg px-3 text-xs font-bold text-ink"
+            >
+              <ArrowLeftRight className="h-3.5 w-3.5 text-accent" />
+              {t('player.swapBtn')}
+            </button>
+          </div>
         </Card>
 
         <Card className="space-y-4">

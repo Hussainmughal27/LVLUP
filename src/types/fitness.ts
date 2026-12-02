@@ -90,6 +90,14 @@ export interface ExerciseBest {
   maxReps: number;
 }
 
+export interface ExerciseHistoryEntry {
+  date: string;
+  sessionKey: string;
+  loadType?: LoadType;
+  sets: SetLog[];
+  note?: string;
+}
+
 export interface ExerciseLog {
   exerciseId: string;
   targetSets: number;

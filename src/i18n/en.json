@@ -98,7 +98,17 @@
     "plateCalcRemainder": "+ {remainder} {unit} per side remaining",
     "noteLabel": "Exercise note",
     "notePlaceholder": "Seat height, grip, cue, or how it felt...",
-    "lastNote": "Last note: {note}"
+    "lastNote": "Last note: {note}",
+    "swapBtn": "Swap",
+    "historyBtn": "History",
+    "addExerciseBtn": "+ Add exercise",
+    "swapTitle": "Swap exercise",
+    "addExerciseTitle": "Add exercise",
+    "searchExercises": "Search exercises...",
+    "sameMuscleOnly": "Same muscle ({muscle})",
+    "allMuscles": "All",
+    "historyTitle": "Exercise history",
+    "historyEmpty": "No completed sessions for this exercise yet."
   },
   "timer": {
     "title": "Rest Timer",

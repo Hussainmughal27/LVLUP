@@ -3,6 +3,7 @@ import { APP_CONFIG } from '../config/app';
 import {
   BackupPayload,
   ExerciseBest,
+  ExerciseHistoryEntry,
   Goal,
   SetLog,
   Tone,
@@ -22,6 +23,7 @@ export interface StorageAdapter {
   getLastPerformance(exerciseId: string): Promise<SetLog[] | null>;
   getLastNote(exerciseId: string): Promise<string | null>;
   getExerciseBest(exerciseId: string): Promise<ExerciseBest | null>;
+  getExerciseHistory(exerciseId: string, limit?: number): Promise<ExerciseHistoryEntry[]>;
   exportAll(): Promise<BackupPayload>;
   importAll(data: unknown): Promise<void>;
   clearAll(): Promise<void>;
@@ -241,6 +243,34 @@ class IndexedDBAdapter implements StorageAdapter {
     return found
       ? { maxWeightKg, minAssistKg, maxEstimated1RM, maxReps }
       : null;
+  }
+
+  async getExerciseHistory(
+    exerciseId: string,
+    limit = 5
+  ): Promise<ExerciseHistoryEntry[]> {
+    const db = await this.getDB();
+    const all = await db.getAll('sessions');
+    const completed = all
+      .filter((s) => s.status === 'completed')
+      .sort((a, b) => (b.finishedAt ?? b.startedAt) - (a.finishedAt ?? a.startedAt));
+
+    const results: ExerciseHistoryEntry[] = [];
+    for (const session of completed) {
+      const entry = session.exercises.find((e) => e.exerciseId === exerciseId);
+      if (!entry) continue;
+      const doneSets = entry.sets.filter((s) => s.done);
+      if (doneSets.length === 0) continue;
+      results.push({
+        date: session.date,
+        sessionKey: session.sessionKey,
+        loadType: entry.loadType,
+        sets: doneSets,
+        note: entry.note?.trim() || undefined,
+      });
+      if (results.length >= limit) break;
+    }
+    return results;
   }
 
   async exportAll(): Promise<BackupPayload> {

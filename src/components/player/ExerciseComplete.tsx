@@ -1,15 +1,18 @@
 import React from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, Trophy } from 'lucide-react';
 import { ExerciseAnimation } from '../ExerciseAnimation';
 import { Button } from '../ui/Button';
 import { PlayerFooter } from './PlayerFooter';
 import { t } from '../../i18n';
-import { ExerciseLog, LoadType } from '../../types/fitness';
+import { ExerciseBest, ExerciseLog, LoadType, WeightUnit } from '../../types/fitness';
+import { formatWeight, isSetPR } from '../../utils/planHelpers';
 
 interface ExerciseCompleteProps {
   name: string;
   log: ExerciseLog;
   loadType: LoadType;
+  weightUnit: WeightUnit;
+  best: ExerciseBest | null;
   message: string | null;
   nextName: string | null;
   nextFrames: string[];
@@ -17,22 +20,31 @@ interface ExerciseCompleteProps {
   onEditAll: () => void;
 }
 
-function setLabel(loadType: LoadType, weightKg: number, reps: number): string {
+function setLabel(
+  loadType: LoadType,
+  weightKg: number,
+  reps: number,
+  unit: WeightUnit
+): string {
   if (loadType === 'time') return `${reps}s`;
   if (loadType === 'bodyweight') return `${reps} reps`;
-  return `${weightKg} kg × ${reps}`;
+  return `${formatWeight(weightKg, unit)} × ${reps}`;
 }
 
 export const ExerciseComplete: React.FC<ExerciseCompleteProps> = ({
   name,
   log,
   loadType,
+  weightUnit,
+  best,
   message,
   nextName,
   nextFrames,
   onNext,
   onEditAll,
-}) => (
+}) => {
+  const hasPR = log.sets.some((s) => isSetPR(s, best, loadType));
+  return (
   <>
     <div className="anim-page space-y-5 px-4 pt-8 pb-40">
       <div className="flex flex-col items-center text-center">
@@ -43,6 +55,12 @@ export const ExerciseComplete: React.FC<ExerciseCompleteProps> = ({
           {t('player.exerciseComplete')}
         </p>
         <h1 className="mt-1 text-2xl font-black">{name}</h1>
+        {hasPR && (
+          <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 px-3 py-1 text-xs font-black text-amber-300">
+            <Trophy className="h-3.5 w-3.5" />
+            {t('player.prHit')}
+          </span>
+        )}
         {message && (
           <p className="mt-4 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm leading-relaxed font-bold text-accent">
             {message}
@@ -51,16 +69,20 @@ export const ExerciseComplete: React.FC<ExerciseCompleteProps> = ({
       </div>
 
       <div className="flex flex-wrap justify-center gap-2">
-        {log.sets.map((s, i) => (
-          <span
-            key={i}
-            className={`rounded-xl px-3 py-1.5 font-mono text-xs font-bold ${
-              s.done ? 'bg-surface text-ink' : 'bg-bg text-muted line-through'
-            }`}
-          >
-            {setLabel(loadType, s.weightKg, s.reps)}
-          </span>
-        ))}
+        {log.sets.map((s, i) => {
+          const pr = isSetPR(s, best, loadType);
+          return (
+            <span
+              key={i}
+              className={`inline-flex items-center gap-1 rounded-xl px-3 py-1.5 font-mono text-xs font-bold ${
+                s.done ? 'bg-surface text-ink' : 'bg-bg text-muted line-through'
+              }`}
+            >
+              {pr && <Trophy className="h-3 w-3 text-amber-300" />}
+              {setLabel(loadType, s.weightKg, s.reps, weightUnit)}
+            </span>
+          );
+        })}
       </div>
 
       {nextName && (
@@ -90,4 +112,5 @@ export const ExerciseComplete: React.FC<ExerciseCompleteProps> = ({
       </Button>
     </PlayerFooter>
   </>
-);
+  );
+};

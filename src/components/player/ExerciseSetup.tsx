@@ -6,9 +6,14 @@ import { Card } from '../ui/Card';
 import { PlayerFooter } from './PlayerFooter';
 import { Stepper } from './Stepper';
 import { t } from '../../i18n';
-import { Exercise, ExerciseLog, Tone } from '../../types/fitness';
+import { Exercise, ExerciseLog, Tone, WeightUnit } from '../../types/fitness';
 import { INPUT_LIMITS, pickInputRoast } from '../../utils/messages';
-import { getExerciseLoadType } from '../../utils/planHelpers';
+import {
+  fromDisplayWeight,
+  getExerciseLoadType,
+  toDisplayWeight,
+  weightStep,
+} from '../../utils/planHelpers';
 
 interface ExerciseSetupProps {
   name: string;
@@ -19,6 +24,7 @@ interface ExerciseSetupProps {
   restSeconds: number;
   tone: Tone;
   displayName: string;
+  weightUnit: WeightUnit;
   onWeight: (kg: number) => void;
   onReps: (reps: number) => void;
   onSetCount: (count: number) => void;
@@ -36,6 +42,7 @@ export const ExerciseSetup: React.FC<ExerciseSetupProps> = ({
   restSeconds,
   tone,
   displayName,
+  weightUnit,
   onWeight,
   onReps,
   onSetCount,
@@ -102,16 +109,18 @@ export const ExerciseSetup: React.FC<ExerciseSetupProps> = ({
             <Stepper
               label={
                 loadType === 'assist'
-                  ? t('player.assistLabel')
-                  : t('player.weightLabel')
+                  ? t('player.assistUnitLabel', { unit: weightUnit })
+                  : t('player.weightUnitLabel', { unit: weightUnit })
               }
-              value={firstOpen.weightKg}
-              step={2.5}
-              max={INPUT_LIMITS.weight.max}
-              unit="kg"
-              onChange={onWeight}
+              value={toDisplayWeight(firstOpen.weightKg, weightUnit)}
+              step={weightStep(weightUnit)}
+              max={weightUnit === 'lbs' ? 1100 : INPUT_LIMITS.weight.max}
+              unit={weightUnit}
+              onChange={(v) => onWeight(fromDisplayWeight(v, weightUnit))}
               onAttemptedValue={(attempted) =>
-                setRoast(pickInputRoast('weight', attempted, tone, displayName))
+                setRoast(
+                  pickInputRoast('weight', attempted, tone, displayName, weightUnit)
+                )
               }
             />
           )}

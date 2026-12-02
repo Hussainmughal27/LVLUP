@@ -2,8 +2,17 @@ import React, { useState } from 'react';
 import { AlertTriangle, Check, X } from 'lucide-react';
 import { Stepper } from './Stepper';
 import { t } from '../../i18n';
-import { LoadType, SetLog, Tone } from '../../types/fitness';
+import { LoadType, SetLog, SetType, Tone, WeightUnit } from '../../types/fitness';
 import { INPUT_LIMITS, pickInputRoast } from '../../utils/messages';
+import { fromDisplayWeight, toDisplayWeight, weightStep } from '../../utils/planHelpers';
+
+const SET_TYPE_CYCLE: SetType[] = ['working', 'warmup', 'drop', 'failure'];
+const SET_TYPE_KEYS: Record<SetType, string> = {
+  working: 'player.setTypeWorking',
+  warmup: 'player.setTypeWarmup',
+  drop: 'player.setTypeDrop',
+  failure: 'player.setTypeFailure',
+};
 
 interface EditSetsSheetProps {
   open: boolean;
@@ -12,6 +21,7 @@ interface EditSetsSheetProps {
   sets: SetLog[];
   tone: Tone;
   displayName: string;
+  weightUnit: WeightUnit;
   onUpdate: (index: number, patch: Partial<SetLog>) => void;
   onClose: () => void;
 }
@@ -23,6 +33,7 @@ export const EditSetsSheet: React.FC<EditSetsSheetProps> = ({
   sets,
   tone,
   displayName,
+  weightUnit,
   onUpdate,
   onClose,
 }) => {
@@ -74,10 +85,24 @@ export const EditSetsSheet: React.FC<EditSetsSheetProps> = ({
                 s.done ? 'border-accent/50 bg-elevated' : 'border-line bg-bg'
               }`}
             >
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-extrabold tracking-wider text-muted uppercase">
-                  {t('player.colSet')} {i + 1}
-                </span>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-extrabold tracking-wider text-muted uppercase">
+                    {t('player.colSet')} {i + 1}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const cur = s.setType ?? 'working';
+                      const next =
+                        SET_TYPE_CYCLE[(SET_TYPE_CYCLE.indexOf(cur) + 1) % SET_TYPE_CYCLE.length];
+                      onUpdate(i, { setType: next });
+                    }}
+                    className="rounded-lg border border-line bg-surface px-2 py-0.5 text-[10px] font-bold text-accent"
+                  >
+                    {t(SET_TYPE_KEYS[s.setType ?? 'working'])}
+                  </button>
+                </div>
                 <button
                   type="button"
                   onClick={() => onUpdate(i, { done: !s.done })}
@@ -97,15 +122,17 @@ export const EditSetsSheet: React.FC<EditSetsSheetProps> = ({
                     size="md"
                     label={
                       loadType === 'assist'
-                        ? t('player.assistLabel')
-                        : t('player.weightLabel')
+                        ? t('player.assistUnitLabel', { unit: weightUnit })
+                        : t('player.weightUnitLabel', { unit: weightUnit })
                     }
-                    value={s.weightKg}
-                    step={2.5}
-                    max={INPUT_LIMITS.weight.max}
-                    onChange={(v) => onUpdate(i, { weightKg: v })}
+                    value={toDisplayWeight(s.weightKg, weightUnit)}
+                    step={weightStep(weightUnit)}
+                    max={weightUnit === 'lbs' ? 1100 : INPUT_LIMITS.weight.max}
+                    onChange={(v) => onUpdate(i, { weightKg: fromDisplayWeight(v, weightUnit) })}
                     onAttemptedValue={(attempted) =>
-                      setRoast(pickInputRoast('weight', attempted, tone, displayName))
+                      setRoast(
+                        pickInputRoast('weight', attempted, tone, displayName, weightUnit)
+                      )
                     }
                   />
                 )}

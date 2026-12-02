@@ -79,7 +79,15 @@
     "setsDoneShort": "{done}/{total} sets",
     "formCues": "Form & how-to",
     "close": "Close",
-    "copyPrevSet": "Copy Set {set}"
+    "copyPrevSet": "Copy Set {set}",
+    "setTypeWorking": "Working",
+    "setTypeWarmup": "Warmup",
+    "setTypeDrop": "Drop",
+    "setTypeFailure": "Failure",
+    "prBadge": "PR",
+    "prHit": "New Personal Record!",
+    "weightUnitLabel": "Weight ({unit})",
+    "assistUnitLabel": "Assist ({unit})"
   },
   "timer": {
     "title": "Rest Timer",
@@ -222,6 +230,8 @@
     "startDateHint": "Week 1 begins on this date.",
     "workoutTitle": "Workout",
     "restHint": "Default rest between sets. You can still adjust it during a workout.",
+    "unitTitle": "Weight unit",
+    "unitHint": "All logged weights convert automatically when switching units.",
     "aboutTitle": "About",
     "version": "Version",
     "versionValue": "Foundation build",

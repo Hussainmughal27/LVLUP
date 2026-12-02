@@ -11,14 +11,18 @@ import { t } from '../i18n';
 import { storage } from '../storage';
 import {
   Exercise,
+  ExerciseBest,
   ExerciseLog,
   LoadType,
   SetLog,
+  SetType,
   Tone,
+  WeightUnit,
   WorkoutSession,
 } from '../types/fitness';
 import { pickMessage } from '../utils/messages';
 import {
+  formatWeight,
   getExerciseById,
   getExerciseLoadType,
   getWeightIncrementKg,
@@ -31,6 +35,7 @@ interface WorkoutPlayerProps {
   restSeconds: number;
   tone: Tone;
   displayName: string;
+  weightUnit: WeightUnit;
   onOpenExerciseDetail: (exercise: Exercise) => void;
   onCompleteSession: (completedSession: WorkoutSession) => void;
   onExitToToday: () => void;
@@ -58,10 +63,10 @@ function initialPosition(session: WorkoutSession): Position {
   return { idx, ...deriveView(session.exercises[idx]) };
 }
 
-function setText(loadType: LoadType, s: SetLog): string {
+function setText(loadType: LoadType, s: SetLog, unit: WeightUnit): string {
   if (loadType === 'time') return `${s.reps}s`;
   if (loadType === 'bodyweight') return `${s.reps} reps`;
-  return `${s.weightKg} kg × ${s.reps}`;
+  return `${formatWeight(s.weightKg, unit)} × ${s.reps}`;
 }
 
 export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
@@ -69,6 +74,7 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
   restSeconds,
   tone,
   displayName,
+  weightUnit,
   onOpenExerciseDetail,
   onCompleteSession,
   onExitToToday,
@@ -78,6 +84,7 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
   const [pos, setPos] = useState<Position>(() => initialPosition(initialSession));
   const [rest, setRest] = useState<{ endAt: number; totalMs: number } | null>(null);
   const [lastPerfMap, setLastPerfMap] = useState<Record<string, SetLog[] | null>>({});
+  const [bestMap, setBestMap] = useState<Record<string, ExerciseBest | null>>({});
   const [showExit, setShowExit] = useState(false);
   const [showFinishConfirm, setShowFinishConfirm] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
@@ -95,11 +102,17 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
       try {
         const entries = await Promise.all(
           initialSession.exercises.map(async (ex) => {
-            const perf = await storage.getLastPerformance(ex.exerciseId);
-            return [ex.exerciseId, perf] as const;
+            const [perf, best] = await Promise.all([
+              storage.getLastPerformance(ex.exerciseId),
+              storage.getExerciseBest(ex.exerciseId),
+            ]);
+            return { id: ex.exerciseId, perf, best };
           })
         );
-        if (active) setLastPerfMap(Object.fromEntries(entries));
+        if (active) {
+          setLastPerfMap(Object.fromEntries(entries.map((e) => [e.id, e.perf])));
+          setBestMap(Object.fromEntries(entries.map((e) => [e.id, e.best])));
+        }
       } catch {
         onStorageError();
       }
@@ -178,6 +191,7 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
   const loadType = current.loadType ?? getExerciseLoadType(meta);
   const frames = meta?.media?.frames ?? [];
   const lastSets = lastPerfMap[current.exerciseId] ?? null;
+  const best = bestMap[current.exerciseId] ?? null;
   const target = parseRepTarget(current.targetReps);
   const exerciseRest = current.restSeconds ?? restSeconds;
 
@@ -188,8 +202,8 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
           if (loadType === 'bodyweight') return lastSets.map((s) => s.reps).join(', ');
           const w = lastSets[0].weightKg;
           return lastSets.every((s) => s.weightKg === w)
-            ? `${w} kg × ${lastSets.map((s) => s.reps).join(', ')}`
-            : lastSets.map((s) => `${s.weightKg}×${s.reps}`).join(', ');
+            ? `${formatWeight(w, weightUnit)} × ${lastSets.map((s) => s.reps).join(', ')}`
+            : lastSets.map((s) => `${formatWeight(s.weightKg, weightUnit)}×${s.reps}`).join(', ');
         })()
       : null;
 
@@ -261,6 +275,12 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
         ),
       };
     });
+
+  const setTypeActive = (setType: SetType) =>
+    updateExercise(pos.idx, (log) => ({
+      ...log,
+      sets: log.sets.map((s, k) => (k === a ? { ...s, setType } : s)),
+    }));
 
   const copyPrevSet = () => {
     if (a <= 0) return;
@@ -473,6 +493,7 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
           restSeconds={exerciseRest}
           tone={tone}
           displayName={displayName}
+          weightUnit={weightUnit}
           onWeight={setupWeight}
           onReps={setupReps}
           onSetCount={setupSetCount}
@@ -490,10 +511,13 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
           log={current}
           activeSet={pos.activeSet}
           lastSummary={lastSummary}
+          best={best}
           tone={tone}
           displayName={displayName}
+          weightUnit={weightUnit}
           onWeight={setWeightFromActive}
           onReps={setRepsActive}
+          onSetType={setTypeActive}
           onCopyPrevSet={copyPrevSet}
           onDone={finishSet}
           onSelectSet={(i) => setPos({ ...pos, activeSet: i })}
@@ -511,7 +535,7 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
             current: pos.activeSet + 1,
             total: current.sets.length,
           })}
-          nextDetail={setText(loadType, current.sets[pos.activeSet])}
+          nextDetail={setText(loadType, current.sets[pos.activeSet], weightUnit)}
           frames={frames}
           message={restMessage}
           onAdjust={adjustRest}
@@ -525,6 +549,8 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
           name={name}
           log={current}
           loadType={loadType}
+          weightUnit={weightUnit}
+          best={best}
           message={completeMessage}
           nextName={nextName}
           nextFrames={nextMeta?.media?.frames ?? []}
@@ -540,6 +566,7 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
         sets={current.sets}
         tone={tone}
         displayName={displayName}
+        weightUnit={weightUnit}
         onUpdate={editSet}
         onClose={closeEdit}
       />

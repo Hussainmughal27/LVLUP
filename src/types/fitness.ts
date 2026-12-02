@@ -56,6 +56,10 @@ export interface TrainingPlan {
 
 export type Tone = 'clean' | 'spicy' | 'off';
 
+export type WeightUnit = 'kg' | 'lbs';
+
+export type SetType = 'working' | 'warmup' | 'drop' | 'failure';
+
 export type Goal = 'muscle_gain' | 'fat_loss' | 'strength' | 'general';
 
 export interface UserSettings {
@@ -68,6 +72,7 @@ export interface UserSettings {
   weightKg: number | null;
   goal: Goal;
   tone: Tone;
+  weightUnit: WeightUnit;
   onboarded: boolean;
 }
 
@@ -75,6 +80,14 @@ export interface SetLog {
   weightKg: number;
   reps: number; // stores seconds when loadType === 'time'
   done: boolean;
+  setType?: SetType;
+}
+
+export interface ExerciseBest {
+  maxWeightKg: number;
+  minAssistKg: number | null;
+  maxEstimated1RM: number;
+  maxReps: number;
 }
 
 export interface ExerciseLog {

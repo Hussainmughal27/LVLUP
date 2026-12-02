@@ -1,12 +1,14 @@
 import React, { useMemo } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { t } from '../i18n';
-import { Tone, WorkoutSession } from '../types/fitness';
+import { Tone, WeightUnit, WorkoutSession } from '../types/fitness';
 import { pickMessage } from '../utils/messages';
 import {
   computeSessionVolumeKg,
   countDoneSets,
   formatDurationMinutes,
+  formatVolume,
+  formatWeight,
   getExerciseById,
   getExerciseLoadType,
 } from '../utils/planHelpers';
@@ -15,6 +17,7 @@ interface FinishSummaryProps {
   session: WorkoutSession;
   tone: Tone;
   displayName: string;
+  weightUnit: WeightUnit;
   onBackToToday: () => void;
 }
 
@@ -22,6 +25,7 @@ export const FinishSummary: React.FC<FinishSummaryProps> = ({
   session,
   tone,
   displayName,
+  weightUnit,
   onBackToToday,
 }) => {
   const message = useMemo(
@@ -71,7 +75,7 @@ export const FinishSummary: React.FC<FinishSummaryProps> = ({
               {t('summary.totalVolume')}
             </p>
             <p className="mt-1 font-mono text-lg font-black text-[#C6FF3D]">
-              {volumeKg} kg
+              {formatVolume(volumeKg, weightUnit)}
             </p>
           </div>
           <div className="rounded-2xl bg-[#0B0B0F] p-3">
@@ -115,11 +119,12 @@ export const FinishSummary: React.FC<FinishSummaryProps> = ({
                       key={sIdx}
                       className="rounded-lg bg-[#0B0B0F] px-2.5 py-1 font-mono text-xs font-bold text-[#F2F2F5]"
                     >
+                      {s.setType && s.setType !== 'working' ? `${s.setType[0].toUpperCase()} · ` : ''}
                       {loadType === 'time'
                         ? `${s.reps}s`
                         : loadType === 'bodyweight'
                           ? `${s.reps} reps`
-                          : `${s.weightKg} kg × ${s.reps}`}
+                          : `${formatWeight(s.weightKg, weightUnit)} × ${s.reps}`}
                     </span>
                   ))}
                 </div>

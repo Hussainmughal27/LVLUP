@@ -230,6 +230,7 @@ export function App() {
             restSeconds={settings.restSeconds}
             tone={settings.tone}
             displayName={settings.displayName}
+            weightUnit={settings.weightUnit}
             onOpenExerciseDetail={setSelectedExercise}
             onCompleteSession={(completed) => {
               hasSummaryRef.current = true;
@@ -246,6 +247,7 @@ export function App() {
             session={summarySession}
             tone={settings.tone}
             displayName={settings.displayName}
+            weightUnit={settings.weightUnit}
             onBackToToday={() => navigate('/', { replace: true })}
           />
         )
@@ -267,7 +269,10 @@ export function App() {
               <Exercises onSelectExercise={setSelectedExercise} />
             )}
             {path === '/progress' && (
-              <Progress onStorageError={handleStorageError} />
+              <Progress
+                weightUnit={settings.weightUnit}
+                onStorageError={handleStorageError}
+              />
             )}
             {path === '/profile' && (
               <Profile

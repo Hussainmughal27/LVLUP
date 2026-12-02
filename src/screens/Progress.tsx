@@ -2,18 +2,20 @@ import React, { useEffect, useState } from 'react';
 import { Card, SectionTitle } from '../components/ui/Card';
 import { t } from '../i18n';
 import { storage } from '../storage';
-import { WorkoutSession } from '../types/fitness';
+import { WeightUnit, WorkoutSession } from '../types/fitness';
 import {
   computeSessionVolumeKg,
   countDoneSets,
   formatShortDate,
+  formatVolume,
 } from '../utils/planHelpers';
 
 interface ProgressProps {
+  weightUnit: WeightUnit;
   onStorageError: () => void;
 }
 
-export const Progress: React.FC<ProgressProps> = ({ onStorageError }) => {
+export const Progress: React.FC<ProgressProps> = ({ weightUnit, onStorageError }) => {
   const [recent, setRecent] = useState<WorkoutSession[]>([]);
 
   useEffect(() => {
@@ -61,7 +63,7 @@ export const Progress: React.FC<ProgressProps> = ({ onStorageError }) => {
                   </p>
                 </div>
                 <span className="rounded-xl bg-bg px-3 py-1.5 font-mono text-xs font-extrabold text-accent">
-                  {computeSessionVolumeKg(s)} kg
+                  {formatVolume(computeSessionVolumeKg(s), weightUnit)}
                 </span>
               </div>
             ))}

@@ -4,7 +4,7 @@ import { Button } from '../components/ui/Button';
 import { Card, SectionTitle } from '../components/ui/Card';
 import { t } from '../i18n';
 import { getLocalDateISO, storage } from '../storage';
-import { BackupPayload, Goal, Tone, UserSettings } from '../types/fitness';
+import { BackupPayload, Goal, Tone, UserSettings, WeightUnit } from '../types/fitness';
 import { MessageKind, pickMessage } from '../utils/messages';
 import { cleanName, LIMITS, parseBounded } from '../utils/profile';
 
@@ -14,7 +14,10 @@ interface ProfileProps {
   onUpdateRestSeconds: (seconds: number) => void;
   onUpdateProfile: (
     patch: Partial<
-      Pick<UserSettings, 'displayName' | 'ageYears' | 'heightCm' | 'weightKg' | 'goal' | 'tone'>
+      Pick<
+        UserSettings,
+        'displayName' | 'ageYears' | 'heightCm' | 'weightKg' | 'goal' | 'tone' | 'weightUnit'
+      >
     >
   ) => void;
   onResetAll: () => Promise<void>;
@@ -25,6 +28,7 @@ interface ProfileProps {
 const REST_OPTIONS = [30, 45, 60, 90, 120, 180];
 const GOALS: Goal[] = ['muscle_gain', 'fat_loss', 'strength', 'general'];
 const TONES: Tone[] = ['clean', 'spicy', 'off'];
+const WEIGHT_UNITS: WeightUnit[] = ['kg', 'lbs'];
 
 const fieldClass =
   'mt-1.5 min-h-12 w-full rounded-2xl border border-line bg-bg px-4 text-sm text-ink focus:border-accent focus:outline-none';
@@ -278,7 +282,25 @@ export const Profile: React.FC<ProfileProps> = ({
 
       <Card className="space-y-3">
         <SectionTitle>{t('profile.workoutTitle')}</SectionTitle>
-        <p className="text-sm font-bold">{t('progress.restTimerTitle')}</p>
+        <p className="text-sm font-bold">{t('profile.unitTitle')}</p>
+        <div className="grid grid-cols-2 gap-2">
+          {WEIGHT_UNITS.map((unit) => (
+            <button
+              key={unit}
+              type="button"
+              onClick={() => onUpdateProfile({ weightUnit: unit })}
+              className={`min-h-12 rounded-2xl border text-sm font-extrabold uppercase ${
+                settings.weightUnit === unit
+                  ? 'border-accent bg-accent text-accent-ink'
+                  : 'border-line bg-bg text-ink active:bg-elevated'
+              }`}
+            >
+              {unit}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-muted">{t('profile.unitHint')}</p>
+        <p className="pt-1 text-sm font-bold">{t('progress.restTimerTitle')}</p>
         <div className="grid grid-cols-3 gap-2">
           {REST_OPTIONS.map((sec) => {
             const active = settings.restSeconds === sec;

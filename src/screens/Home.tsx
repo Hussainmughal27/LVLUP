@@ -13,11 +13,13 @@ import {
   formatDisplayDate,
   formatDurationMinutes,
   formatShortDate,
+  formatVolume,
   getExerciseById,
   getProgramProgress,
   getTodayWeekdayKey,
   getWeekDates,
   PLAN,
+  toDisplayWeight,
 } from '../utils/planHelpers';
 
 interface HomeProps {
@@ -67,9 +69,11 @@ export const Home: React.FC<HomeProps> = ({
     (d) => PLAN.week_template[d.key] !== 'rest'
   ).length;
   const weekSets = doneThisWeek.reduce((a, s) => a + countDoneSets(s).done, 0);
-  const weekVolume = Math.round(
-    doneThisWeek.reduce((a, s) => a + computeSessionVolumeKg(s), 0)
+  const weekVolumeKg = doneThisWeek.reduce(
+    (a, s) => a + computeSessionVolumeKg(s),
+    0
   );
+  const weekVolume = Math.round(toDisplayWeight(weekVolumeKg, settings.weightUnit));
 
   const completedToday = completed.find((s) => s.date === todayISO);
   const inProgressCounts = inProgressSession
@@ -204,7 +208,7 @@ export const Home: React.FC<HomeProps> = ({
             <div className="rounded-2xl bg-bg p-2.5">
               <p className="text-[11px] text-muted">{t('home.statVolume')}</p>
               <p className="mt-0.5 font-mono text-sm font-extrabold text-accent">
-                {computeSessionVolumeKg(completedToday)} kg
+                {formatVolume(computeSessionVolumeKg(completedToday), settings.weightUnit)}
               </p>
             </div>
             <div className="rounded-2xl bg-bg p-2.5">
@@ -289,7 +293,9 @@ export const Home: React.FC<HomeProps> = ({
             <p className="font-mono text-lg font-black text-accent">
               {weekVolume}
             </p>
-            <p className="text-[11px] text-muted">{t('home.statVolume')} (kg)</p>
+            <p className="text-[11px] text-muted">
+              {t('home.statVolume')} ({settings.weightUnit})
+            </p>
           </div>
         </div>
       </Card>

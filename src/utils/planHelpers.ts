@@ -3,11 +3,14 @@ import mediaData from '../data/exercise-media.json';
 import planData from '../data/plan.json';
 import {
   Exercise,
+  ExerciseBest,
   LoadType,
   MuscleGroup,
+  SetLog,
   TrainingBlock,
   TrainingPlan,
   WeekdayKey,
+  WeightUnit,
   WorkoutSession,
 } from '../types/fitness';
 
@@ -83,12 +86,57 @@ export function computeSessionVolumeKg(session: WorkoutSession): number {
     const ex = getExerciseById(exLog.exerciseId);
     if ((exLog.loadType ?? getExerciseLoadType(ex)) !== 'weight') continue;
     for (const set of exLog.sets) {
-      if (set.done) {
+      if (set.done && set.setType !== 'warmup') {
         total += set.weightKg * set.reps;
       }
     }
   }
   return Math.round(total * 10) / 10;
+}
+
+const KG_TO_LBS = 2.20462;
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+export function toDisplayWeight(kg: number, unit: WeightUnit): number {
+  return unit === 'lbs' ? round1(kg * KG_TO_LBS) : round1(kg);
+}
+
+export function fromDisplayWeight(value: number, unit: WeightUnit): number {
+  return unit === 'lbs' ? round1(value / KG_TO_LBS) : round1(value);
+}
+
+export function weightStep(unit: WeightUnit): number {
+  return unit === 'lbs' ? 5 : 2.5;
+}
+
+export function formatWeight(kg: number, unit: WeightUnit): string {
+  return `${toDisplayWeight(kg, unit)} ${unit}`;
+}
+
+export function formatVolume(kg: number, unit: WeightUnit): string {
+  const val = unit === 'lbs' ? Math.round(kg * KG_TO_LBS) : Math.round(kg * 10) / 10;
+  return `${val} ${unit}`;
+}
+
+export function isSetPR(
+  set: SetLog,
+  best: ExerciseBest | null,
+  loadType: LoadType
+): boolean {
+  if (!best || !set.done || set.setType === 'warmup' || set.reps <= 0) return false;
+  if (loadType === 'weight') {
+    if (set.weightKg <= 0) return false;
+    const e1rm = set.weightKg * (1 + set.reps / 30);
+    return set.weightKg > best.maxWeightKg || e1rm > best.maxEstimated1RM + 0.1;
+  }
+  if (loadType === 'assist') {
+    return (
+      best.minAssistKg !== null &&
+      (set.weightKg < best.minAssistKg ||
+        (set.weightKg === best.minAssistKg && set.reps > best.maxReps))
+    );
+  }
+  return set.reps > best.maxReps;
 }
 
 export function countDoneSets(session: WorkoutSession): {

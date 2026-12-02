@@ -2,10 +2,12 @@ import { DBSchema, IDBPDatabase, openDB } from 'idb';
 import { APP_CONFIG } from '../config/app';
 import {
   BackupPayload,
+  ExerciseBest,
   Goal,
   SetLog,
   Tone,
   UserSettings,
+  WeightUnit,
   WorkoutSession,
 } from '../types/fitness';
 
@@ -18,6 +20,7 @@ export interface StorageAdapter {
   getInProgressSession(): Promise<WorkoutSession | undefined>;
   listSessions(limit?: number): Promise<WorkoutSession[]>;
   getLastPerformance(exerciseId: string): Promise<SetLog[] | null>;
+  getExerciseBest(exerciseId: string): Promise<ExerciseBest | null>;
   exportAll(): Promise<BackupPayload>;
   importAll(data: unknown): Promise<void>;
   clearAll(): Promise<void>;
@@ -39,6 +42,7 @@ const LEGACY_SETTINGS_KEY = 'lvlup_user_settings_v1';
 const SETTINGS_RECORD_KEY = 'user_settings';
 const DEFAULT_REST_SECONDS = 90;
 const TONES: Tone[] = ['clean', 'spicy', 'off'];
+const WEIGHT_UNITS: WeightUnit[] = ['kg', 'lbs'];
 const GOALS: Goal[] = ['muscle_gain', 'fat_loss', 'strength', 'general'];
 
 function numberOrNull(v: unknown): number | null {
@@ -61,6 +65,9 @@ export function normalizeSettings(raw?: Partial<UserSettings>): UserSettings {
     weightKg: numberOrNull(raw?.weightKg),
     goal: GOALS.includes(raw?.goal as Goal) ? (raw?.goal as Goal) : 'muscle_gain',
     tone: TONES.includes(raw?.tone as Tone) ? (raw?.tone as Tone) : 'clean',
+    weightUnit: WEIGHT_UNITS.includes(raw?.weightUnit as WeightUnit)
+      ? (raw?.weightUnit as WeightUnit)
+      : 'kg',
     onboarded: raw?.onboarded === true,
   };
 }
@@ -184,6 +191,40 @@ class IndexedDBAdapter implements StorageAdapter {
       }
     }
     return null;
+  }
+
+  async getExerciseBest(exerciseId: string): Promise<ExerciseBest | null> {
+    const db = await this.getDB();
+    const all = await db.getAll('sessions');
+    let found = false;
+    let maxWeightKg = 0;
+    let minAssistKg: number | null = null;
+    let maxEstimated1RM = 0;
+    let maxReps = 0;
+
+    for (const session of all) {
+      if (session.status !== 'completed') continue;
+      for (const entry of session.exercises) {
+        if (entry.exerciseId !== exerciseId) continue;
+        for (const s of entry.sets) {
+          if (!s.done || s.setType === 'warmup') continue;
+          found = true;
+          if (s.weightKg > maxWeightKg) maxWeightKg = s.weightKg;
+          if (minAssistKg === null || s.weightKg < minAssistKg) {
+            minAssistKg = s.weightKg;
+          }
+          if (s.reps > maxReps) maxReps = s.reps;
+          if (s.weightKg > 0 && s.reps > 0) {
+            const e1rm = s.weightKg * (1 + s.reps / 30);
+            if (e1rm > maxEstimated1RM) maxEstimated1RM = e1rm;
+          }
+        }
+      }
+    }
+
+    return found
+      ? { maxWeightKg, minAssistKg, maxEstimated1RM, maxReps }
+      : null;
   }
 
   async exportAll(): Promise<BackupPayload> {

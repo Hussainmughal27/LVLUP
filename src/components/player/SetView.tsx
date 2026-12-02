@@ -1,14 +1,34 @@
 import React, { useState } from 'react';
-import { AlertTriangle, Check, Copy, Info } from 'lucide-react';
+import { AlertTriangle, Check, Copy, Info, Trophy } from 'lucide-react';
 import { ExerciseAnimation } from '../ExerciseAnimation';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { PlayerFooter } from './PlayerFooter';
 import { Stepper } from './Stepper';
 import { t } from '../../i18n';
-import { Exercise, ExerciseLog, Tone } from '../../types/fitness';
+import {
+  Exercise,
+  ExerciseBest,
+  ExerciseLog,
+  SetType,
+  Tone,
+  WeightUnit,
+} from '../../types/fitness';
 import { INPUT_LIMITS, pickInputRoast } from '../../utils/messages';
-import { getExerciseLoadType } from '../../utils/planHelpers';
+import {
+  fromDisplayWeight,
+  getExerciseLoadType,
+  isSetPR,
+  toDisplayWeight,
+  weightStep,
+} from '../../utils/planHelpers';
+
+const SET_TYPES: { type: SetType; short: string; labelKey: string }[] = [
+  { type: 'working', short: '', labelKey: 'player.setTypeWorking' },
+  { type: 'warmup', short: 'W', labelKey: 'player.setTypeWarmup' },
+  { type: 'drop', short: 'D', labelKey: 'player.setTypeDrop' },
+  { type: 'failure', short: 'F', labelKey: 'player.setTypeFailure' },
+];
 
 interface SetViewProps {
   name: string;
@@ -16,10 +36,13 @@ interface SetViewProps {
   log: ExerciseLog;
   activeSet: number;
   lastSummary: string | null;
+  best: ExerciseBest | null;
   tone: Tone;
   displayName: string;
+  weightUnit: WeightUnit;
   onWeight: (kg: number) => void;
   onReps: (reps: number) => void;
+  onSetType: (type: SetType) => void;
   onCopyPrevSet: () => void;
   onDone: () => void;
   onSelectSet: (index: number) => void;
@@ -33,10 +56,13 @@ export const SetView: React.FC<SetViewProps> = ({
   log,
   activeSet,
   lastSummary,
+  best,
   tone,
   displayName,
+  weightUnit,
   onWeight,
   onReps,
+  onSetType,
   onCopyPrevSet,
   onDone,
   onSelectSet,
@@ -44,10 +70,12 @@ export const SetView: React.FC<SetViewProps> = ({
   onEditAll,
 }) => {
   const [roast, setRoast] = useState<string | null>(null);
-  const loadType = getExerciseLoadType(exercise);
+  const loadType = log.loadType ?? getExerciseLoadType(exercise);
   const isTime = loadType === 'time';
   const showWeight = loadType === 'weight' || loadType === 'assist';
   const set = log.sets[activeSet];
+  const activeType: SetType = set.setType ?? 'working';
+  const setIsPR = isSetPR({ ...set, done: true }, best, loadType);
   const prevSet = activeSet > 0 ? log.sets[activeSet - 1] : null;
   const canCopyPrev =
     !!prevSet &&
@@ -62,25 +90,38 @@ export const SetView: React.FC<SetViewProps> = ({
       <div className="anim-page space-y-4 px-4 pt-4 pb-40">
         {/* Set dots */}
         <div className="flex items-center justify-center gap-2" role="tablist">
-          {log.sets.map((s, i) => (
-            <button
-              key={i}
-              type="button"
-              role="tab"
-              aria-selected={i === activeSet}
-              aria-label={t('player.setOf', { current: i + 1, total: log.sets.length })}
-              onClick={() => onSelectSet(i)}
-              className={`flex h-10 w-10 items-center justify-center rounded-full text-xs font-extrabold ${
-                s.done
-                  ? 'bg-accent text-accent-ink'
-                  : i === activeSet
-                    ? 'text-accent ring-2 ring-accent'
-                    : 'bg-elevated text-muted'
-              }`}
-            >
-              {s.done ? <Check className="h-4 w-4 stroke-[3]" /> : i + 1}
-            </button>
-          ))}
+          {log.sets.map((s, i) => {
+            const st = SET_TYPES.find((x) => x.type === (s.setType ?? 'working'));
+            const pr = isSetPR(s, best, loadType);
+            return (
+              <button
+                key={i}
+                type="button"
+                role="tab"
+                aria-selected={i === activeSet}
+                aria-label={t('player.setOf', { current: i + 1, total: log.sets.length })}
+                onClick={() => onSelectSet(i)}
+                className={`relative flex h-10 w-10 items-center justify-center rounded-full text-xs font-extrabold ${
+                  s.done
+                    ? 'bg-accent text-accent-ink'
+                    : i === activeSet
+                      ? 'text-accent ring-2 ring-accent'
+                      : 'bg-elevated text-muted'
+                }`}
+              >
+                {s.done ? (
+                  <Check className="h-4 w-4 stroke-[3]" />
+                ) : (
+                  st?.short || i + 1
+                )}
+                {pr && (
+                  <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-amber-400 text-[9px] font-black text-black">
+                    ★
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
         <Card className="space-y-4">
@@ -96,9 +137,17 @@ export const SetView: React.FC<SetViewProps> = ({
               </button>
             )}
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold tracking-wider text-muted uppercase">
-                {t('player.setOf', { current: activeSet + 1, total: log.sets.length })}
-              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-xs font-bold tracking-wider text-muted uppercase">
+                  {t('player.setOf', { current: activeSet + 1, total: log.sets.length })}
+                </p>
+                {setIsPR && (
+                  <span className="inline-flex items-center gap-1 rounded-md bg-amber-400/20 px-2 py-0.5 text-[10px] font-black tracking-wider text-amber-300 uppercase">
+                    <Trophy className="h-3 w-3" />
+                    {t('player.prBadge')}
+                  </span>
+                )}
+              </div>
               <h1 className="text-xl leading-tight font-black">{name}</h1>
               <p className="mt-1 font-mono text-xs text-muted">
                 {t('player.target', { reps: log.targetReps })}
@@ -106,20 +155,42 @@ export const SetView: React.FC<SetViewProps> = ({
             </div>
           </div>
 
+          <div className="grid grid-cols-4 gap-1.5">
+            {SET_TYPES.map((st) => {
+              const selected = activeType === st.type;
+              return (
+                <button
+                  key={st.type}
+                  type="button"
+                  onClick={() => onSetType(st.type)}
+                  className={`min-h-9 rounded-xl border text-[11px] font-extrabold ${
+                    selected
+                      ? 'border-accent bg-accent/15 text-accent'
+                      : 'border-line bg-bg text-muted active:bg-elevated'
+                  }`}
+                >
+                  {t(st.labelKey)}
+                </button>
+              );
+            })}
+          </div>
+
           {showWeight && (
             <Stepper
               label={
                 loadType === 'assist'
-                  ? t('player.assistLabel')
-                  : t('player.weightLabel')
+                  ? t('player.assistUnitLabel', { unit: weightUnit })
+                  : t('player.weightUnitLabel', { unit: weightUnit })
               }
-              value={set.weightKg}
-              step={2.5}
-              max={INPUT_LIMITS.weight.max}
-              unit="kg"
-              onChange={onWeight}
+              value={toDisplayWeight(set.weightKg, weightUnit)}
+              step={weightStep(weightUnit)}
+              max={weightUnit === 'lbs' ? 1100 : INPUT_LIMITS.weight.max}
+              unit={weightUnit}
+              onChange={(v) => onWeight(fromDisplayWeight(v, weightUnit))}
               onAttemptedValue={(attempted) =>
-                setRoast(pickInputRoast('weight', attempted, tone, displayName))
+                setRoast(
+                  pickInputRoast('weight', attempted, tone, displayName, weightUnit)
+                )
               }
             />
           )}

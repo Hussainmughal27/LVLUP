@@ -1,4 +1,4 @@
-import { Tone } from '../types/fitness';
+import { Tone, WeightUnit } from '../types/fitness';
 
 export type MessageKind = 'exerciseDone' | 'workoutDone' | 'restMotivation';
 
@@ -96,9 +96,14 @@ export function pickInputRoast(
   kind: InputFieldKind,
   attemptedValue: number,
   tone: Tone,
-  name?: string
+  name?: string,
+  weightUnit: WeightUnit = 'kg'
 ): string | null {
-  const { softMax, max, unit } = INPUT_LIMITS[kind];
+  const base = INPUT_LIMITS[kind];
+  const isLbs = kind === 'weight' && weightUnit === 'lbs';
+  const softMax = isLbs ? 550 : base.softMax;
+  const max = isLbs ? 1100 : base.max;
+  const unit = kind === 'weight' ? weightUnit : base.unit;
   if (attemptedValue <= softMax) return null;
 
   const pool = ROAST_POOLS[tone];

@@ -87,7 +87,13 @@
     "prBadge": "PR",
     "prHit": "New Personal Record!",
     "weightUnitLabel": "Weight ({unit})",
-    "assistUnitLabel": "Assist ({unit})"
+    "assistUnitLabel": "Assist ({unit})",
+    "plateCalcBtn": "Plates",
+    "plateCalcTitle": "Plate Calculator",
+    "plateCalcBar": "{bar} {unit} barbell",
+    "plateCalcBarOnly": "Barbell only ({bar} {unit}) — no plates needed.",
+    "plateCalcPerSide": "Load per side",
+    "plateCalcRemainder": "+ {remainder} {unit} per side remaining"
   },
   "timer": {
     "title": "Rest Timer",

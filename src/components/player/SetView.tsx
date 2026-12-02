@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { AlertTriangle, Check, Copy, Info, Trophy } from 'lucide-react';
+import { AlertTriangle, Check, Copy, Disc, Info, Trophy } from 'lucide-react';
 import { ExerciseAnimation } from '../ExerciseAnimation';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
+import { PlateCalculatorSheet } from './PlateCalculatorSheet';
 import { PlayerFooter } from './PlayerFooter';
 import { Stepper } from './Stepper';
 import { t } from '../../i18n';
@@ -70,9 +71,11 @@ export const SetView: React.FC<SetViewProps> = ({
   onEditAll,
 }) => {
   const [roast, setRoast] = useState<string | null>(null);
+  const [showPlates, setShowPlates] = useState(false);
   const loadType = log.loadType ?? getExerciseLoadType(exercise);
   const isTime = loadType === 'time';
   const showWeight = loadType === 'weight' || loadType === 'assist';
+  const showPlateCalc = loadType === 'weight' && exercise?.equipment === 'barbell';
   const set = log.sets[activeSet];
   const activeType: SetType = set.setType ?? 'working';
   const setIsPR = isSetPR({ ...set, done: true }, best, loadType);
@@ -218,16 +221,28 @@ export const SetView: React.FC<SetViewProps> = ({
                 ? t('player.lastTime', { summary: lastSummary })
                 : t('player.firstTime')}
             </p>
-            {canCopyPrev && prevSet && (
-              <button
-                type="button"
-                onClick={onCopyPrevSet}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-bg px-2.5 py-1.5 text-xs font-bold text-accent active:bg-elevated"
-              >
-                <Copy className="h-3.5 w-3.5" />
-                {t('player.copyPrevSet', { set: activeSet })}
-              </button>
-            )}
+            <div className="flex items-center gap-2">
+              {showPlateCalc && (
+                <button
+                  type="button"
+                  onClick={() => setShowPlates(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-bg px-2.5 py-1.5 text-xs font-bold text-ink active:bg-elevated"
+                >
+                  <Disc className="h-3.5 w-3.5 text-accent" />
+                  {t('player.plateCalcBtn')}
+                </button>
+              )}
+              {canCopyPrev && prevSet && (
+                <button
+                  type="button"
+                  onClick={onCopyPrevSet}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-bg px-2.5 py-1.5 text-xs font-bold text-accent active:bg-elevated"
+                >
+                  <Copy className="h-3.5 w-3.5" />
+                  {t('player.copyPrevSet', { set: activeSet })}
+                </button>
+              )}
+            </div>
           </div>
         </Card>
 
@@ -253,6 +268,13 @@ export const SetView: React.FC<SetViewProps> = ({
           {set.done ? t('player.saveSet') : t('player.doneSet')}
         </Button>
       </PlayerFooter>
+
+      <PlateCalculatorSheet
+        open={showPlates}
+        weightKg={set.weightKg}
+        unit={weightUnit}
+        onClose={() => setShowPlates(false)}
+      />
     </>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ListChecks } from 'lucide-react';
 import { EditSetsSheet } from '../components/player/EditSetsSheet';
 import { ExerciseComplete } from '../components/player/ExerciseComplete';
@@ -89,6 +89,13 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
   const [showFinishConfirm, setShowFinishConfirm] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
   const [showOverview, setShowOverview] = useState(false);
+  const [playerMessage, setPlayerMessage] = useState<string | null>(() => {
+    const p = initialPosition(initialSession);
+    if (p.view !== 'complete') return null;
+    const ex = initialSession.exercises[p.idx];
+    const exName = ex.name ?? getExerciseById(ex.exerciseId)?.name ?? ex.exerciseId;
+    return pickMessage('exerciseDone', tone, { name: displayName, exercise: exName });
+  });
 
   const saveTimeoutRef = useRef<number | null>(null);
   const latestSessionRef = useRef<WorkoutSession>(initialSession);
@@ -218,9 +225,16 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
 
   const goToExercise = (i: number) => {
     const log = latestSessionRef.current.exercises[i];
+    const d = deriveView(log);
+    const exName = log.name ?? getExerciseById(log.exerciseId)?.name ?? log.exerciseId;
     setRest(null);
     setShowOverview(false);
-    setPos({ idx: i, ...deriveView(log) });
+    setPlayerMessage(
+      d.view === 'complete'
+        ? pickMessage('exerciseDone', tone, { name: displayName, exercise: exName })
+        : null
+    );
+    setPos({ idx: i, ...d });
   };
 
   /* ---------- setup handlers ---------- */
@@ -316,12 +330,19 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
     const nextUndone = nextLog.sets.findIndex((s) => !s.done);
     if (nextUndone === -1) {
       setRest(null);
+      setPlayerMessage(
+        pickMessage('exerciseDone', tone, { name: displayName, exercise: name })
+      );
       setPos({ ...pos, view: 'complete' });
     } else if (wasDone) {
+      setPlayerMessage(null);
       setPos({ ...pos, view: 'set', activeSet: nextUndone });
     } else {
       const sec = nextLog.restSeconds ?? restSeconds;
       setRest({ endAt: Date.now() + sec * 1000, totalMs: sec * 1000 });
+      setPlayerMessage(
+        pickMessage('restMotivation', tone, { name: displayName, exercise: name })
+      );
       setPos({ ...pos, view: 'rest', activeSet: nextUndone });
     }
   };
@@ -350,8 +371,12 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
     setShowEdit(false);
     const d = deriveView(latestSessionRef.current.exercises[pos.idx]);
     if (pos.view === 'complete' && d.view !== 'complete') {
+      setPlayerMessage(null);
       setPos({ idx: pos.idx, view: 'set', activeSet: d.activeSet });
     } else if (pos.view === 'set' && d.view === 'complete') {
+      setPlayerMessage(
+        pickMessage('exerciseDone', tone, { name: displayName, exercise: name })
+      );
       setPos({ idx: pos.idx, view: 'complete', activeSet: d.activeSet });
     }
   };
@@ -415,21 +440,8 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
     ? (nextExercise.name ?? nextMeta?.name ?? nextExercise.exerciseId)
     : null;
 
-  const completeMessage = useMemo(
-    () =>
-      pos.view === 'complete'
-        ? pickMessage('exerciseDone', tone, { name: displayName, exercise: name })
-        : null,
-    [pos.view, pos.idx, tone, displayName, name]
-  );
-
-  const restMessage = useMemo(
-    () =>
-      pos.view === 'rest'
-        ? pickMessage('restMotivation', tone, { name: displayName, exercise: name })
-        : null,
-    [pos.view, pos.idx, pos.activeSet, tone, displayName, name]
-  );
+  const completeMessage = pos.view === 'complete' ? playerMessage : null;
+  const restMessage = pos.view === 'rest' ? playerMessage : null;
 
   const overviewItems = session.exercises.map((ex) => ({
     name: ex.name ?? getExerciseById(ex.exerciseId)?.name ?? ex.exerciseId,

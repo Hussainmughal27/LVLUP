@@ -32,6 +32,7 @@ import {
   parseRepTarget,
 } from '../utils/planHelpers';
 import { unlockAudio } from '../utils/sound';
+import { speakCoach } from '../utils/voice';
 
 interface WorkoutPlayerProps {
   initialSession: WorkoutSession;
@@ -39,6 +40,8 @@ interface WorkoutPlayerProps {
   tone: Tone;
   displayName: string;
   weightUnit: WeightUnit;
+  coachVoice: boolean;
+  onToggleCoachVoice: (coachVoice: boolean) => void;
   onOpenExerciseDetail: (exercise: Exercise) => void;
   onCompleteSession: (completedSession: WorkoutSession) => void;
   onExitToToday: () => void;
@@ -78,6 +81,7 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
   tone,
   displayName,
   weightUnit,
+  coachVoice,
   onOpenExerciseDetail,
   onCompleteSession,
   onExitToToday,
@@ -103,6 +107,13 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
     const exName = ex.name ?? getExerciseById(ex.exerciseId)?.name ?? ex.exerciseId;
     return pickMessage('exerciseDone', tone, { name: displayName, exercise: exName });
   });
+
+  // Trigger voice coach cues whenever the message changes.
+  useEffect(() => {
+    if (playerMessage) {
+      speakCoach(playerMessage, coachVoice);
+    }
+  }, [playerMessage, coachVoice]);
 
   const saveTimeoutRef = useRef<number | null>(null);
   const latestSessionRef = useRef<WorkoutSession>(initialSession);
@@ -159,7 +170,7 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
     return () => {
       released = true;
       document.removeEventListener('visibilitychange', onVisible);
-      void wakeLock?.release().catch(() => {});
+      void wakeLock?.release().catch(() => { });
     };
   }, []);
 
@@ -183,7 +194,7 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
         window.clearTimeout(saveTimeoutRef.current);
         saveTimeoutRef.current = null;
         if (!closedRef.current) {
-          void storage.saveSession(latestSessionRef.current).catch(() => {});
+          void storage.saveSession(latestSessionRef.current).catch(() => { });
         }
       }
     };
@@ -215,13 +226,13 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
   const lastSummary =
     lastSets && lastSets.length > 0
       ? (() => {
-          if (loadType === 'time') return lastSets.map((s) => `${s.reps}s`).join(', ');
-          if (loadType === 'bodyweight') return lastSets.map((s) => s.reps).join(', ');
-          const w = lastSets[0].weightKg;
-          return lastSets.every((s) => s.weightKg === w)
-            ? `${formatWeight(w, weightUnit)} × ${lastSets.map((s) => s.reps).join(', ')}`
-            : lastSets.map((s) => `${formatWeight(s.weightKg, weightUnit)}×${s.reps}`).join(', ');
-        })()
+        if (loadType === 'time') return lastSets.map((s) => `${s.reps}s`).join(', ');
+        if (loadType === 'bodyweight') return lastSets.map((s) => s.reps).join(', ');
+        const w = lastSets[0].weightKg;
+        return lastSets.every((s) => s.weightKg === w)
+          ? `${formatWeight(w, weightUnit)} × ${lastSets.map((s) => s.reps).join(', ')}`
+          : lastSets.map((s) => `${formatWeight(s.weightKg, weightUnit)}×${s.reps}`).join(', ');
+      })()
       : null;
 
   let hint: string | null = null;
@@ -328,15 +339,15 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
     const nextLog: ExerciseLog = wasDone
       ? current
       : {
-          ...current,
-          sets: current.sets.map((s, k) => {
-            if (k === a) return { ...s, done: true };
-            if (k > a && !s.done && loadType !== 'bodyweight' && s.weightKg === 0) {
-              return { ...s, weightKg: active.weightKg, reps: active.reps };
-            }
-            return s;
-          }),
-        };
+        ...current,
+        sets: current.sets.map((s, k) => {
+          if (k === a) return { ...s, done: true };
+          if (k > a && !s.done && loadType !== 'bodyweight' && s.weightKg === 0) {
+            return { ...s, weightKg: active.weightKg, reps: active.reps };
+          }
+          return s;
+        }),
+      };
     if (!wasDone) updateExercise(pos.idx, () => nextLog);
 
     const nextUndone = nextLog.sets.findIndex((s) => !s.done);
@@ -367,9 +378,9 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
     setRest((r) =>
       r
         ? {
-            endAt: r.endAt + delta * 1000,
-            totalMs: Math.max(1000, r.totalMs + delta * 1000),
-          }
+          endAt: r.endAt + delta * 1000,
+          totalMs: Math.max(1000, r.totalMs + delta * 1000),
+        }
         : r
     );
   }, []);

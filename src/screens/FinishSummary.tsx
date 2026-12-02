@@ -1,8 +1,9 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { t } from '../i18n';
 import { Tone, WeightUnit, WorkoutSession } from '../types/fitness';
 import { pickMessage } from '../utils/messages';
+import { speakCoach } from '../utils/voice';
 import {
   computeSessionVolumeKg,
   countDoneSets,
@@ -18,6 +19,7 @@ interface FinishSummaryProps {
   tone: Tone;
   displayName: string;
   weightUnit: WeightUnit;
+  coachVoice: boolean;
   onBackToToday: () => void;
 }
 
@@ -26,6 +28,7 @@ export const FinishSummary: React.FC<FinishSummaryProps> = ({
   tone,
   displayName,
   weightUnit,
+  coachVoice,
   onBackToToday,
 }) => {
   const message = useMemo(
@@ -36,6 +39,10 @@ export const FinishSummary: React.FC<FinishSummaryProps> = ({
       }),
     [tone, displayName, session.sessionKey]
   );
+
+  useEffect(() => {
+    speakCoach(message, coachVoice);
+  }, [message, coachVoice]);
   const { done: doneSets } = countDoneSets(session);
   const volumeKg = computeSessionVolumeKg(session);
   const duration = formatDurationMinutes(session.startedAt, session.finishedAt);

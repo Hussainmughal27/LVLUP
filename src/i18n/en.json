@@ -108,7 +108,10 @@
     "sameMuscleOnly": "Same muscle ({muscle})",
     "allMuscles": "All",
     "historyTitle": "Exercise history",
-    "historyEmpty": "No completed sessions for this exercise yet."
+    "historyEmpty": "No completed sessions for this exercise yet.",
+    "coachVoiceOn": "Coach voice on",
+    "coachVoiceOff": "Coach voice muted",
+    "listenCues": "Listen"
   },
   "timer": {
     "title": "Rest Timer",
@@ -277,7 +280,11 @@
     "toneSpicyNote": "Spicy mode uses mild swearing (masked with asterisks).",
     "tonePreviewLabel": "Live preview",
     "tonePreviewRefresh": "Shuffle",
-    "toneOffPreview": "Motivation messages are off."
+    "toneOffPreview": "Motivation messages are off.",
+    "coachVoiceTitle": "Voice coach",
+    "coachVoiceHint": "Speaks exercise cues, hype lines, and roasts aloud.",
+    "coachVoiceOn": "On",
+    "coachVoiceOff": "Off"
   },
   "welcome": {
     "getStarted": "Get started",

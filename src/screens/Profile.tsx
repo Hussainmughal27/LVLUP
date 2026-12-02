@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Download, RefreshCw, Upload } from 'lucide-react';
+import { Download, RefreshCw, Upload, Volume2 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card, SectionTitle } from '../components/ui/Card';
 import { t } from '../i18n';
@@ -7,6 +7,7 @@ import { getLocalDateISO, storage } from '../storage';
 import { BackupPayload, Goal, Tone, UserSettings, WeightUnit } from '../types/fitness';
 import { MessageKind, pickMessage } from '../utils/messages';
 import { cleanName, LIMITS, parseBounded } from '../utils/profile';
+import { speakCoach, stopCoachSpeech } from '../utils/voice';
 
 interface ProfileProps {
   settings: UserSettings;
@@ -16,7 +17,14 @@ interface ProfileProps {
     patch: Partial<
       Pick<
         UserSettings,
-        'displayName' | 'ageYears' | 'heightCm' | 'weightKg' | 'goal' | 'tone' | 'weightUnit'
+        | 'displayName'
+        | 'ageYears'
+        | 'heightCm'
+        | 'weightKg'
+        | 'goal'
+        | 'tone'
+        | 'weightUnit'
+        | 'coachVoice'
       >
     >
   ) => void;
@@ -260,14 +268,26 @@ export const Profile: React.FC<ProfileProps> = ({
               {t('profile.tonePreviewLabel')}
             </span>
             {settings.tone !== 'off' && (
-              <button
-                type="button"
-                onClick={() => setPreviewSeed((n) => n + 1)}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-accent active:bg-elevated"
-              >
-                <RefreshCw className="h-3 w-3" />
-                {t('profile.tonePreviewRefresh')}
-              </button>
+              <div className="flex items-center gap-1">
+                {previewMessage && (
+                  <button
+                    type="button"
+                    onClick={() => speakCoach(previewMessage, true)}
+                    aria-label={t('player.listenCues')}
+                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-accent active:bg-elevated"
+                  >
+                    <Volume2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setPreviewSeed((n) => n + 1)}
+                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-accent active:bg-elevated"
+                >
+                  <RefreshCw className="h-3 w-3" />
+                  {t('profile.tonePreviewRefresh')}
+                </button>
+              </div>
             )}
           </div>
           <p
@@ -277,6 +297,34 @@ export const Profile: React.FC<ProfileProps> = ({
           >
             {previewMessage ?? t('profile.toneOffPreview')}
           </p>
+        </div>
+
+        <div className="pt-1">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-bold">{t('profile.coachVoiceTitle')}</p>
+              <p className="text-xs text-muted">{t('profile.coachVoiceHint')}</p>
+            </div>
+            <div className="grid shrink-0 grid-cols-2 gap-1.5">
+              {([true, false] as const).map((val) => (
+                <button
+                  key={String(val)}
+                  type="button"
+                  onClick={() => {
+                    onUpdateProfile({ coachVoice: val });
+                    if (!val) stopCoachSpeech();
+                  }}
+                  className={`min-h-10 rounded-xl border px-3 text-xs font-extrabold ${
+                    settings.coachVoice === val
+                      ? 'border-accent bg-accent text-accent-ink'
+                      : 'border-line bg-bg text-ink active:bg-elevated'
+                  }`}
+                >
+                  {t(val ? 'profile.coachVoiceOn' : 'profile.coachVoiceOff')}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </Card>
 

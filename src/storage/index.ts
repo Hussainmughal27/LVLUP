@@ -71,6 +71,7 @@ export function normalizeSettings(raw?: Partial<UserSettings>): UserSettings {
     weightUnit: WEIGHT_UNITS.includes(raw?.weightUnit as WeightUnit)
       ? (raw?.weightUnit as WeightUnit)
       : 'kg',
+    coachVoice: raw?.coachVoice !== false,
     onboarded: raw?.onboarded === true,
   };
 }

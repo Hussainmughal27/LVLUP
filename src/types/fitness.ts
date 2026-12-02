@@ -73,6 +73,7 @@ export interface UserSettings {
   goal: Goal;
   tone: Tone;
   weightUnit: WeightUnit;
+  coachVoice: boolean;
   onboarded: boolean;
 }
 

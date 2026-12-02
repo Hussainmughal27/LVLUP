@@ -1,4 +1,4 @@
-import { Tone, WeightUnit } from '../types/fitness';
+import { LoadType, SetType, Tone, WeightUnit } from '../types/fitness';
 
 export type MessageKind = 'exerciseDone' | 'workoutDone' | 'restMotivation';
 
@@ -143,6 +143,65 @@ export function pickZeroRoast(
   return pool[idx]
     .replace(/\{name\}/g, name?.trim() || 'champ')
     .replace(/\{unit\}/g, unit);
+}
+
+const ONE_REP_POOLS: Record<Tone, string[]> = {
+  spicy: [
+    '1 rep, {name}?! Was that a warm-up blink? Push f***ing harder.',
+    'Just 1 rep?! Bro unpacked the bar for a single sneeze. Add more reps!',
+  ],
+  clean: [
+    '1 rep only, {name}? Make sure you\'re pushing a real working set.',
+    'Single rep logged — unless it\'s a max attempt, aim higher next set!',
+  ],
+  off: ['Only 1 rep entered — aim higher unless testing a max.'],
+};
+
+const LOW_REP_LIGHT_POOLS: Record<Tone, string[]> = {
+  spicy: [
+    'Only {reps} reps at light weight, {name}?! Don\'t stop early — push the f***ing set!',
+    '{reps} reps on that weight? Come on {name}, you\'ve got way more in the tank!',
+    'Quit sandbagging, {name}! {reps} reps on normal weight isn\'t gonna build anything.',
+  ],
+  clean: [
+    'Only {reps} reps at this weight, {name}? Try pushing closer to your target reps.',
+    '{reps} reps feels light for this load — challenge yourself on the next set!',
+  ],
+  off: ['Low reps on a moderate weight — push closer to your rep target.'],
+};
+
+export function pickLowRepRoast(opts: {
+  reps: number;
+  weightKg: number;
+  loadType: LoadType;
+  setType?: SetType;
+  tone: Tone;
+  name?: string;
+}): string | null {
+  const { reps, weightKg, loadType, setType, tone, name } = opts;
+  if (loadType === 'time' || setType === 'warmup' || reps <= 0 || reps > 6) {
+    return null;
+  }
+
+  const cleanUser = name?.trim() || 'champ';
+  if (reps === 1) {
+    const pool = ONE_REP_POOLS[tone];
+    return pool[Math.floor(Math.random() * pool.length)].replace(
+      /\{name\}/g,
+      cleanUser
+    );
+  }
+
+  // Heavy weight (60+ kg) at 2-4 reps or 40+ kg at 5-6 reps is valid strength work.
+  if (loadType === 'weight') {
+    if (reps <= 4 && weightKg >= 60) return null;
+    if (reps >= 5 && weightKg >= 40) return null;
+  }
+
+  const pool = LOW_REP_LIGHT_POOLS[tone];
+  return pool[Math.floor(Math.random() * pool.length)]
+    .replace(/\{name\}/g, cleanUser)
+    .replace(/\{reps\}/g, String(reps));
 }
 
 const lastIndex: Partial<Record<MessageKind, number>> = {};

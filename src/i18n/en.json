@@ -232,7 +232,8 @@
     "back": "Back",
     "finalTitle": "Welcome to LVLUP, {name}.",
     "finalBody": "Your plan is ready: Push, Pull and Legs, twice a week. Show up, log your sets, and let the numbers do the talking.",
-    "letsGo": "Let's go"
+    "letsGo": "Let's go",
+    "heroAlt": "LVLUP: a barbell under three rising level-up arrows"
   },
   "goals": {
     "muscle_gain": "Build muscle",

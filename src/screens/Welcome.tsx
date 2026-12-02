@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Check } from 'lucide-react';
 import { APP_CONFIG } from '../config/app';
+import { BrandHero } from '../components/BrandHero';
 import { Button } from '../components/ui/Button';
 import { t } from '../i18n';
 import { Goal, UserSettings } from '../types/fitness';
@@ -57,7 +58,7 @@ export const Welcome: React.FC<WelcomeProps> = ({ initial, onComplete }) => {
 
   if (step === 0) {
     return (
-      <div className="flex min-h-dvh flex-col justify-between px-6 pt-20 pb-10">
+      <div className="flex min-h-dvh flex-col justify-between px-6 pt-16 pb-10">
         <div key="intro" className="anim-page">
           <h1 className="text-6xl font-black tracking-tight text-accent">
             {APP_CONFIG.name}
@@ -66,6 +67,7 @@ export const Welcome: React.FC<WelcomeProps> = ({ initial, onComplete }) => {
             {APP_CONFIG.tagline}
           </p>
         </div>
+        <BrandHero className="anim-pop mx-auto w-full max-w-[300px]" />
         <Button size="lg" full onClick={next}>
           {t('welcome.getStarted')}
         </Button>

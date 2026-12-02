@@ -241,5 +241,41 @@
             "Lower legs slowly back to dead hang without swinging."
         ],
         "media": null
+    },
+    {
+        "id": "cable_fly",
+        "name": "Cable Fly",
+        "muscle": "chest",
+        "equipment": "cable",
+        "cues": [
+            "Set both pulleys at chest height and keep a slight bend in your elbows.",
+            "Bring your hands together in a wide hugging arc and squeeze your chest.",
+            "Return slowly until you feel a stretch across the chest, without letting your shoulders roll forward."
+        ],
+        "media": null
+    },
+    {
+        "id": "face_pull",
+        "name": "Face Pull",
+        "muscle": "shoulders",
+        "equipment": "cable",
+        "cues": [
+            "Set the rope at upper-chest to face height and step back to load the cable.",
+            "Pull the rope toward your face, splitting the ends apart, with elbows high.",
+            "Squeeze your rear shoulders and upper back, then return under control."
+        ],
+        "media": null
+    },
+    {
+        "id": "one_arm_dumbbell_row",
+        "name": "One-Arm Dumbbell Row",
+        "muscle": "back",
+        "equipment": "dumbbell",
+        "cues": [
+            "Support yourself on a bench with a flat back and a braced core.",
+            "Pull the dumbbell toward your hip, leading with your elbow.",
+            "Lower until your arm is fully stretched without twisting your torso."
+        ],
+        "media": null
     }
 ]

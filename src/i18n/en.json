@@ -135,6 +135,12 @@
     "lower_a": "Lower A",
     "upper_b": "Upper B",
     "lower_b": "Lower B",
+    "push_a": "Push A",
+    "pull_a": "Pull A",
+    "legs_a": "Legs A",
+    "push_b": "Push B",
+    "pull_b": "Pull B",
+    "legs_b": "Legs B",
     "rest": "Rest Day"
   },
   "muscles": {

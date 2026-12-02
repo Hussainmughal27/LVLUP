@@ -26,21 +26,53 @@
         }
     ],
     "week_template": {
-        "mon": "upper_a",
-        "tue": "lower_a",
-        "wed": "rest",
-        "thu": "upper_b",
-        "fri": "lower_b",
-        "sat": "rest",
-        "sun": "rest"
+        "mon": "legs_a",
+        "tue": "push_b",
+        "wed": "pull_b",
+        "thu": "legs_b",
+        "fri": "rest",
+        "sat": "push_a",
+        "sun": "pull_a"
     },
     "days": {
-        "upper_a": [
+        "push_a": [
             {
                 "exerciseId": "incline_dumbbell_press",
                 "sets": 3,
                 "reps": "8-12"
             },
+            {
+                "exerciseId": "flat_chest_press",
+                "sets": 3,
+                "reps": "8-12"
+            },
+            {
+                "exerciseId": "cable_fly",
+                "sets": 3,
+                "reps": "12-15"
+            },
+            {
+                "exerciseId": "dumbbell_shoulder_press",
+                "sets": 3,
+                "reps": "8-12"
+            },
+            {
+                "exerciseId": "lateral_raise",
+                "sets": 3,
+                "reps": "12-15"
+            },
+            {
+                "exerciseId": "triceps_pushdown",
+                "sets": 3,
+                "reps": "10-12"
+            },
+            {
+                "exerciseId": "overhead_triceps_extension",
+                "sets": 2,
+                "reps": "10-12"
+            }
+        ],
+        "pull_a": [
             {
                 "exerciseId": "lat_pulldown",
                 "sets": 3,
@@ -52,94 +84,126 @@
                 "reps": "8-12"
             },
             {
-                "exerciseId": "lateral_raise",
+                "exerciseId": "assisted_pull_up",
+                "sets": 3,
+                "reps": "6-10"
+            },
+            {
+                "exerciseId": "face_pull",
                 "sets": 3,
                 "reps": "12-15"
             },
             {
                 "exerciseId": "biceps_curl",
-                "sets": 2,
+                "sets": 3,
                 "reps": "10-12"
             },
             {
-                "exerciseId": "triceps_pushdown",
+                "exerciseId": "hammer_curl",
                 "sets": 2,
                 "reps": "10-12"
             }
         ],
-        "lower_a": [
+        "legs_a": [
             {
                 "exerciseId": "squat",
                 "sets": 3,
                 "reps": "8-10"
             },
             {
-                "exerciseId": "romanian_deadlift",
+                "exerciseId": "leg_press",
                 "sets": 3,
-                "reps": "8-10"
+                "reps": "10-12"
             },
             {
                 "exerciseId": "leg_curl",
-                "sets": 2,
+                "sets": 3,
                 "reps": "10-12"
             },
             {
                 "exerciseId": "calf_raise",
-                "sets": 3,
+                "sets": 4,
                 "reps": "12-15"
             },
             {
-                "exerciseId": "plank",
+                "exerciseId": "hanging_knee_raise",
                 "sets": 3,
-                "reps": "30-60s"
+                "reps": "8-12"
             }
         ],
-        "upper_b": [
+        "push_b": [
             {
                 "exerciseId": "dumbbell_shoulder_press",
                 "sets": 3,
                 "reps": "8-12"
             },
             {
-                "exerciseId": "flat_chest_press",
+                "exerciseId": "incline_dumbbell_press",
                 "sets": 3,
-                "reps": "8-12"
-            },
-            {
-                "exerciseId": "assisted_pull_up",
-                "sets": 3,
-                "reps": "6-10"
-            },
-            {
-                "exerciseId": "chest_supported_row",
-                "sets": 2,
                 "reps": "10-12"
             },
             {
                 "exerciseId": "lateral_raise",
+                "sets": 4,
+                "reps": "12-15"
+            },
+            {
+                "exerciseId": "cable_fly",
+                "sets": 3,
+                "reps": "12-15"
+            },
+            {
+                "exerciseId": "triceps_pushdown",
+                "sets": 3,
+                "reps": "10-12"
+            },
+            {
+                "exerciseId": "overhead_triceps_extension",
+                "sets": 3,
+                "reps": "10-12"
+            }
+        ],
+        "pull_b": [
+            {
+                "exerciseId": "one_arm_dumbbell_row",
+                "sets": 3,
+                "reps": "8-12"
+            },
+            {
+                "exerciseId": "chest_supported_row",
+                "sets": 3,
+                "reps": "10-12"
+            },
+            {
+                "exerciseId": "lat_pulldown",
+                "sets": 3,
+                "reps": "10-12"
+            },
+            {
+                "exerciseId": "face_pull",
                 "sets": 3,
                 "reps": "12-15"
             },
             {
                 "exerciseId": "hammer_curl",
-                "sets": 2,
-                "reps": "10-12"
-            },
-            {
-                "exerciseId": "overhead_triceps_extension",
-                "sets": 2,
-                "reps": "10-12"
-            }
-        ],
-        "lower_b": [
-            {
-                "exerciseId": "leg_press",
                 "sets": 3,
                 "reps": "10-12"
             },
             {
-                "exerciseId": "walking_lunge",
+                "exerciseId": "biceps_curl",
                 "sets": 2,
+                "reps": "10-12"
+            }
+        ],
+        "legs_b": [
+            {
+                "exerciseId": "romanian_deadlift",
+                "sets": 3,
+                "reps": "8-10"
+            },
+            {
+                "exerciseId": "walking_lunge",
+                "sets": 3,
                 "reps": "10 each leg"
             },
             {
@@ -148,14 +212,19 @@
                 "reps": "10-12"
             },
             {
-                "exerciseId": "calf_raise",
-                "sets": 3,
+                "exerciseId": "leg_press",
+                "sets": 2,
                 "reps": "12-15"
             },
             {
-                "exerciseId": "hanging_knee_raise",
+                "exerciseId": "calf_raise",
+                "sets": 4,
+                "reps": "12-15"
+            },
+            {
+                "exerciseId": "plank",
                 "sets": 3,
-                "reps": "8-12"
+                "reps": "30-60s"
             }
         ]
     }

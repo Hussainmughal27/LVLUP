@@ -78,5 +78,17 @@
   "hanging_knee_raise": {
     "dbId": null,
     "search": "hanging leg raise"
+  },
+  "cable_fly": {
+    "dbId": null,
+    "search": "cable crossover"
+  },
+  "face_pull": {
+    "dbId": null,
+    "search": "face pull"
+  },
+  "one_arm_dumbbell_row": {
+    "dbId": null,
+    "search": "one arm dumbbell row"
   }
 }

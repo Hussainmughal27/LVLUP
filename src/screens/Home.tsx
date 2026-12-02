@@ -91,7 +91,11 @@ export const Home: React.FC<HomeProps> = ({
             {formatDisplayDate(now)}
           </p>
           <h1 className="mt-1 text-2xl font-black">
-            {t(greetingKey(now.getHours()))}
+            {settings.displayName.trim()
+              ? t(`${greetingKey(now.getHours())}Named`, {
+                  name: settings.displayName.trim(),
+                })
+              : t(greetingKey(now.getHours()))}
           </h1>
         </div>
         <span className="mt-1 shrink-0 rounded-full bg-accent/15 px-3 py-1 text-xs font-bold text-accent">

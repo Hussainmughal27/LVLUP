@@ -10,7 +10,8 @@ export type RoutePath =
   | '/progress'
   | '/profile'
   | '/workout'
-  | '/summary';
+  | '/summary'
+  | '/welcome';
 
 export const KNOWN_PATHS: RoutePath[] = [
   '/',
@@ -20,6 +21,7 @@ export const KNOWN_PATHS: RoutePath[] = [
   '/profile',
   '/workout',
   '/summary',
+  '/welcome',
 ];
 
 const listeners = new Set<() => void>();

@@ -73,7 +73,7 @@ export const FinishSummary: React.FC<FinishSummaryProps> = ({
 
         {session.exercises.map((exLog, idx) => {
           const ex = getExerciseById(exLog.exerciseId);
-          const loadType = getExerciseLoadType(ex);
+          const loadType = exLog.loadType ?? getExerciseLoadType(ex);
           const completedSets = exLog.sets.filter((s) => s.done);
 
           return (
@@ -82,7 +82,7 @@ export const FinishSummary: React.FC<FinishSummaryProps> = ({
               className="rounded-2xl border border-[#272733] bg-[#16161D] p-3.5"
             >
               <p className="text-sm font-bold text-[#F2F2F5]">
-                {ex?.name ?? exLog.exerciseId}
+                {exLog.name ?? ex?.name ?? exLog.exerciseId}
               </p>
 
               {completedSets.length === 0 ? (

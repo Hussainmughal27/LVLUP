@@ -54,10 +54,18 @@ export interface TrainingPlan {
   days: Record<string, PlannedExercise[]>;
 }
 
+export type Goal = 'muscle_gain' | 'fat_loss' | 'strength' | 'general';
+
 export interface UserSettings {
   startDate: string; // YYYY-MM-DD
   locale: 'en';
   restSeconds: number;
+  displayName: string;
+  ageYears: number | null;
+  heightCm: number | null;
+  weightKg: number | null;
+  goal: Goal;
+  onboarded: boolean;
 }
 
 export interface SetLog {
@@ -71,6 +79,11 @@ export interface ExerciseLog {
   targetSets: number;
   targetReps: string;
   sets: SetLog[];
+  // Snapshot taken when the workout starts, so renaming or editing an
+  // exercise later never rewrites old history.
+  name?: string;
+  muscle?: MuscleGroup;
+  loadType?: LoadType;
 }
 
 export interface WorkoutSession {
@@ -90,5 +103,3 @@ export interface BackupPayload {
   settings: UserSettings;
   sessions: WorkoutSession[];
 }
-
-export type TabId = 'today' | 'plan' | 'exercises' | 'progress';

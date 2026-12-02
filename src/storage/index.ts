@@ -2,6 +2,7 @@ import { DBSchema, IDBPDatabase, openDB } from 'idb';
 import { APP_CONFIG } from '../config/app';
 import {
   BackupPayload,
+  Goal,
   SetLog,
   UserSettings,
   WorkoutSession,
@@ -18,6 +19,7 @@ export interface StorageAdapter {
   getLastPerformance(exerciseId: string): Promise<SetLog[] | null>;
   exportAll(): Promise<BackupPayload>;
   importAll(data: unknown): Promise<void>;
+  clearAll(): Promise<void>;
 }
 
 interface LvlupDB extends DBSchema {
@@ -35,6 +37,30 @@ interface LvlupDB extends DBSchema {
 const LEGACY_SETTINGS_KEY = 'lvlup_user_settings_v1';
 const SETTINGS_RECORD_KEY = 'user_settings';
 const DEFAULT_REST_SECONDS = 90;
+const GOALS: Goal[] = ['muscle_gain', 'fat_loss', 'strength', 'general'];
+
+function numberOrNull(v: unknown): number | null {
+  return typeof v === 'number' && Number.isFinite(v) ? v : null;
+}
+
+/** Fills in anything missing so old saved settings and old backups keep working. */
+export function normalizeSettings(raw?: Partial<UserSettings>): UserSettings {
+  return {
+    startDate: raw?.startDate || getNextMondayISO(),
+    locale: APP_CONFIG.defaultLocale,
+    restSeconds:
+      typeof raw?.restSeconds === 'number'
+        ? raw.restSeconds
+        : DEFAULT_REST_SECONDS,
+    displayName:
+      typeof raw?.displayName === 'string' ? raw.displayName.slice(0, 30) : '',
+    ageYears: numberOrNull(raw?.ageYears),
+    heightCm: numberOrNull(raw?.heightCm),
+    weightKg: numberOrNull(raw?.weightKg),
+    goal: GOALS.includes(raw?.goal as Goal) ? (raw?.goal as Goal) : 'muscle_gain',
+    onboarded: raw?.onboarded === true,
+  };
+}
 
 export function generateId(): string {
   return Date.now().toString(36) + Math.random().toString(36).slice(2);
@@ -82,31 +108,15 @@ class IndexedDBAdapter implements StorageAdapter {
   async getSettings(): Promise<UserSettings> {
     const db = await this.getDB();
     const existing = await db.get('settings', SETTINGS_RECORD_KEY);
-
-    if (existing) {
-      return {
-        startDate: existing.startDate || getNextMondayISO(),
-        locale: existing.locale ?? APP_CONFIG.defaultLocale,
-        restSeconds:
-          typeof existing.restSeconds === 'number'
-            ? existing.restSeconds
-            : DEFAULT_REST_SECONDS,
-      };
-    }
+    if (existing) return normalizeSettings(existing);
 
     // One-time migration from Phase 1 localStorage
     try {
       const legacyRaw = localStorage.getItem(LEGACY_SETTINGS_KEY);
       if (legacyRaw) {
-        const parsed = JSON.parse(legacyRaw) as Partial<UserSettings>;
-        const migrated: UserSettings = {
-          startDate: parsed.startDate || getNextMondayISO(),
-          locale: parsed.locale ?? APP_CONFIG.defaultLocale,
-          restSeconds:
-            typeof parsed.restSeconds === 'number'
-              ? parsed.restSeconds
-              : DEFAULT_REST_SECONDS,
-        };
+        const migrated = normalizeSettings(
+          JSON.parse(legacyRaw) as Partial<UserSettings>
+        );
         await db.put('settings', migrated, SETTINGS_RECORD_KEY);
         localStorage.removeItem(LEGACY_SETTINGS_KEY);
         return migrated;
@@ -115,11 +125,7 @@ class IndexedDBAdapter implements StorageAdapter {
       // Ignore localStorage access errors
     }
 
-    const defaults: UserSettings = {
-      startDate: getNextMondayISO(),
-      locale: APP_CONFIG.defaultLocale,
-      restSeconds: DEFAULT_REST_SECONDS,
-    };
+    const defaults = normalizeSettings();
     await db.put('settings', defaults, SETTINGS_RECORD_KEY);
     return defaults;
   }
@@ -215,14 +221,12 @@ class IndexedDBAdapter implements StorageAdapter {
       }
     }
 
-    const cleanSettings: UserSettings = {
-      startDate: candidate.settings.startDate,
-      locale: 'en',
-      restSeconds:
-        typeof candidate.settings.restSeconds === 'number'
-          ? candidate.settings.restSeconds
-          : DEFAULT_REST_SECONDS,
-    };
+    // A restored backup means an existing user: don't force the welcome flow again.
+    const cleanSettings = normalizeSettings({
+      ...candidate.settings,
+      onboarded:
+        candidate.settings.onboarded ?? candidate.sessions.length > 0,
+    });
 
     const db = await this.getDB();
     const tx = db.transaction(['settings', 'sessions'], 'readwrite');
@@ -232,6 +236,14 @@ class IndexedDBAdapter implements StorageAdapter {
     for (const session of candidate.sessions) {
       await tx.objectStore('sessions').put(session);
     }
+    await tx.done;
+  }
+
+  async clearAll(): Promise<void> {
+    const db = await this.getDB();
+    const tx = db.transaction(['settings', 'sessions'], 'readwrite');
+    await tx.objectStore('settings').clear();
+    await tx.objectStore('sessions').clear();
     await tx.done;
   }
 }

@@ -135,13 +135,13 @@
     "lower_a": "Lower A",
     "upper_b": "Upper B",
     "lower_b": "Lower B",
+    "rest": "Rest Day",
     "push_a": "Push A",
     "pull_a": "Pull A",
     "legs_a": "Legs A",
     "push_b": "Push B",
     "pull_b": "Pull B",
-    "legs_b": "Legs B",
-    "rest": "Rest Day"
+    "legs_b": "Legs B"
   },
   "muscles": {
     "chest": "Chest",
@@ -186,7 +186,10 @@
     "statSets": "Sets",
     "pickerTitle": "Choose a workout",
     "pickerMeta": "{exercises} exercises · {sets} sets · ~{minutes} min",
-    "close": "Close"
+    "close": "Close",
+    "greetingMorningNamed": "Good morning, {name}",
+    "greetingAfternoonNamed": "Good afternoon, {name}",
+    "greetingEveningNamed": "Good evening, {name}"
   },
   "profile": {
     "title": "Profile",
@@ -198,6 +201,49 @@
     "aboutTitle": "About",
     "version": "Version",
     "versionValue": "Foundation build",
-    "credit": "Exercise photos and instructions: Free Exercise DB (Unlicense)."
+    "credit": "Exercise photos and instructions: Free Exercise DB (Unlicense).",
+    "youTitle": "You",
+    "name": "Name",
+    "age": "Age",
+    "height": "Height (cm)",
+    "weight": "Weight (kg)",
+    "goal": "Goal",
+    "resetTitle": "Reset",
+    "resetDescription": "Delete all workouts and settings on this device. Export a backup first if you want to keep them.",
+    "resetButton": "Reset all data",
+    "resetConfirmTitle": "Reset everything?",
+    "resetConfirmBody": "This permanently deletes your workouts and settings on this device. This cannot be undone.",
+    "resetConfirmBtn": "Delete everything"
+  },
+  "welcome": {
+    "getStarted": "Get started",
+    "stepLabel": "Step {current} of {total}",
+    "nameTitle": "What should we call you?",
+    "nameHint": "This is how LVLUP will greet you.",
+    "namePlaceholder": "Your name",
+    "bodyTitle": "A bit about you",
+    "bodyHint": "Used to set your nutrition targets later. You can change this any time.",
+    "age": "Age",
+    "height": "Height (cm)",
+    "weight": "Weight (kg)",
+    "invalid": "Please enter realistic values.",
+    "goalTitle": "What's your main goal?",
+    "next": "Next",
+    "back": "Back",
+    "finalTitle": "Welcome to LVLUP, {name}.",
+    "finalBody": "Your plan is ready: Push, Pull and Legs, twice a week. Show up, log your sets, and let the numbers do the talking.",
+    "letsGo": "Let's go"
+  },
+  "goals": {
+    "muscle_gain": "Build muscle",
+    "fat_loss": "Lose fat",
+    "strength": "Get stronger",
+    "general": "General fitness"
+  },
+  "goalLines": {
+    "muscle_gain": "Goal: build muscle and gain weight steadily.",
+    "fat_loss": "Goal: lose fat while keeping your muscle.",
+    "strength": "Goal: get stronger every week.",
+    "general": "Goal: stay fit and consistent."
   }
 }

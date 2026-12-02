@@ -6,6 +6,7 @@ import { navigate, useRoute } from './router';
 import { Exercises } from './screens/Exercises';
 import { FinishSummary } from './screens/FinishSummary';
 import { Home } from './screens/Home';
+import { ProfileInput, Welcome } from './screens/Welcome';
 import { Plan } from './screens/Plan';
 import { Profile } from './screens/Profile';
 import { Progress } from './screens/Progress';
@@ -14,6 +15,7 @@ import {
   generateId,
   getLocalDateISO,
   getNextMondayISO,
+  normalizeSettings,
   storage,
 } from './storage';
 import {
@@ -24,6 +26,8 @@ import {
   WorkoutSession,
 } from './types/fitness';
 import {
+  getExerciseById,
+  getExerciseLoadType,
   getProgramProgress,
   getTodayWeekdayKey,
   parseRepTarget,
@@ -33,11 +37,10 @@ import {
 export function App() {
   const path = useRoute();
 
-  const [settings, setSettings] = useState<UserSettings>({
-    startDate: getNextMondayISO(),
-    locale: 'en',
-    restSeconds: 90,
-  });
+  const [settings, setSettings] = useState<UserSettings>(() =>
+    normalizeSettings({ startDate: getNextMondayISO() })
+  );
+  const [ready, setReady] = useState(false);
   const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null);
   const [sessions, setSessions] = useState<WorkoutSession[]>([]);
   const [inProgressSession, setInProgressSession] = useState<
@@ -69,6 +72,8 @@ export function App() {
       setSessions(recent);
     } catch {
       setStorageError(true);
+    } finally {
+      setReady(true);
     }
   }, []);
 
@@ -100,6 +105,16 @@ export function App() {
     }
   }, [path, refreshState]);
 
+  // First launch (or after a reset): send the user through the welcome flow
+  useEffect(() => {
+    if (!ready) return;
+    if (!settings.onboarded && path !== '/welcome') {
+      navigate('/welcome', { replace: true });
+    } else if (settings.onboarded && path === '/welcome') {
+      navigate('/', { replace: true });
+    }
+  }, [ready, settings.onboarded, path]);
+
   const saveSettings = async (updated: UserSettings) => {
     setSettings(updated);
     try {
@@ -107,6 +122,20 @@ export function App() {
     } catch {
       setStorageError(true);
     }
+  };
+
+  const handleOnboardingComplete = async (profile: ProfileInput) => {
+    await saveSettings({ ...settings, ...profile, onboarded: true });
+    navigate('/', { replace: true });
+  };
+
+  const handleResetAll = async () => {
+    try {
+      await storage.clearAll();
+    } catch {
+      setStorageError(true);
+    }
+    await refreshState();
   };
 
   const openPlayer = (session: WorkoutSession) => {
@@ -136,6 +165,7 @@ export function App() {
         planned.map(async (item) => {
           const lastSets = await storage.getLastPerformance(item.exerciseId);
           const target = parseRepTarget(item.reps);
+          const meta = getExerciseById(item.exerciseId);
           const sets: SetLog[] = Array.from({ length: item.sets }, (_, idx) => {
             const ref = lastSets?.[idx] ?? lastSets?.[lastSets.length - 1];
             return {
@@ -149,6 +179,9 @@ export function App() {
             targetSets: item.sets,
             targetReps: item.reps,
             sets,
+            name: meta?.name,
+            muscle: meta?.muscle,
+            loadType: getExerciseLoadType(meta),
           };
         })
       );
@@ -175,6 +208,10 @@ export function App() {
 
   const isTab = TAB_PATHS.includes(path);
 
+  if (!ready) {
+    return <div className="min-h-dvh bg-bg" />;
+  }
+
   return (
     <div className="mx-auto min-h-dvh w-full max-w-[390px] bg-bg pt-[env(safe-area-inset-top)] text-ink shadow-2xl">
       {storageError && (
@@ -183,7 +220,9 @@ export function App() {
         </div>
       )}
 
-      {path === '/workout' ? (
+      {path === '/welcome' ? (
+        <Welcome initial={settings} onComplete={handleOnboardingComplete} />
+      ) : path === '/workout' ? (
         activePlayerSession && (
           <WorkoutPlayer
             key={activePlayerSession.id}
@@ -233,6 +272,8 @@ export function App() {
                 onUpdateRestSeconds={(s) =>
                   saveSettings({ ...settings, restSeconds: s })
                 }
+                onUpdateProfile={(patch) => saveSettings({ ...settings, ...patch })}
+                onResetAll={handleResetAll}
                 onDataRestored={refreshState}
                 onStorageError={handleStorageError}
               />

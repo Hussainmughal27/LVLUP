@@ -4,28 +4,66 @@ import { Button } from '../components/ui/Button';
 import { Card, SectionTitle } from '../components/ui/Card';
 import { t } from '../i18n';
 import { getLocalDateISO, storage } from '../storage';
-import { BackupPayload, UserSettings } from '../types/fitness';
+import { BackupPayload, Goal, UserSettings } from '../types/fitness';
+import { cleanName, LIMITS, parseBounded } from '../utils/profile';
 
 interface ProfileProps {
   settings: UserSettings;
   onUpdateStartDate: (date: string) => void;
   onUpdateRestSeconds: (seconds: number) => void;
+  onUpdateProfile: (
+    patch: Partial<
+      Pick<UserSettings, 'displayName' | 'ageYears' | 'heightCm' | 'weightKg' | 'goal'>
+    >
+  ) => void;
+  onResetAll: () => Promise<void>;
   onDataRestored: () => Promise<void>;
   onStorageError: () => void;
 }
 
 const REST_OPTIONS = [30, 45, 60, 90, 120, 180];
+const GOALS: Goal[] = ['muscle_gain', 'fat_loss', 'strength', 'general'];
+
+const fieldClass =
+  'mt-1.5 min-h-12 w-full rounded-2xl border border-line bg-bg px-4 text-sm text-ink focus:border-accent focus:outline-none';
 
 export const Profile: React.FC<ProfileProps> = ({
   settings,
   onUpdateStartDate,
   onUpdateRestSeconds,
+  onUpdateProfile,
+  onResetAll,
   onDataRestored,
   onStorageError,
 }) => {
   const [pendingImport, setPendingImport] = useState<BackupPayload | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [name, setName] = useState(settings.displayName);
+  const [age, setAge] = useState(settings.ageYears?.toString() ?? '');
+  const [height, setHeight] = useState(settings.heightCm?.toString() ?? '');
+  const [weight, setWeight] = useState(settings.weightKg?.toString() ?? '');
+
+  // Save a field when it loses focus; invalid input snaps back to the saved value.
+  const commitName = () => {
+    const cleaned = cleanName(name);
+    if (!cleaned) return setName(settings.displayName);
+    setName(cleaned);
+    onUpdateProfile({ displayName: cleaned });
+  };
+  const commitNumber = (
+    raw: string,
+    limits: readonly [number, number],
+    key: 'ageYears' | 'heightCm' | 'weightKg',
+    saved: number | null,
+    setter: (v: string) => void
+  ) => {
+    const value = parseBounded(raw, limits);
+    if (value === null) return setter(saved?.toString() ?? '');
+    setter(String(value));
+    onUpdateProfile({ [key]: value });
+  };
 
   const handleExport = async () => {
     try {
@@ -82,6 +120,82 @@ export const Profile: React.FC<ProfileProps> = ({
   return (
     <div className="space-y-5 px-4 pt-6 pb-28">
       <h1 className="text-2xl font-black">{t('profile.title')}</h1>
+
+      <Card className="space-y-4">
+        <SectionTitle>{t('profile.youTitle')}</SectionTitle>
+        <label className="block">
+          <span className="text-sm font-bold">{t('profile.name')}</span>
+          <input
+            type="text"
+            value={name}
+            maxLength={30}
+            autoComplete="given-name"
+            onChange={(e) => setName(e.target.value)}
+            onBlur={commitName}
+            className={fieldClass}
+          />
+        </label>
+        <div className="grid grid-cols-3 gap-2.5">
+          <label className="block">
+            <span className="text-xs font-bold">{t('profile.age')}</span>
+            <input
+              type="text"
+              inputMode="numeric"
+              value={age}
+              onChange={(e) => setAge(e.target.value)}
+              onBlur={() =>
+                commitNumber(age, LIMITS.age, 'ageYears', settings.ageYears, setAge)
+              }
+              className={fieldClass}
+            />
+          </label>
+          <label className="block">
+            <span className="text-xs font-bold">{t('profile.height')}</span>
+            <input
+              type="text"
+              inputMode="numeric"
+              value={height}
+              onChange={(e) => setHeight(e.target.value)}
+              onBlur={() =>
+                commitNumber(height, LIMITS.height, 'heightCm', settings.heightCm, setHeight)
+              }
+              className={fieldClass}
+            />
+          </label>
+          <label className="block">
+            <span className="text-xs font-bold">{t('profile.weight')}</span>
+            <input
+              type="text"
+              inputMode="decimal"
+              value={weight}
+              onChange={(e) => setWeight(e.target.value)}
+              onBlur={() =>
+                commitNumber(weight, LIMITS.weight, 'weightKg', settings.weightKg, setWeight)
+              }
+              className={fieldClass}
+            />
+          </label>
+        </div>
+        <div>
+          <span className="text-sm font-bold">{t('profile.goal')}</span>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            {GOALS.map((g) => (
+              <button
+                key={g}
+                type="button"
+                onClick={() => onUpdateProfile({ goal: g })}
+                className={`min-h-12 rounded-2xl border px-2 text-xs font-extrabold ${
+                  settings.goal === g
+                    ? 'border-accent bg-accent text-accent-ink'
+                    : 'border-line bg-bg text-ink active:bg-elevated'
+                }`}
+              >
+                {t(`goals.${g}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+      </Card>
 
       <Card className="space-y-3">
         <SectionTitle>{t('profile.programTitle')}</SectionTitle>
@@ -155,6 +269,20 @@ export const Profile: React.FC<ProfileProps> = ({
         )}
       </Card>
 
+      <Card className="space-y-3">
+        <SectionTitle>{t('profile.resetTitle')}</SectionTitle>
+        <p className="text-xs leading-relaxed text-muted">
+          {t('profile.resetDescription')}
+        </p>
+        <button
+          type="button"
+          onClick={() => setConfirmReset(true)}
+          className="min-h-12 w-full rounded-2xl border border-danger/40 bg-danger/10 text-sm font-extrabold text-danger"
+        >
+          {t('profile.resetButton')}
+        </button>
+      </Card>
+
       <Card className="space-y-2">
         <SectionTitle>{t('profile.aboutTitle')}</SectionTitle>
         <div className="flex items-center justify-between text-sm">
@@ -163,6 +291,38 @@ export const Profile: React.FC<ProfileProps> = ({
         </div>
         <p className="text-xs leading-relaxed text-muted">{t('profile.credit')}</p>
       </Card>
+
+      {confirmReset && (
+        <div
+          className="anim-fade fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-5 backdrop-blur-xs"
+          onClick={() => setConfirmReset(false)}
+        >
+          <div
+            className="anim-pop w-full max-w-[350px] rounded-3xl border border-line bg-surface p-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="text-lg font-black">{t('profile.resetConfirmTitle')}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              {t('profile.resetConfirmBody')}
+            </p>
+            <div className="mt-5 grid grid-cols-2 gap-2.5">
+              <Button variant="secondary" onClick={() => setConfirmReset(false)}>
+                {t('player.cancel')}
+              </Button>
+              <button
+                type="button"
+                onClick={async () => {
+                  setConfirmReset(false);
+                  await onResetAll();
+                }}
+                className="min-h-12 rounded-2xl bg-danger text-sm font-extrabold text-white"
+              >
+                {t('profile.resetConfirmBtn')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {pendingImport && (
         <div

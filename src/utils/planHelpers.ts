@@ -81,7 +81,7 @@ export function computeSessionVolumeKg(session: WorkoutSession): number {
   let total = 0;
   for (const exLog of session.exercises) {
     const ex = getExerciseById(exLog.exerciseId);
-    if (getExerciseLoadType(ex) !== 'weight') continue;
+    if ((exLog.loadType ?? getExerciseLoadType(ex)) !== 'weight') continue;
     for (const set of exLog.sets) {
       if (set.done) {
         total += set.weightKg * set.reps;

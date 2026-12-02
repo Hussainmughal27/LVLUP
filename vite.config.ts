@@ -9,6 +9,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      includeAssets: ['media/**/*.jpg'],
       manifest: {
         name: 'LVLUP',
         short_name: 'LVLUP',

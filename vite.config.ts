@@ -15,8 +15,20 @@ export default defineConfig({
         // gym with no signal.
         globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,webp,woff2}'],
         navigateFallback: 'index.html',
+        navigateFallbackDenylist: [/^\/audio\//, /^\/media\//],
         cleanupOutdatedCaches: true,
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        // Voice clips are cached the first time they are played or shown.
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }: { url: URL }) => url.pathname.startsWith('/audio/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'lvlup-audio-v2',
+              expiration: { maxEntries: 300 },
+            },
+          },
+        ],
       },
       manifest: {
         id: '/',

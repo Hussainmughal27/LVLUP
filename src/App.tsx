@@ -231,10 +231,6 @@ export function App() {
             tone={settings.tone}
             displayName={settings.displayName}
             weightUnit={settings.weightUnit}
-            coachVoice={settings.coachVoice}
-            onToggleCoachVoice={(coachVoice) =>
-              void saveSettings({ ...settings, coachVoice })
-            }
             onOpenExerciseDetail={setSelectedExercise}
             onCompleteSession={(completed) => {
               hasSummaryRef.current = true;
@@ -252,7 +248,6 @@ export function App() {
             tone={settings.tone}
             displayName={settings.displayName}
             weightUnit={settings.weightUnit}
-            coachVoice={settings.coachVoice}
             onBackToToday={() => navigate('/', { replace: true })}
           />
         )

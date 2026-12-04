@@ -1,0 +1,544 @@
+{
+  "exercises": {
+    "incline_dumbbell_press": {
+      "cue": [
+        "/audio/incline_dumbbell_press-cue-1.mp3",
+        "/audio/incline_dumbbell_press-cue-2.mp3",
+        "/audio/incline_dumbbell_press-cue-3.mp3"
+      ],
+      "howto": "/audio/incline_dumbbell_press-howto.mp3"
+    },
+    "lat_pulldown": {
+      "cue": [
+        "/audio/lat_pulldown-cue-1.mp3",
+        "/audio/lat_pulldown-cue-2.mp3",
+        "/audio/lat_pulldown-cue-3.mp3"
+      ],
+      "howto": "/audio/lat_pulldown-howto.mp3"
+    },
+    "seated_cable_row": {
+      "cue": [
+        "/audio/seated_cable_row-cue-1.mp3",
+        "/audio/seated_cable_row-cue-2.mp3",
+        "/audio/seated_cable_row-cue-3.mp3"
+      ],
+      "howto": "/audio/seated_cable_row-howto.mp3"
+    },
+    "lateral_raise": {
+      "cue": [
+        "/audio/lateral_raise-cue-1.mp3",
+        "/audio/lateral_raise-cue-2.mp3",
+        "/audio/lateral_raise-cue-3.mp3"
+      ],
+      "howto": "/audio/lateral_raise-howto.mp3"
+    },
+    "biceps_curl": {
+      "cue": [
+        "/audio/biceps_curl-cue-1.mp3",
+        "/audio/biceps_curl-cue-2.mp3",
+        "/audio/biceps_curl-cue-3.mp3"
+      ],
+      "howto": "/audio/biceps_curl-howto.mp3"
+    },
+    "triceps_pushdown": {
+      "cue": [
+        "/audio/triceps_pushdown-cue-1.mp3",
+        "/audio/triceps_pushdown-cue-2.mp3",
+        "/audio/triceps_pushdown-cue-3.mp3"
+      ],
+      "howto": "/audio/triceps_pushdown-howto.mp3"
+    },
+    "squat": {
+      "cue": [
+        "/audio/squat-cue-1.mp3",
+        "/audio/squat-cue-2.mp3",
+        "/audio/squat-cue-3.mp3"
+      ],
+      "howto": "/audio/squat-howto.mp3"
+    },
+    "romanian_deadlift": {
+      "cue": [
+        "/audio/romanian_deadlift-cue-1.mp3",
+        "/audio/romanian_deadlift-cue-2.mp3",
+        "/audio/romanian_deadlift-cue-3.mp3"
+      ],
+      "howto": "/audio/romanian_deadlift-howto.mp3"
+    },
+    "leg_curl": {
+      "cue": [
+        "/audio/leg_curl-cue-1.mp3",
+        "/audio/leg_curl-cue-2.mp3",
+        "/audio/leg_curl-cue-3.mp3"
+      ],
+      "howto": "/audio/leg_curl-howto.mp3"
+    },
+    "calf_raise": {
+      "cue": [
+        "/audio/calf_raise-cue-1.mp3",
+        "/audio/calf_raise-cue-2.mp3",
+        "/audio/calf_raise-cue-3.mp3"
+      ],
+      "howto": "/audio/calf_raise-howto.mp3"
+    },
+    "plank": {
+      "cue": [
+        "/audio/plank-cue-1.mp3",
+        "/audio/plank-cue-2.mp3",
+        "/audio/plank-cue-3.mp3"
+      ],
+      "howto": "/audio/plank-howto.mp3"
+    },
+    "dumbbell_shoulder_press": {
+      "cue": [
+        "/audio/dumbbell_shoulder_press-cue-1.mp3",
+        "/audio/dumbbell_shoulder_press-cue-2.mp3",
+        "/audio/dumbbell_shoulder_press-cue-3.mp3"
+      ],
+      "howto": "/audio/dumbbell_shoulder_press-howto.mp3"
+    },
+    "flat_chest_press": {
+      "cue": [
+        "/audio/flat_chest_press-cue-1.mp3",
+        "/audio/flat_chest_press-cue-2.mp3",
+        "/audio/flat_chest_press-cue-3.mp3"
+      ],
+      "howto": "/audio/flat_chest_press-howto.mp3"
+    },
+    "assisted_pull_up": {
+      "cue": [
+        "/audio/assisted_pull_up-cue-1.mp3",
+        "/audio/assisted_pull_up-cue-2.mp3",
+        "/audio/assisted_pull_up-cue-3.mp3"
+      ],
+      "howto": "/audio/assisted_pull_up-howto.mp3"
+    },
+    "chest_supported_row": {
+      "cue": [
+        "/audio/chest_supported_row-cue-1.mp3",
+        "/audio/chest_supported_row-cue-2.mp3",
+        "/audio/chest_supported_row-cue-3.mp3"
+      ],
+      "howto": "/audio/chest_supported_row-howto.mp3"
+    },
+    "hammer_curl": {
+      "cue": [
+        "/audio/hammer_curl-cue-1.mp3",
+        "/audio/hammer_curl-cue-2.mp3",
+        "/audio/hammer_curl-cue-3.mp3"
+      ],
+      "howto": "/audio/hammer_curl-howto.mp3"
+    },
+    "overhead_triceps_extension": {
+      "cue": [
+        "/audio/overhead_triceps_extension-cue-1.mp3",
+        "/audio/overhead_triceps_extension-cue-2.mp3",
+        "/audio/overhead_triceps_extension-cue-3.mp3"
+      ],
+      "howto": "/audio/overhead_triceps_extension-howto.mp3"
+    },
+    "leg_press": {
+      "cue": [
+        "/audio/leg_press-cue-1.mp3",
+        "/audio/leg_press-cue-2.mp3",
+        "/audio/leg_press-cue-3.mp3"
+      ],
+      "howto": "/audio/leg_press-howto.mp3"
+    },
+    "walking_lunge": {
+      "cue": [
+        "/audio/walking_lunge-cue-1.mp3",
+        "/audio/walking_lunge-cue-2.mp3",
+        "/audio/walking_lunge-cue-3.mp3"
+      ],
+      "howto": "/audio/walking_lunge-howto.mp3"
+    },
+    "hanging_knee_raise": {
+      "cue": [
+        "/audio/hanging_knee_raise-cue-1.mp3",
+        "/audio/hanging_knee_raise-cue-2.mp3",
+        "/audio/hanging_knee_raise-cue-3.mp3"
+      ],
+      "howto": "/audio/hanging_knee_raise-howto.mp3"
+    },
+    "cable_fly": {
+      "cue": [
+        "/audio/cable_fly-cue-1.mp3",
+        "/audio/cable_fly-cue-2.mp3",
+        "/audio/cable_fly-cue-3.mp3"
+      ],
+      "howto": "/audio/cable_fly-howto.mp3"
+    },
+    "face_pull": {
+      "cue": [
+        "/audio/face_pull-cue-1.mp3",
+        "/audio/face_pull-cue-2.mp3",
+        "/audio/face_pull-cue-3.mp3"
+      ],
+      "howto": "/audio/face_pull-howto.mp3"
+    },
+    "one_arm_dumbbell_row": {
+      "cue": [
+        "/audio/one_arm_dumbbell_row-cue-1.mp3",
+        "/audio/one_arm_dumbbell_row-cue-2.mp3",
+        "/audio/one_arm_dumbbell_row-cue-3.mp3"
+      ],
+      "howto": "/audio/one_arm_dumbbell_row-howto.mp3"
+    },
+    "barbell_bench_press": {
+      "cue": [
+        "/audio/barbell_bench_press-cue-1.mp3",
+        "/audio/barbell_bench_press-cue-2.mp3",
+        "/audio/barbell_bench_press-cue-3.mp3"
+      ],
+      "howto": "/audio/barbell_bench_press-howto.mp3"
+    },
+    "machine_chest_press": {
+      "cue": [
+        "/audio/machine_chest_press-cue-1.mp3",
+        "/audio/machine_chest_press-cue-2.mp3",
+        "/audio/machine_chest_press-cue-3.mp3"
+      ],
+      "howto": "/audio/machine_chest_press-howto.mp3"
+    },
+    "pec_deck": {
+      "cue": [
+        "/audio/pec_deck-cue-1.mp3",
+        "/audio/pec_deck-cue-2.mp3",
+        "/audio/pec_deck-cue-3.mp3"
+      ],
+      "howto": "/audio/pec_deck-howto.mp3"
+    },
+    "dips": {
+      "cue": [
+        "/audio/dips-cue-1.mp3",
+        "/audio/dips-cue-2.mp3",
+        "/audio/dips-cue-3.mp3"
+      ],
+      "howto": "/audio/dips-howto.mp3"
+    },
+    "push_up": {
+      "cue": [
+        "/audio/push_up-cue-1.mp3",
+        "/audio/push_up-cue-2.mp3",
+        "/audio/push_up-cue-3.mp3"
+      ],
+      "howto": "/audio/push_up-howto.mp3"
+    },
+    "pull_up": {
+      "cue": [
+        "/audio/pull_up-cue-1.mp3",
+        "/audio/pull_up-cue-2.mp3",
+        "/audio/pull_up-cue-3.mp3"
+      ],
+      "howto": "/audio/pull_up-howto.mp3"
+    },
+    "barbell_row": {
+      "cue": [
+        "/audio/barbell_row-cue-1.mp3",
+        "/audio/barbell_row-cue-2.mp3",
+        "/audio/barbell_row-cue-3.mp3"
+      ],
+      "howto": "/audio/barbell_row-howto.mp3"
+    },
+    "straight_arm_pulldown": {
+      "cue": [
+        "/audio/straight_arm_pulldown-cue-1.mp3",
+        "/audio/straight_arm_pulldown-cue-2.mp3",
+        "/audio/straight_arm_pulldown-cue-3.mp3"
+      ],
+      "howto": "/audio/straight_arm_pulldown-howto.mp3"
+    },
+    "cable_lateral_raise": {
+      "cue": [
+        "/audio/cable_lateral_raise-cue-1.mp3",
+        "/audio/cable_lateral_raise-cue-2.mp3",
+        "/audio/cable_lateral_raise-cue-3.mp3"
+      ],
+      "howto": "/audio/cable_lateral_raise-howto.mp3"
+    },
+    "rear_delt_fly": {
+      "cue": [
+        "/audio/rear_delt_fly-cue-1.mp3",
+        "/audio/rear_delt_fly-cue-2.mp3",
+        "/audio/rear_delt_fly-cue-3.mp3"
+      ],
+      "howto": "/audio/rear_delt_fly-howto.mp3"
+    },
+    "arnold_press": {
+      "cue": [
+        "/audio/arnold_press-cue-1.mp3",
+        "/audio/arnold_press-cue-2.mp3",
+        "/audio/arnold_press-cue-3.mp3"
+      ],
+      "howto": "/audio/arnold_press-howto.mp3"
+    },
+    "dumbbell_shrug": {
+      "cue": [
+        "/audio/dumbbell_shrug-cue-1.mp3",
+        "/audio/dumbbell_shrug-cue-2.mp3",
+        "/audio/dumbbell_shrug-cue-3.mp3"
+      ],
+      "howto": "/audio/dumbbell_shrug-howto.mp3"
+    },
+    "preacher_curl": {
+      "cue": [
+        "/audio/preacher_curl-cue-1.mp3",
+        "/audio/preacher_curl-cue-2.mp3",
+        "/audio/preacher_curl-cue-3.mp3"
+      ],
+      "howto": "/audio/preacher_curl-howto.mp3"
+    },
+    "incline_dumbbell_curl": {
+      "cue": [
+        "/audio/incline_dumbbell_curl-cue-1.mp3",
+        "/audio/incline_dumbbell_curl-cue-2.mp3",
+        "/audio/incline_dumbbell_curl-cue-3.mp3"
+      ],
+      "howto": "/audio/incline_dumbbell_curl-howto.mp3"
+    },
+    "cable_curl": {
+      "cue": [
+        "/audio/cable_curl-cue-1.mp3",
+        "/audio/cable_curl-cue-2.mp3",
+        "/audio/cable_curl-cue-3.mp3"
+      ],
+      "howto": "/audio/cable_curl-howto.mp3"
+    },
+    "skull_crusher": {
+      "cue": [
+        "/audio/skull_crusher-cue-1.mp3",
+        "/audio/skull_crusher-cue-2.mp3",
+        "/audio/skull_crusher-cue-3.mp3"
+      ],
+      "howto": "/audio/skull_crusher-howto.mp3"
+    },
+    "rope_pushdown": {
+      "cue": [
+        "/audio/rope_pushdown-cue-1.mp3",
+        "/audio/rope_pushdown-cue-2.mp3",
+        "/audio/rope_pushdown-cue-3.mp3"
+      ],
+      "howto": "/audio/rope_pushdown-howto.mp3"
+    },
+    "hack_squat": {
+      "cue": [
+        "/audio/hack_squat-cue-1.mp3",
+        "/audio/hack_squat-cue-2.mp3",
+        "/audio/hack_squat-cue-3.mp3"
+      ],
+      "howto": "/audio/hack_squat-howto.mp3"
+    },
+    "bulgarian_split_squat": {
+      "cue": [
+        "/audio/bulgarian_split_squat-cue-1.mp3",
+        "/audio/bulgarian_split_squat-cue-2.mp3",
+        "/audio/bulgarian_split_squat-cue-3.mp3"
+      ],
+      "howto": "/audio/bulgarian_split_squat-howto.mp3"
+    },
+    "hip_thrust": {
+      "cue": [
+        "/audio/hip_thrust-cue-1.mp3",
+        "/audio/hip_thrust-cue-2.mp3",
+        "/audio/hip_thrust-cue-3.mp3"
+      ],
+      "howto": "/audio/hip_thrust-howto.mp3"
+    },
+    "leg_extension": {
+      "cue": [
+        "/audio/leg_extension-cue-1.mp3",
+        "/audio/leg_extension-cue-2.mp3",
+        "/audio/leg_extension-cue-3.mp3"
+      ],
+      "howto": "/audio/leg_extension-howto.mp3"
+    },
+    "seated_calf_raise": {
+      "cue": [
+        "/audio/seated_calf_raise-cue-1.mp3",
+        "/audio/seated_calf_raise-cue-2.mp3",
+        "/audio/seated_calf_raise-cue-3.mp3"
+      ],
+      "howto": "/audio/seated_calf_raise-howto.mp3"
+    },
+    "goblet_squat": {
+      "cue": [
+        "/audio/goblet_squat-cue-1.mp3",
+        "/audio/goblet_squat-cue-2.mp3",
+        "/audio/goblet_squat-cue-3.mp3"
+      ],
+      "howto": "/audio/goblet_squat-howto.mp3"
+    },
+    "cable_crunch": {
+      "cue": [
+        "/audio/cable_crunch-cue-1.mp3",
+        "/audio/cable_crunch-cue-2.mp3",
+        "/audio/cable_crunch-cue-3.mp3"
+      ],
+      "howto": "/audio/cable_crunch-howto.mp3"
+    },
+    "ab_wheel": {
+      "cue": [
+        "/audio/ab_wheel-cue-1.mp3",
+        "/audio/ab_wheel-cue-2.mp3",
+        "/audio/ab_wheel-cue-3.mp3"
+      ],
+      "howto": "/audio/ab_wheel-howto.mp3"
+    },
+    "back_extension": {
+      "cue": [
+        "/audio/back_extension-cue-1.mp3",
+        "/audio/back_extension-cue-2.mp3",
+        "/audio/back_extension-cue-3.mp3"
+      ],
+      "howto": "/audio/back_extension-howto.mp3"
+    }
+  },
+  "messages": {
+    "Boom. That one's done, Bro.": "/audio/msg-a8f57efd4b.mp3",
+    "Clean work, Bro. Your future self says thanks.": "/audio/msg-a09fccc499.mp3",
+    "Done. Your muscles are filing a complaint, and you're ignoring it. Respect.": "/audio/msg-9197617649.mp3",
+    "Another exercise cooked. Aura plus one hundred.": "/audio/msg-672ddad0d5.mp3",
+    "Locked in, Bro. Keep that energy.": "/audio/msg-abf31d187e.mp3",
+    "Another one down. The weights never saw it coming.": "/audio/msg-68c8abe5b6.mp3",
+    "Nice. The old you would have skipped that. Not you.": "/audio/msg-115022136b.mp3",
+    "Smooth, Bro. The next exercise is already scared.": "/audio/msg-fbc61a62c8.mp3",
+    "You showed up and did it. That's the whole game.": "/audio/msg-89e311e01d.mp3",
+    "W exercise, Bro. Keep stacking them.": "/audio/msg-9f69eeecac.mp3",
+    "Strong work. Tomorrow's soreness is just the receipt.": "/audio/msg-fb922a9b02.mp3",
+    "That's how it's done. No excuses, no shortcuts, just reps.": "/audio/msg-142a31d8c2.mp3",
+    "Exercise complete. You're doing great, Bro.": "/audio/msg-9e205c0c77.mp3",
+    "Still breathing, still lifting. Beautiful.": "/audio/msg-62faecdad0.mp3",
+    "You're doing good, Bro. Absolute f***ing machine.": "/audio/msg-8993fedc51.mp3",
+    "Hell yeah, Bro. That exercise never stood a chance.": "/audio/msg-7a50933f8a.mp3",
+    "Damn, that was clean. Now go ruin the next one.": "/audio/msg-0fcb6fb046.mp3",
+    "Sh*t, Bro. That was actually impressive.": "/audio/msg-b54452485c.mp3",
+    "Another exercise murdered. Your muscles hate you. Good.": "/audio/msg-0818b03df6.mp3",
+    "Bro, you're a f***ing animal. Keep going.": "/audio/msg-502f649e33.mp3",
+    "That set had no business being that easy for you, Bro.": "/audio/msg-d4f2507b6a.mp3",
+    "Weights are just overpriced paperweights until you destroy them. Nice work.": "/audio/msg-29f37929c7.mp3",
+    "Dead inside, strong outside. Next exercise, Bro.": "/audio/msg-27c28ea790.mp3",
+    "Fear is temporary. Gains are f***ing forever. Good sh*t.": "/audio/msg-a60eb02dda.mp3",
+    "Look at you, not quitting like everyone else. Beautiful bastard.": "/audio/msg-fc8e6ba5aa.mp3",
+    "Hell yeah. Pain is just weakness leaving, and it's taking its sweet time.": "/audio/msg-ee9d41f9cf.mp3",
+    "You're a goddamn menace, Bro. Keep it up.": "/audio/msg-4e9db42235.mp3",
+    "Somewhere a skinny version of you just cried. Good f***ing riddance.": "/audio/msg-8846aeb293.mp3",
+    "One set complete. Stay locked in.": "/audio/hype/hype-5.mp3",
+    "Don't let the last rep beat you.": "/audio/hype/hype-27.mp3",
+    "That's a clean finish.": "/audio/hype/hype-28.mp3",
+    "Objective complete. Move forward.": "/audio/hype/hype-29.mp3",
+    "Good effort. Now raise the standard.": "/audio/hype/hype-33.mp3",
+    "Huss Huss. Keep that same energy.": "/audio/hype/hype-34.mp3",
+    "That's another one handled.": "/audio/hype/hype-37.mp3",
+    "You're still standing. Keep working.": "/audio/hype/hype-39.mp3",
+    "That was solid. Do it cleaner next time.": "/audio/hype/hype-42.mp3",
+    "You're making progress. Stay consistent.": "/audio/hype/hype-45.mp3",
+    "That's what discipline looks like.": "/audio/hype/hype-48.mp3",
+    "Another objective complete.": "/audio/hype/hype-49.mp3",
+    "One step closer to the next level.": "/audio/hype/hype-53.mp3",
+    "Your effort is showing. Keep going.": "/audio/hype/hype-55.mp3",
+    "That set is officially cleared.": "/audio/msg-48226f9b9f.mp3",
+    "You earned that progress.": "/audio/hype/hype-59.mp3",
+    "Strong finish. That's the standard.": "/audio/hype/hype-61.mp3",
+    "That's another win for today.": "/audio/hype/hype-64.mp3",
+    "Workout complete, Bro. Go eat something big.": "/audio/msg-795360085e.mp3",
+    "Locked in and finished. That's a win.": "/audio/msg-523833d1ea.mp3",
+    "Another session in the bank. Rest well, Bro.": "/audio/msg-d9a3e9aba2.mp3",
+    "You showed up and delivered. Proud of you.": "/audio/msg-63e9d4a3b1.mp3",
+    "Session done. Eat, sleep, and let those muscles grow.": "/audio/msg-e337d416bd.mp3",
+    "That's the work. See you at the next one, Bro.": "/audio/msg-882cc6b34b.mp3",
+    "Done and dusted. You earned that meal.": "/audio/msg-f29533c73c.mp3",
+    "Strong finish, Bro. Consistency is the real superpower.": "/audio/msg-ada3bcd010.mp3",
+    "All sets done. Today's you beat yesterday's you.": "/audio/msg-a3110fff59.mp3",
+    "Cooked. The whole session, cooked. Well done.": "/audio/msg-61f5cfcba4.mp3",
+    "Workout done, Bro. You're a f***ing legend.": "/audio/msg-61295bae0b.mp3",
+    "Hell yeah. Go eat like you just earned it, because you did.": "/audio/msg-70e2462585.mp3",
+    "Damn, Bro. That session got absolutely destroyed.": "/audio/msg-ac27ab4a55.mp3",
+    "Done. Your muscles are wrecked and your ego is fed. Perfect.": "/audio/msg-9313980b94.mp3",
+    "That was brutal, and you loved it. Absolute animal.": "/audio/msg-a329d03033.mp3",
+    "Session over. Now eat a mountain and sleep like the dead.": "/audio/msg-8257e6fb20.mp3",
+    "You didn't quit. Everyone else did. See you next time, Bro.": "/audio/msg-4054b00689.mp3",
+    "Sh*t, Bro, that was a monster session.": "/audio/msg-bec8a3af24.mp3",
+    "You're one hard-working bastard, and I respect it.": "/audio/msg-da95029d15.mp3",
+    "Go home, shower, and tell no one how hard you went. Quietly f***ing deadly.": "/audio/msg-421f0b2176.mp3",
+    "Workout complete. Mission accomplished.": "/audio/hype/hype-65.mp3",
+    "You did the work. Remember that feeling.": "/audio/msg-acd54e0c1e.mp3",
+    "Level up isn't a slogan. It's what you just did.": "/audio/hype/hype-67.mp3",
+    "Session cleared. Come back stronger.": "/audio/hype/hype-68.mp3",
+    "Breathe. The next set is coming, Bro.": "/audio/msg-bffc7bde0a.mp3",
+    "Rest up. Your muscles are rebuilding right now.": "/audio/msg-cf4666174f.mp3",
+    "Stay locked in. The next set matters.": "/audio/msg-30cfca43c1.mp3",
+    "Shake it out. You're doing great, Bro.": "/audio/msg-534428fd78.mp3",
+    "Water. Breathe. Then get back under that bar.": "/audio/msg-a4786e0683.mp3",
+    "Every rep counts. Rest is part of the work.": "/audio/msg-c7bd569bb0.mp3",
+    "Calm mind, strong set. You've got this, Bro.": "/audio/msg-0304559b87.mp3",
+    "Recover, then go again a little harder.": "/audio/msg-ea4d5b2820.mp3",
+    "You're doing good. Don't let the pump fade.": "/audio/msg-f48dd18ea1.mp3",
+    "Almost time. Get your head in the game.": "/audio/msg-c97edb3f63.mp3",
+    "Breathe, Bro. Then go back and f***ing destroy it.": "/audio/msg-11f1dd7dd3.mp3",
+    "Rest now. Suffer later. That's the deal.": "/audio/msg-98b0a13cdd.mp3",
+    "Your muscles are begging for mercy. Hell no.": "/audio/msg-a7a3843e6d.mp3",
+    "Put the phone down. Stay locked in, Bro.": "/audio/msg-0d1b4531e0.mp3",
+    "Catch your breath, champ. The next set doesn't care how you feel.": "/audio/msg-64dae70f15.mp3",
+    "Pain is temporary. Regret is a bitch. Go get the set.": "/audio/msg-1a6a7fa685.mp3",
+    "Rest. Then absolutely sh*t on the next set.": "/audio/msg-f0d0ae23b5.mp3",
+    "You're doing good, Bro. Don't turn into a quitter now.": "/audio/msg-3f03b0cb2e.mp3",
+    "Almost time. Hell yeah, let's go.": "/audio/msg-88bd811d31.mp3",
+    "Sweat now, flex later, f***ing legend.": "/audio/msg-80a56b8389.mp3",
+    "Rest is over. Time to move.": "/audio/hype/hype-26.mp3",
+    "Stay sharp. The workout isn't over.": "/audio/hype/hype-30.mp3",
+    "You wanted results. This is the process.": "/audio/hype/hype-31.mp3",
+    "One more set between you and progress.": "/audio/hype/hype-32.mp3",
+    "You didn't come this far to stop here.": "/audio/hype/hype-35.mp3",
+    "Control the weight. Don't let it control you.": "/audio/hype/hype-36.mp3",
+    "Focus on the rep. Nothing else.": "/audio/hype/hype-38.mp3",
+    "Set finished. Breathe. Reset.": "/audio/hype/hype-40.mp3",
+    "No shortcuts in this game.": "/audio/hype/hype-41.mp3",
+    "Every rep has a purpose.": "/audio/hype/hype-43.mp3",
+    "Huss Huss. Don't lose focus.": "/audio/hype/hype-44.mp3",
+    "The hard part starts now.": "/audio/hype/hype-46.mp3",
+    "Keep pushing. You're closer than before.": "/audio/hype/hype-47.mp3",
+    "Don't rush it. Make every rep count.": "/audio/hype/hype-50.mp3",
+    "You can rest after you finish.": "/audio/hype/hype-51.mp3",
+    "Good. Keep that pace.": "/audio/hype/hype-52.mp3",
+    "Huss Huss. Finish what you started.": "/audio/hype/hype-54.mp3",
+    "Stay ready. Next exercise.": "/audio/hype/hype-57.mp3",
+    "The session is almost complete. Don't quit.": "/audio/msg-3d72142747.mp3",
+    "No distractions. Just the next rep.": "/audio/hype/hype-60.mp3",
+    "Huss Huss. Final push.": "/audio/hype/hype-62.mp3",
+    "You showed up. Now finish strong.": "/audio/hype/hype-63.mp3",
+    "Huss Huss. That's one down. Keep moving.": "/audio/hype/hype-1.mp3",
+    "No hesitation. The next rep is yours.": "/audio/hype/hype-2.mp3",
+    "Target cleared. Move to the next one.": "/audio/hype/hype-3.mp3",
+    "You came here to work. So work.": "/audio/hype/hype-4.mp3",
+    "Don't slow down now. You're building something.": "/audio/hype/hype-06.mp3",
+    "That's how it's done. Next.": "/audio/hype/hype-07.mp3",
+    "Huss Huss. Stay focused.": "/audio/hype/hype-08.mp3",
+    "The weight went up. Your level went up.": "/audio/hype/hype-09.mp3",
+    "No excuses, just execution.": "/audio/hype/hype-10.mp3",
+    "Rep complete. Control the next one.": "/audio/hype/hype-11.mp3",
+    "You're not finished. Keep going.": "/audio/hype/hype-12.mp3",
+    "Another challenge cleared.": "/audio/hype/hype-13.mp3",
+    "Good. Now do it again.": "/audio/hype/hype-14.mp3",
+    "The burn is temporary. Finish the set.": "/audio/hype/hype-15.mp3",
+    "Huss Huss, you're still in the game.": "/audio/hype/hype-16.mp3",
+    "One more rep. Make it count.": "/audio/hype/hype-17.mp3",
+    "That's progress. Don't waste it.": "/audio/hype/hype-18.mp3",
+    "Set cleared. Next objective.": "/audio/hype/hype-19.mp3",
+    "Keep your form. Keep your focus.": "/audio/hype/hype-20.mp3",
+    "You handled that. What's next?": "/audio/hype/hype-21.mp3",
+    "No panic. Stay in control.": "/audio/hype/hype-22.mp3",
+    "Another rep added to the record.": "/audio/hype/hype-23.mp3",
+    "You're getting stronger. Keep proving it.": "/audio/hype/hype-24.mp3",
+    "Huss Huss. Lock back in.": "/audio/hype/hype-25.mp3",
+    "That set is officially clear.": "/audio/hype/hype-56.mp3",
+    "The session is almost complete. Don't quit!": "/audio/hype/hype-58.mp3",
+    "You did the work. Remember that feeling?": "/audio/hype/hype-66.mp3"
+  },
+  "events": {
+    "welcome": "/audio/welcome.mp3",
+    "workout_start": "/audio/workout-start.mp3",
+    "workout_complete": "/audio/workout-complete.mp3",
+    "rest_start": "/audio/rest-start.mp3",
+    "keep_going": "/audio/keep-going.mp3"
+  }
+}

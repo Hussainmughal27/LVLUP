@@ -1,24 +1,198 @@
 {
-  "workbench.colorTheme": "August - Gruvbox (Darker)",
-  "editor.minimap.enabled": false,
-  "github.copilot.enable": {
-    "*": false,
-    "plaintext": false,
-    "markdown": false,
-    "scminput": false
+  "incline_dumbbell_press": {
+    "dbId": null,
+    "search": "incline dumbbell press"
   },
-  "files.autoSave": "afterDelay",
-  "editor.formatOnSave": true,
-  "window.density.layout": "compact",
-  "git.autofetch": true,
-  "terminal.integrated.initialHint": false,
-  "security.workspace.trust.untrustedFiles": "open",
-  "acp.agents": {
-    "Antigravity": {
-      "command": "/home/hussain/.local/bin/agy",
-      "args": [
-        "acp"
-      ]
-    }
+  "lat_pulldown": {
+    "dbId": "Wide-Grip_Lat_Pulldown",
+    "search": "lat pulldown"
+  },
+  "seated_cable_row": {
+    "dbId": null,
+    "search": "seated cable rows"
+  },
+  "lateral_raise": {
+    "dbId": null,
+    "search": "side lateral raise"
+  },
+  "biceps_curl": {
+    "dbId": null,
+    "search": "dumbbell bicep curl"
+  },
+  "triceps_pushdown": {
+    "dbId": null,
+    "search": "triceps pushdown"
+  },
+  "squat": {
+    "dbId": null,
+    "search": "barbell squat"
+  },
+  "romanian_deadlift": {
+    "dbId": null,
+    "search": "romanian deadlift"
+  },
+  "leg_curl": {
+    "dbId": null,
+    "search": "lying leg curls"
+  },
+  "calf_raise": {
+    "dbId": null,
+    "search": "standing calf raises"
+  },
+  "plank": {
+    "dbId": null,
+    "search": "plank"
+  },
+  "dumbbell_shoulder_press": {
+    "dbId": null,
+    "search": "dumbbell shoulder press"
+  },
+  "flat_chest_press": {
+    "dbId": null,
+    "search": "dumbbell bench press"
+  },
+  "assisted_pull_up": {
+    "dbId": "Band_Assisted_Pull-Up",
+    "search": "assisted pull-up"
+  },
+  "chest_supported_row": {
+    "dbId": null,
+    "search": "incline bench pull"
+  },
+  "hammer_curl": {
+    "dbId": null,
+    "search": "hammer curls"
+  },
+  "overhead_triceps_extension": {
+    "dbId": "Triceps_Overhead_Extension_with_Rope",
+    "search": "overhead triceps extension"
+  },
+  "leg_press": {
+    "dbId": null,
+    "search": "leg press"
+  },
+  "walking_lunge": {
+    "dbId": "Bodyweight_Walking_Lunge",
+    "search": "walking lunge"
+  },
+  "hanging_knee_raise": {
+    "dbId": null,
+    "search": "hanging leg raise"
+  },
+  "cable_fly": {
+    "dbId": null,
+    "search": "cable crossover"
+  },
+  "face_pull": {
+    "dbId": null,
+    "search": "face pull"
+  },
+  "one_arm_dumbbell_row": {
+    "dbId": null,
+    "search": "one arm dumbbell row"
+  },
+  "barbell_bench_press": {
+    "dbId": null,
+    "search": "barbell bench press"
+  },
+  "machine_chest_press": {
+    "dbId": null,
+    "search": "machine bench press"
+  },
+  "pec_deck": {
+    "dbId": null,
+    "search": "butterfly"
+  },
+  "dips": {
+    "dbId": null,
+    "search": "dips chest"
+  },
+  "push_up": {
+    "dbId": null,
+    "search": "pushups"
+  },
+  "pull_up": {
+    "dbId": null,
+    "search": "pullups"
+  },
+  "barbell_row": {
+    "dbId": null,
+    "search": "bent over barbell row"
+  },
+  "straight_arm_pulldown": {
+    "dbId": null,
+    "search": "straight arm pulldown"
+  },
+  "cable_lateral_raise": {
+    "dbId": null,
+    "search": "cable lateral raise"
+  },
+  "rear_delt_fly": {
+    "dbId": null,
+    "search": "reverse flyes"
+  },
+  "arnold_press": {
+    "dbId": null,
+    "search": "arnold dumbbell press"
+  },
+  "dumbbell_shrug": {
+    "dbId": null,
+    "search": "dumbbell shrug"
+  },
+  "preacher_curl": {
+    "dbId": null,
+    "search": "preacher curl"
+  },
+  "incline_dumbbell_curl": {
+    "dbId": null,
+    "search": "incline dumbbell curl"
+  },
+  "cable_curl": {
+    "dbId": null,
+    "search": "cable curl"
+  },
+  "skull_crusher": {
+    "dbId": null,
+    "search": "skullcrusher"
+  },
+  "rope_pushdown": {
+    "dbId": null,
+    "search": "triceps pushdown rope attachment"
+  },
+  "hack_squat": {
+    "dbId": null,
+    "search": "hack squat"
+  },
+  "bulgarian_split_squat": {
+    "dbId": null,
+    "search": "split squat"
+  },
+  "hip_thrust": {
+    "dbId": null,
+    "search": "hip thrust"
+  },
+  "leg_extension": {
+    "dbId": null,
+    "search": "leg extensions"
+  },
+  "seated_calf_raise": {
+    "dbId": null,
+    "search": "seated calf raise"
+  },
+  "goblet_squat": {
+    "dbId": null,
+    "search": "goblet squat"
+  },
+  "cable_crunch": {
+    "dbId": null,
+    "search": "cable crunch"
+  },
+  "ab_wheel": {
+    "dbId": null,
+    "search": "ab roller"
+  },
+  "back_extension": {
+    "dbId": null,
+    "search": "hyperextensions"
   }
 }

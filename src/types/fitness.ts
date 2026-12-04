@@ -54,8 +54,7 @@ export interface TrainingPlan {
   days: Record<string, PlannedExercise[]>;
 }
 
-export type Tone = 'clean' | 'spicy' | 'off';
-
+export type Tone = 'clean' | 'spicy' | 'hype' | 'off';
 export type WeightUnit = 'kg' | 'lbs';
 
 export type SetType = 'working' | 'warmup' | 'drop' | 'failure';
@@ -73,7 +72,6 @@ export interface UserSettings {
   goal: Goal;
   tone: Tone;
   weightUnit: WeightUnit;
-  coachVoice: boolean;
   onboarded: boolean;
 }
 

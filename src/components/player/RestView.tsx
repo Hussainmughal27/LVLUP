@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ExerciseAnimation } from '../ExerciseAnimation';
+import { SpokenText } from '../SpokenText';
 import { Button } from '../ui/Button';
 import { PlayerFooter } from './PlayerFooter';
 import { t } from '../../i18n';
@@ -132,9 +133,10 @@ export const RestView: React.FC<RestViewProps> = ({
         </div>
 
         {message && (
-          <p className="mt-5 w-full rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3 text-center text-sm leading-relaxed font-bold text-accent">
-            {message}
-          </p>
+          <SpokenText
+            text={message}
+            className="mt-5 w-full rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3 text-left text-sm leading-relaxed font-bold text-accent"
+          />
         )}
 
         <div className="mt-5 flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-3">

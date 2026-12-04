@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { X } from 'lucide-react';
 import { t } from '../i18n';
 import { Exercise } from '../types/fitness';
+import { cueClip, howtoClip } from '../utils/audio';
 import { ExerciseAnimation } from './ExerciseAnimation';
+import { SpeakButton } from './SpeakButton';
 
 interface ExerciseDetailSheetProps {
   exercise: Exercise | null;
@@ -19,6 +21,11 @@ const SheetBody: React.FC<{ exercise: Exercise; onClose: () => void }> = ({
   const steps = exercise.instructions ?? [];
   const visibleSteps = showAll ? steps : steps.slice(0, VISIBLE_STEPS);
   const frames = exercise.media?.frames ?? [];
+  // One speaker for the whole guide: every cue, then the how-to steps.
+  const guideClips = [
+    ...exercise.cues.map((_, i) => cueClip(exercise.id, i)),
+    howtoClip(exercise.id),
+  ];
 
   return (
     <div
@@ -40,7 +47,9 @@ const SheetBody: React.FC<{ exercise: Exercise; onClose: () => void }> = ({
           </div>
         </div>
 
-        <button
+        <div className="flex shrink-0 items-center gap-2">
+          <SpeakButton clips={guideClips} size="lg" />
+          <button
           type="button"
           onClick={onClose}
           aria-label={t('exercises.close')}
@@ -48,6 +57,7 @@ const SheetBody: React.FC<{ exercise: Exercise; onClose: () => void }> = ({
         >
           <X className="h-5 w-5" />
         </button>
+        </div>
       </div>
 
       <div className="mt-4">
@@ -72,7 +82,7 @@ const SheetBody: React.FC<{ exercise: Exercise; onClose: () => void }> = ({
                 {idx + 1}
               </span>
               <span>{cue}</span>
-            </li>
+                          </li>
           ))}
         </ul>
       </div>
@@ -80,8 +90,8 @@ const SheetBody: React.FC<{ exercise: Exercise; onClose: () => void }> = ({
       {steps.length > 0 && (
         <div className="mt-5">
           <h3 className="text-xs font-bold uppercase tracking-wider text-[#8E8E9E]">
-            {t('exercises.howToTitle')}
-          </h3>
+              {t('exercises.howToTitle')}
+            </h3>
           <ol className="mt-2.5 space-y-2.5">
             {visibleSteps.map((step, idx) => (
               <li

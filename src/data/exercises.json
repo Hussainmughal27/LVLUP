@@ -1,281 +1,598 @@
 [
-    {
-        "id": "incline_dumbbell_press",
-        "name": "Incline Dumbbell Press",
-        "muscle": "chest",
-        "equipment": "dumbbell",
-        "cues": [
-            "Set bench to 30–45 degrees and keep shoulder blades pinched back.",
-            "Lower dumbbells with elbows tucked at ~45 degrees to your torso.",
-            "Drive weights up without clanking them together at the top."
-        ],
-        "media": null
-    },
-    {
-        "id": "lat_pulldown",
-        "name": "Lat Pulldown",
-        "muscle": "back",
-        "equipment": "cable",
-        "cues": [
-            "Grip slightly wider than shoulder width and depress shoulders first.",
-            "Pull the bar to your upper chest while driving elbows toward your hips.",
-            "Control the eccentric back to a full overhead stretch."
-        ],
-        "media": null
-    },
-    {
-        "id": "seated_cable_row",
-        "name": "Seated Cable Row",
-        "muscle": "back",
-        "equipment": "cable",
-        "cues": [
-            "Keep torso upright with a neutral spine—avoid excessive rocking.",
-            "Pull handle toward your lower ribs and squeeze shoulder blades together.",
-            "Let shoulders protract slightly at full extension before the next rep."
-        ],
-        "media": null
-    },
-    {
-        "id": "lateral_raise",
-        "name": "Lateral Raise",
-        "muscle": "shoulders",
-        "equipment": "dumbbell",
-        "cues": [
-            "Hinge slightly forward and raise arms in the scapular plane (~30° forward).",
-            "Lead with your elbows and stop at shoulder height.",
-            "Lower slowly for 2 seconds without letting momentum take over."
-        ],
-        "media": null
-    },
-    {
-        "id": "biceps_curl",
-        "name": "Biceps Curl",
-        "muscle": "biceps",
-        "equipment": "dumbbell",
-        "cues": [
-            "Pin elbows tight to your sides throughout the entire curl.",
-            "Supinate wrists as you lift and squeeze hard at peak contraction.",
-            "Avoid swinging your hips or lower back to initiate the rep."
-        ],
-        "media": null
-    },
-    {
-        "id": "triceps_pushdown",
-        "name": "Triceps Pushdown",
-        "muscle": "triceps",
-        "equipment": "cable",
-        "cues": [
-            "Lock upper arms vertically against your ribs.",
-            "Extend forearms fully until elbows lock out cleanly.",
-            "Stop the return when forearms reach parallel to the floor."
-        ],
-        "media": null
-    },
-    {
-        "id": "squat",
-        "name": "Barbell Back Squat",
-        "muscle": "quads",
-        "equipment": "barbell",
-        "cues": [
-            "Brace your core hard before descending and keep mid-foot balance.",
-            "Push knees out in line with your toes to at least parallel depth.",
-            "Drive hips and chest up together out of the hole."
-        ],
-        "media": null
-    },
-    {
-        "id": "romanian_deadlift",
-        "name": "Romanian Deadlift",
-        "muscle": "hamstrings",
-        "equipment": "barbell",
-        "cues": [
-            "Keep a soft, fixed bend in your knees and push hips straight back.",
-            "Slide the bar close to your thighs until you feel a deep hamstring stretch.",
-            "Drive hips forward to stand tall without hyperextending your lower back."
-        ],
-        "media": null
-    },
-    {
-        "id": "leg_curl",
-        "name": "Leg Curl",
-        "muscle": "hamstrings",
-        "equipment": "machine",
-        "cues": [
-            "Align the machine pivot point directly with your knee joint.",
-            "Keep hips pressed firmly into the pad as you curl heels toward glutes.",
-            "Pause briefly at full contraction and resist the weight on the way back."
-        ],
-        "media": null
-    },
-    {
-        "id": "calf_raise",
-        "name": "Standing Calf Raise",
-        "muscle": "calves",
-        "equipment": "machine",
-        "cues": [
-            "Pause for 2 full seconds in the bottom stretch to eliminate Achilles bounce.",
-            "Push straight up onto the balls of your feet and hold peak contraction.",
-            "Keep knees straight without locking them violently."
-        ],
-        "media": null
-    },
-    {
-        "id": "plank",
-        "name": "Forearm Plank",
-        "muscle": "core",
-        "equipment": "bodyweight",
-        "loadType": "time",
-        "cues": [
-            "Tuck your pelvis under (posterior tilt) and squeeze glutes and quads.",
-            "Push forearms down into the floor to keep upper back active.",
-            "Breathe steadily behind a braced abdominal wall."
-        ],
-        "media": null
-    },
-    {
-        "id": "dumbbell_shoulder_press",
-        "name": "Dumbbell Shoulder Press",
-        "muscle": "shoulders",
-        "equipment": "dumbbell",
-        "cues": [
-            "Brace core and keep ribs down so your lower back stays neutral.",
-            "Lower dumbbells until upper arms are just below parallel.",
-            "Press straight overhead until biceps align near your ears."
-        ],
-        "media": null
-    },
-    {
-        "id": "flat_chest_press",
-        "name": "Flat Dumbbell Chest Press",
-        "muscle": "chest",
-        "equipment": "dumbbell",
-        "cues": [
-            "Plant feet flat on the floor and maintain a natural upper-back arch.",
-            "Lower dumbbells to mid-chest with wrists stacked over elbows.",
-            "Press explosively while keeping shoulders pinned to the bench."
-        ],
-        "media": null
-    },
-    {
-        "id": "assisted_pull_up",
-        "name": "Assisted Pull-Up",
-        "muscle": "back",
-        "equipment": "machine",
-        "loadType": "assist",
-        "cues": [
-            "Start from a dead hang with shoulders pulled down away from your ears.",
-            "Drive elbows down to bring your chin cleanly over the bar.",
-            "Lower under full control for 2–3 seconds per rep."
-        ],
-        "media": null
-    },
-    {
-        "id": "chest_supported_row",
-        "name": "Chest-Supported Row",
-        "muscle": "back",
-        "equipment": "machine",
-        "cues": [
-            "Keep your sternum glued to the pad to eliminate lower-back momentum.",
-            "Pull handles back until elbows pass your torso.",
-            "Hold the squeeze for 1 second before extending fully."
-        ],
-        "media": null
-    },
-    {
-        "id": "hammer_curl",
-        "name": "Hammer Curl",
-        "muscle": "biceps",
-        "equipment": "dumbbell",
-        "cues": [
-            "Maintain a neutral thumbs-up grip from bottom to top.",
-            "Keep upper arms locked vertically at your sides.",
-            "Control the descent to maximize brachialis tension."
-        ],
-        "media": null
-    },
-    {
-        "id": "overhead_triceps_extension",
-        "name": "Overhead Triceps Extension",
-        "muscle": "triceps",
-        "equipment": "cable",
-        "cues": [
-            "Keep elbows pointed forward and close to your head.",
-            "Let the cable pull your forearms behind your head for a deep long-head stretch.",
-            "Extend smoothly to lockout without flaring elbows wide."
-        ],
-        "media": null
-    },
-    {
-        "id": "leg_press",
-        "name": "45° Leg Press",
-        "muscle": "quads",
-        "equipment": "machine",
-        "cues": [
-            "Place feet shoulder-width apart near the middle-low of the sled.",
-            "Lower until knees reach deep flexion without your lower back curling off the pad.",
-            "Press through full foot without snapping knees at lockout."
-        ],
-        "media": null
-    },
-    {
-        "id": "walking_lunge",
-        "name": "Dumbbell Walking Lunge",
-        "muscle": "glutes",
-        "equipment": "dumbbell",
-        "cues": [
-            "Take a controlled stride and drop your back knee gently toward the floor.",
-            "Keep a slight forward torso lean to load the front glute and quad.",
-            "Push through the front heel to step directly into the next rep."
-        ],
-        "media": null
-    },
-    {
-        "id": "hanging_knee_raise",
-        "name": "Hanging Knee Raise",
-        "muscle": "core",
-        "equipment": "bodyweight",
-        "loadType": "bodyweight",
-        "cues": [
-            "Engage lats slightly to stop body swing before lifting knees.",
-            "Curl your pelvis upward at the top rather than just lifting thighs.",
-            "Lower legs slowly back to dead hang without swinging."
-        ],
-        "media": null
-    },
-    {
-        "id": "cable_fly",
-        "name": "Cable Fly",
-        "muscle": "chest",
-        "equipment": "cable",
-        "cues": [
-            "Set both pulleys at chest height and keep a slight bend in your elbows.",
-            "Bring your hands together in a wide hugging arc and squeeze your chest.",
-            "Return slowly until you feel a stretch across the chest, without letting your shoulders roll forward."
-        ],
-        "media": null
-    },
-    {
-        "id": "face_pull",
-        "name": "Face Pull",
-        "muscle": "shoulders",
-        "equipment": "cable",
-        "cues": [
-            "Set the rope at upper-chest to face height and step back to load the cable.",
-            "Pull the rope toward your face, splitting the ends apart, with elbows high.",
-            "Squeeze your rear shoulders and upper back, then return under control."
-        ],
-        "media": null
-    },
-    {
-        "id": "one_arm_dumbbell_row",
-        "name": "One-Arm Dumbbell Row",
-        "muscle": "back",
-        "equipment": "dumbbell",
-        "cues": [
-            "Support yourself on a bench with a flat back and a braced core.",
-            "Pull the dumbbell toward your hip, leading with your elbow.",
-            "Lower until your arm is fully stretched without twisting your torso."
-        ],
-        "media": null
-    }
+  {
+    "id": "incline_dumbbell_press",
+    "name": "Incline Dumbbell Press",
+    "muscle": "chest",
+    "equipment": "dumbbell",
+    "cues": [
+      "Set bench to 30–45 degrees and keep shoulder blades pinched back.",
+      "Lower dumbbells with elbows tucked at ~45 degrees to your torso.",
+      "Drive weights up without clanking them together at the top."
+    ],
+    "media": null
+  },
+  {
+    "id": "lat_pulldown",
+    "name": "Lat Pulldown",
+    "muscle": "back",
+    "equipment": "cable",
+    "cues": [
+      "Grip slightly wider than shoulder width and depress shoulders first.",
+      "Pull the bar to your upper chest while driving elbows toward your hips.",
+      "Control the eccentric back to a full overhead stretch."
+    ],
+    "media": null
+  },
+  {
+    "id": "seated_cable_row",
+    "name": "Seated Cable Row",
+    "muscle": "back",
+    "equipment": "cable",
+    "cues": [
+      "Keep torso upright with a neutral spine—avoid excessive rocking.",
+      "Pull handle toward your lower ribs and squeeze shoulder blades together.",
+      "Let shoulders protract slightly at full extension before the next rep."
+    ],
+    "media": null
+  },
+  {
+    "id": "lateral_raise",
+    "name": "Lateral Raise",
+    "muscle": "shoulders",
+    "equipment": "dumbbell",
+    "cues": [
+      "Hinge slightly forward and raise arms in the scapular plane (~30° forward).",
+      "Lead with your elbows and stop at shoulder height.",
+      "Lower slowly for 2 seconds without letting momentum take over."
+    ],
+    "media": null
+  },
+  {
+    "id": "biceps_curl",
+    "name": "Biceps Curl",
+    "muscle": "biceps",
+    "equipment": "dumbbell",
+    "cues": [
+      "Pin elbows tight to your sides throughout the entire curl.",
+      "Supinate wrists as you lift and squeeze hard at peak contraction.",
+      "Avoid swinging your hips or lower back to initiate the rep."
+    ],
+    "media": null
+  },
+  {
+    "id": "triceps_pushdown",
+    "name": "Triceps Pushdown",
+    "muscle": "triceps",
+    "equipment": "cable",
+    "cues": [
+      "Lock upper arms vertically against your ribs.",
+      "Extend forearms fully until elbows lock out cleanly.",
+      "Stop the return when forearms reach parallel to the floor."
+    ],
+    "media": null
+  },
+  {
+    "id": "squat",
+    "name": "Barbell Back Squat",
+    "muscle": "quads",
+    "equipment": "barbell",
+    "cues": [
+      "Brace your core hard before descending and keep mid-foot balance.",
+      "Push knees out in line with your toes to at least parallel depth.",
+      "Drive hips and chest up together out of the hole."
+    ],
+    "media": null
+  },
+  {
+    "id": "romanian_deadlift",
+    "name": "Romanian Deadlift",
+    "muscle": "hamstrings",
+    "equipment": "barbell",
+    "cues": [
+      "Keep a soft, fixed bend in your knees and push hips straight back.",
+      "Slide the bar close to your thighs until you feel a deep hamstring stretch.",
+      "Drive hips forward to stand tall without hyperextending your lower back."
+    ],
+    "media": null
+  },
+  {
+    "id": "leg_curl",
+    "name": "Leg Curl",
+    "muscle": "hamstrings",
+    "equipment": "machine",
+    "cues": [
+      "Align the machine pivot point directly with your knee joint.",
+      "Keep hips pressed firmly into the pad as you curl heels toward glutes.",
+      "Pause briefly at full contraction and resist the weight on the way back."
+    ],
+    "media": null
+  },
+  {
+    "id": "calf_raise",
+    "name": "Standing Calf Raise",
+    "muscle": "calves",
+    "equipment": "machine",
+    "cues": [
+      "Pause for 2 full seconds in the bottom stretch to eliminate Achilles bounce.",
+      "Push straight up onto the balls of your feet and hold peak contraction.",
+      "Keep knees straight without locking them violently."
+    ],
+    "media": null
+  },
+  {
+    "id": "plank",
+    "name": "Forearm Plank",
+    "muscle": "core",
+    "equipment": "bodyweight",
+    "loadType": "time",
+    "cues": [
+      "Tuck your pelvis under (posterior tilt) and squeeze glutes and quads.",
+      "Push forearms down into the floor to keep upper back active.",
+      "Breathe steadily behind a braced abdominal wall."
+    ],
+    "media": null
+  },
+  {
+    "id": "dumbbell_shoulder_press",
+    "name": "Dumbbell Shoulder Press",
+    "muscle": "shoulders",
+    "equipment": "dumbbell",
+    "cues": [
+      "Brace core and keep ribs down so your lower back stays neutral.",
+      "Lower dumbbells until upper arms are just below parallel.",
+      "Press straight overhead until biceps align near your ears."
+    ],
+    "media": null
+  },
+  {
+    "id": "flat_chest_press",
+    "name": "Flat Dumbbell Chest Press",
+    "muscle": "chest",
+    "equipment": "dumbbell",
+    "cues": [
+      "Plant feet flat on the floor and maintain a natural upper-back arch.",
+      "Lower dumbbells to mid-chest with wrists stacked over elbows.",
+      "Press explosively while keeping shoulders pinned to the bench."
+    ],
+    "media": null
+  },
+  {
+    "id": "assisted_pull_up",
+    "name": "Assisted Pull-Up",
+    "muscle": "back",
+    "equipment": "machine",
+    "loadType": "assist",
+    "cues": [
+      "Start from a dead hang with shoulders pulled down away from your ears.",
+      "Drive elbows down to bring your chin cleanly over the bar.",
+      "Lower under full control for 2–3 seconds per rep."
+    ],
+    "media": null
+  },
+  {
+    "id": "chest_supported_row",
+    "name": "Chest-Supported Row",
+    "muscle": "back",
+    "equipment": "machine",
+    "cues": [
+      "Keep your sternum glued to the pad to eliminate lower-back momentum.",
+      "Pull handles back until elbows pass your torso.",
+      "Hold the squeeze for 1 second before extending fully."
+    ],
+    "media": null
+  },
+  {
+    "id": "hammer_curl",
+    "name": "Hammer Curl",
+    "muscle": "biceps",
+    "equipment": "dumbbell",
+    "cues": [
+      "Maintain a neutral thumbs-up grip from bottom to top.",
+      "Keep upper arms locked vertically at your sides.",
+      "Control the descent to maximize brachialis tension."
+    ],
+    "media": null
+  },
+  {
+    "id": "overhead_triceps_extension",
+    "name": "Overhead Triceps Extension",
+    "muscle": "triceps",
+    "equipment": "cable",
+    "cues": [
+      "Keep elbows pointed forward and close to your head.",
+      "Let the cable pull your forearms behind your head for a deep long-head stretch.",
+      "Extend smoothly to lockout without flaring elbows wide."
+    ],
+    "media": null
+  },
+  {
+    "id": "leg_press",
+    "name": "45° Leg Press",
+    "muscle": "quads",
+    "equipment": "machine",
+    "cues": [
+      "Place feet shoulder-width apart near the middle-low of the sled.",
+      "Lower until knees reach deep flexion without your lower back curling off the pad.",
+      "Press through full foot without snapping knees at lockout."
+    ],
+    "media": null
+  },
+  {
+    "id": "walking_lunge",
+    "name": "Dumbbell Walking Lunge",
+    "muscle": "glutes",
+    "equipment": "dumbbell",
+    "cues": [
+      "Take a controlled stride and drop your back knee gently toward the floor.",
+      "Keep a slight forward torso lean to load the front glute and quad.",
+      "Push through the front heel to step directly into the next rep."
+    ],
+    "media": null
+  },
+  {
+    "id": "hanging_knee_raise",
+    "name": "Hanging Knee Raise",
+    "muscle": "core",
+    "equipment": "bodyweight",
+    "loadType": "bodyweight",
+    "cues": [
+      "Engage lats slightly to stop body swing before lifting knees.",
+      "Curl your pelvis upward at the top rather than just lifting thighs.",
+      "Lower legs slowly back to dead hang without swinging."
+    ],
+    "media": null
+  },
+  {
+    "id": "cable_fly",
+    "name": "Cable Fly",
+    "muscle": "chest",
+    "equipment": "cable",
+    "cues": [
+      "Set both pulleys at chest height and keep a slight bend in your elbows.",
+      "Bring your hands together in a wide hugging arc and squeeze your chest.",
+      "Return slowly until you feel a stretch across the chest, without letting your shoulders roll forward."
+    ],
+    "media": null
+  },
+  {
+    "id": "face_pull",
+    "name": "Face Pull",
+    "muscle": "shoulders",
+    "equipment": "cable",
+    "cues": [
+      "Set the rope at upper-chest to face height and step back to load the cable.",
+      "Pull the rope toward your face, splitting the ends apart, with elbows high.",
+      "Squeeze your rear shoulders and upper back, then return under control."
+    ],
+    "media": null
+  },
+  {
+    "id": "one_arm_dumbbell_row",
+    "name": "One-Arm Dumbbell Row",
+    "muscle": "back",
+    "equipment": "dumbbell",
+    "cues": [
+      "Support yourself on a bench with a flat back and a braced core.",
+      "Pull the dumbbell toward your hip, leading with your elbow.",
+      "Lower until your arm is fully stretched without twisting your torso."
+    ],
+    "media": null
+  },
+  {
+    "id": "barbell_bench_press",
+    "name": "Barbell Bench Press",
+    "muscle": "chest",
+    "equipment": "barbell",
+    "cues": [
+      "Lie flat with your eyes under the bar, feet planted and shoulder blades pinched back.",
+      "Lower the bar to mid-chest with your elbows about 45 degrees from your torso.",
+      "Press up and slightly back over your shoulders without bouncing the bar."
+    ],
+    "media": null
+  },
+  {
+    "id": "machine_chest_press",
+    "name": "Machine Chest Press",
+    "muscle": "chest",
+    "equipment": "machine",
+    "cues": [
+      "Set the seat so the handles line up with the middle of your chest.",
+      "Press forward without letting your shoulders roll up toward your ears.",
+      "Return slowly until you feel a stretch across your chest."
+    ],
+    "media": null
+  },
+  {
+    "id": "pec_deck",
+    "name": "Pec Deck Fly",
+    "muscle": "chest",
+    "equipment": "machine",
+    "cues": [
+      "Adjust the seat so your elbows sit at chest height.",
+      "Squeeze the handles together in a wide arc, leading with your elbows.",
+      "Open slowly and stop at a comfortable stretch, keeping your chest tall."
+    ],
+    "media": null
+  },
+  {
+    "id": "dips",
+    "name": "Chest Dip",
+    "muscle": "chest",
+    "equipment": "bodyweight",
+    "loadType": "bodyweight",
+    "cues": [
+      "Lean your torso slightly forward to bring more chest into the movement.",
+      "Lower until your upper arms are about parallel to the floor.",
+      "Press up to lockout without shrugging your shoulders."
+    ],
+    "media": null
+  },
+  {
+    "id": "push_up",
+    "name": "Push-Up",
+    "muscle": "chest",
+    "equipment": "bodyweight",
+    "loadType": "bodyweight",
+    "cues": [
+      "Keep your body in one straight line from head to heels.",
+      "Lower your chest to just above the floor with elbows at about 45 degrees.",
+      "Push the floor away and fully extend your arms."
+    ],
+    "media": null
+  },
+  {
+    "id": "pull_up",
+    "name": "Pull-Up",
+    "muscle": "back",
+    "equipment": "bodyweight",
+    "loadType": "bodyweight",
+    "cues": [
+      "Start from a full hang with your shoulders pulled down.",
+      "Drive your elbows toward your hips until your chin clears the bar.",
+      "Lower slowly to a full hang without swinging."
+    ],
+    "media": null
+  },
+  {
+    "id": "barbell_row",
+    "name": "Barbell Row",
+    "muscle": "back",
+    "equipment": "barbell",
+    "cues": [
+      "Hinge at the hips with a flat back and the bar hanging below your knees.",
+      "Pull the bar toward your lower ribs and squeeze your shoulder blades together.",
+      "Lower with control and keep your torso angle fixed."
+    ],
+    "media": null
+  },
+  {
+    "id": "straight_arm_pulldown",
+    "name": "Straight-Arm Pulldown",
+    "muscle": "back",
+    "equipment": "cable",
+    "cues": [
+      "Stand a step back with a slight hip hinge and your arms nearly straight.",
+      "Sweep the bar down to your thighs, driving with your lats, not your hands.",
+      "Return slowly until you feel a deep stretch under your armpits."
+    ],
+    "media": null
+  },
+  {
+    "id": "cable_lateral_raise",
+    "name": "Cable Lateral Raise",
+    "muscle": "shoulders",
+    "equipment": "cable",
+    "cues": [
+      "Stand side-on to the low pulley and hold the handle with your far hand.",
+      "Raise your arm out to the side, leading with the elbow, up to shoulder height.",
+      "Lower slowly and keep tension on the cable the whole time."
+    ],
+    "media": null
+  },
+  {
+    "id": "rear_delt_fly",
+    "name": "Rear Delt Fly",
+    "muscle": "shoulders",
+    "equipment": "dumbbell",
+    "cues": [
+      "Hinge forward with a flat back and the dumbbells hanging under your chest.",
+      "Raise your arms out to the sides with a slight bend in the elbows.",
+      "Squeeze your rear shoulders at the top and lower slowly."
+    ],
+    "media": null
+  },
+  {
+    "id": "arnold_press",
+    "name": "Arnold Press",
+    "muscle": "shoulders",
+    "equipment": "dumbbell",
+    "cues": [
+      "Start with the dumbbells in front of your shoulders, palms facing you.",
+      "Rotate your palms outward as you press up overhead.",
+      "Reverse the rotation on the way down under control."
+    ],
+    "media": null
+  },
+  {
+    "id": "dumbbell_shrug",
+    "name": "Dumbbell Shrug",
+    "muscle": "back",
+    "equipment": "dumbbell",
+    "cues": [
+      "Stand tall holding the dumbbells at your sides with a firm grip.",
+      "Lift your shoulders straight up toward your ears without rolling them.",
+      "Hold for a second at the top, then lower slowly."
+    ],
+    "media": null
+  },
+  {
+    "id": "preacher_curl",
+    "name": "Preacher Curl",
+    "muscle": "biceps",
+    "equipment": "barbell",
+    "cues": [
+      "Set the seat so your armpits rest on top of the pad.",
+      "Curl up smoothly without lifting your elbows off the pad.",
+      "Lower until your arms are almost straight, keeping the tension on."
+    ],
+    "media": null
+  },
+  {
+    "id": "incline_dumbbell_curl",
+    "name": "Incline Dumbbell Curl",
+    "muscle": "biceps",
+    "equipment": "dumbbell",
+    "cues": [
+      "Sit back on a 45 degree bench and let your arms hang straight down.",
+      "Curl without swinging your elbows forward.",
+      "Lower all the way for a deep stretch in your biceps."
+    ],
+    "media": null
+  },
+  {
+    "id": "cable_curl",
+    "name": "Cable Curl",
+    "muscle": "biceps",
+    "equipment": "cable",
+    "cues": [
+      "Stand facing a low pulley with your elbows pinned to your sides.",
+      "Curl the handle up and squeeze at the top.",
+      "Lower slowly without leaning back."
+    ],
+    "media": null
+  },
+  {
+    "id": "skull_crusher",
+    "name": "Skull Crusher",
+    "muscle": "triceps",
+    "equipment": "barbell",
+    "cues": [
+      "Lie on a bench with the bar over your chest and your arms straight.",
+      "Bend only at the elbows to lower the bar toward your forehead.",
+      "Extend back up without letting your elbows flare wide."
+    ],
+    "media": null
+  },
+  {
+    "id": "rope_pushdown",
+    "name": "Rope Pushdown",
+    "muscle": "triceps",
+    "equipment": "cable",
+    "cues": [
+      "Keep your elbows tight against your ribs for the whole set.",
+      "Push the rope down and split the ends apart at the bottom.",
+      "Return until your forearms are just past parallel."
+    ],
+    "media": null
+  },
+  {
+    "id": "hack_squat",
+    "name": "Hack Squat",
+    "muscle": "quads",
+    "equipment": "machine",
+    "cues": [
+      "Place your feet shoulder-width apart in the middle of the platform.",
+      "Lower until your thighs are at least parallel to the platform.",
+      "Drive through your whole foot without hard-locking your knees."
+    ],
+    "media": null
+  },
+  {
+    "id": "bulgarian_split_squat",
+    "name": "Bulgarian Split Squat",
+    "muscle": "quads",
+    "equipment": "dumbbell",
+    "cues": [
+      "Rest your back foot on a bench and step your front foot far enough forward.",
+      "Lower straight down until your front thigh is about parallel.",
+      "Drive through your front heel to stand, keeping your torso upright."
+    ],
+    "media": null
+  },
+  {
+    "id": "hip_thrust",
+    "name": "Hip Thrust",
+    "muscle": "glutes",
+    "equipment": "barbell",
+    "cues": [
+      "Rest your upper back on a bench with the bar across your hips.",
+      "Drive your hips up until your body forms a straight line from knees to shoulders.",
+      "Squeeze your glutes at the top and lower with control."
+    ],
+    "media": null
+  },
+  {
+    "id": "leg_extension",
+    "name": "Leg Extension",
+    "muscle": "quads",
+    "equipment": "machine",
+    "cues": [
+      "Line the machine pivot up with your knee and sit back fully.",
+      "Extend your legs until they are straight and squeeze your quads.",
+      "Lower slowly without letting the weight stack crash."
+    ],
+    "media": null
+  },
+  {
+    "id": "seated_calf_raise",
+    "name": "Seated Calf Raise",
+    "muscle": "calves",
+    "equipment": "machine",
+    "cues": [
+      "Set the pad snugly on your lower thighs.",
+      "Lower your heels all the way for a full calf stretch.",
+      "Press up onto the balls of your feet and pause at the top."
+    ],
+    "media": null
+  },
+  {
+    "id": "goblet_squat",
+    "name": "Goblet Squat",
+    "muscle": "quads",
+    "equipment": "dumbbell",
+    "cues": [
+      "Hold one dumbbell vertically against your chest with your elbows pointing down.",
+      "Sit down between your knees, keeping your chest tall.",
+      "Push through your whole foot to stand back up."
+    ],
+    "media": null
+  },
+  {
+    "id": "cable_crunch",
+    "name": "Cable Crunch",
+    "muscle": "core",
+    "equipment": "cable",
+    "cues": [
+      "Kneel under a high pulley holding the rope beside your head.",
+      "Curl your ribs toward your hips, rounding your spine, without pulling with your arms.",
+      "Return slowly until your abs are stretched."
+    ],
+    "media": null
+  },
+  {
+    "id": "ab_wheel",
+    "name": "Ab Wheel Rollout",
+    "muscle": "core",
+    "equipment": "bodyweight",
+    "loadType": "bodyweight",
+    "cues": [
+      "Start on your knees with the wheel under your shoulders and your core braced.",
+      "Roll forward only as far as you can keep your lower back flat.",
+      "Pull back using your abs, not your hips."
+    ],
+    "media": null
+  },
+  {
+    "id": "back_extension",
+    "name": "Back Extension",
+    "muscle": "glutes",
+    "equipment": "bodyweight",
+    "loadType": "bodyweight",
+    "cues": [
+      "Set the pad just below your hip bones and cross your arms over your chest.",
+      "Hinge forward at the hips with a flat back.",
+      "Raise your torso to a straight line and squeeze your glutes."
+    ],
+    "media": null
+  }
 ]

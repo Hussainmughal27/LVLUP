@@ -1,13 +1,15 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Download, RefreshCw, Upload, Volume2 } from 'lucide-react';
+import { Download, RefreshCw, Upload } from 'lucide-react';
+import { SpeakButton } from '../components/SpeakButton';
+import { SpokenText } from '../components/SpokenText';
 import { Button } from '../components/ui/Button';
 import { Card, SectionTitle } from '../components/ui/Card';
 import { t } from '../i18n';
 import { getLocalDateISO, storage } from '../storage';
 import { BackupPayload, Goal, Tone, UserSettings, WeightUnit } from '../types/fitness';
+import { messageClip } from '../utils/audio';
 import { MessageKind, pickMessage } from '../utils/messages';
 import { cleanName, LIMITS, parseBounded } from '../utils/profile';
-import { speakCoach, stopCoachSpeech } from '../utils/voice';
 
 interface ProfileProps {
   settings: UserSettings;
@@ -24,7 +26,6 @@ interface ProfileProps {
         | 'goal'
         | 'tone'
         | 'weightUnit'
-        | 'coachVoice'
       >
     >
   ) => void;
@@ -35,7 +36,7 @@ interface ProfileProps {
 
 const REST_OPTIONS = [30, 45, 60, 90, 120, 180];
 const GOALS: Goal[] = ['muscle_gain', 'fat_loss', 'strength', 'general'];
-const TONES: Tone[] = ['clean', 'spicy', 'off'];
+const TONES: Tone[] = ['clean', 'spicy', 'hype', 'off'];
 const WEIGHT_UNITS: WeightUnit[] = ['kg', 'lbs'];
 
 const fieldClass =
@@ -209,11 +210,10 @@ export const Profile: React.FC<ProfileProps> = ({
                 key={g}
                 type="button"
                 onClick={() => onUpdateProfile({ goal: g })}
-                className={`min-h-12 rounded-2xl border px-2 text-xs font-extrabold ${
-                  settings.goal === g
-                    ? 'border-accent bg-accent text-accent-ink'
-                    : 'border-line bg-bg text-ink active:bg-elevated'
-                }`}
+                className={`min-h-12 rounded-2xl border px-2 text-xs font-extrabold ${settings.goal === g
+                  ? 'border-accent bg-accent text-accent-ink'
+                  : 'border-line bg-bg text-ink active:bg-elevated'
+                  }`}
               >
                 {t(`goals.${g}`)}
               </button>
@@ -243,19 +243,20 @@ export const Profile: React.FC<ProfileProps> = ({
       <Card className="space-y-3">
         <SectionTitle>{t('profile.toneTitle')}</SectionTitle>
         <p className="text-xs text-muted">{t('profile.toneHint')}</p>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2">
           {TONES.map((tone) => (
             <button
               key={tone}
               type="button"
               onClick={() => onUpdateProfile({ tone })}
-              className={`min-h-12 rounded-2xl border text-sm font-extrabold ${
-                settings.tone === tone
-                  ? 'border-accent bg-accent text-accent-ink'
-                  : 'border-line bg-bg text-ink active:bg-elevated'
-              }`}
+              className={`min-h-12 rounded-2xl border text-sm font-extrabold ${settings.tone === tone
+                ? 'border-accent bg-accent text-accent-ink'
+                : 'border-line bg-bg text-ink active:bg-elevated'
+                }`}
             >
-              {t(`profile.tone${tone.charAt(0).toUpperCase()}${tone.slice(1)}`)}
+              {tone === 'hype'
+                ? 'Hype'
+                : t(`profile.tone${tone.charAt(0).toUpperCase()}${tone.slice(1)}`)}
             </button>
           ))}
         </div>
@@ -269,16 +270,6 @@ export const Profile: React.FC<ProfileProps> = ({
             </span>
             {settings.tone !== 'off' && (
               <div className="flex items-center gap-1">
-                {previewMessage && (
-                  <button
-                    type="button"
-                    onClick={() => speakCoach(previewMessage, true)}
-                    aria-label={t('player.listenCues')}
-                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-accent active:bg-elevated"
-                  >
-                    <Volume2 className="h-3.5 w-3.5" />
-                  </button>
-                )}
                 <button
                   type="button"
                   onClick={() => setPreviewSeed((n) => n + 1)}
@@ -287,44 +278,22 @@ export const Profile: React.FC<ProfileProps> = ({
                   <RefreshCw className="h-3 w-3" />
                   {t('profile.tonePreviewRefresh')}
                 </button>
+                <SpeakButton clips={[messageClip(previewMessage)]} />
               </div>
             )}
           </div>
-          <p
-            className={`mt-1.5 text-sm leading-relaxed font-bold ${
-              previewMessage ? 'text-accent' : 'text-muted'
-            }`}
-          >
-            {previewMessage ?? t('profile.toneOffPreview')}
-          </p>
-        </div>
-
-        <div className="pt-1">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-sm font-bold">{t('profile.coachVoiceTitle')}</p>
-              <p className="text-xs text-muted">{t('profile.coachVoiceHint')}</p>
-            </div>
-            <div className="grid shrink-0 grid-cols-2 gap-1.5">
-              {([true, false] as const).map((val) => (
-                <button
-                  key={String(val)}
-                  type="button"
-                  onClick={() => {
-                    onUpdateProfile({ coachVoice: val });
-                    if (!val) stopCoachSpeech();
-                  }}
-                  className={`min-h-10 rounded-xl border px-3 text-xs font-extrabold ${
-                    settings.coachVoice === val
-                      ? 'border-accent bg-accent text-accent-ink'
-                      : 'border-line bg-bg text-ink active:bg-elevated'
-                  }`}
-                >
-                  {t(val ? 'profile.coachVoiceOn' : 'profile.coachVoiceOff')}
-                </button>
-              ))}
-            </div>
-          </div>
+          {previewMessage ? (
+            <SpokenText
+              text={previewMessage}
+              autoPlay={previewSeed > 0}
+              force
+              className="mt-1.5 text-sm leading-relaxed font-bold text-accent"
+            />
+          ) : (
+            <p className="mt-1.5 text-sm leading-relaxed font-bold text-muted">
+              {t('profile.toneOffPreview')}
+            </p>
+          )}
         </div>
       </Card>
 
@@ -337,11 +306,10 @@ export const Profile: React.FC<ProfileProps> = ({
               key={unit}
               type="button"
               onClick={() => onUpdateProfile({ weightUnit: unit })}
-              className={`min-h-12 rounded-2xl border text-sm font-extrabold uppercase ${
-                settings.weightUnit === unit
-                  ? 'border-accent bg-accent text-accent-ink'
-                  : 'border-line bg-bg text-ink active:bg-elevated'
-              }`}
+              className={`min-h-12 rounded-2xl border text-sm font-extrabold uppercase ${settings.weightUnit === unit
+                ? 'border-accent bg-accent text-accent-ink'
+                : 'border-line bg-bg text-ink active:bg-elevated'
+                }`}
             >
               {unit}
             </button>
@@ -357,11 +325,10 @@ export const Profile: React.FC<ProfileProps> = ({
                 key={sec}
                 type="button"
                 onClick={() => onUpdateRestSeconds(sec)}
-                className={`min-h-12 rounded-2xl border text-sm font-extrabold ${
-                  active
-                    ? 'border-accent bg-accent text-accent-ink'
-                    : 'border-line bg-bg text-ink active:bg-elevated'
-                }`}
+                className={`min-h-12 rounded-2xl border text-sm font-extrabold ${active
+                  ? 'border-accent bg-accent text-accent-ink'
+                  : 'border-line bg-bg text-ink active:bg-elevated'
+                  }`}
               >
                 {t('progress.secondsOption', { sec })}
               </button>

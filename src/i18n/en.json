@@ -317,5 +317,11 @@
     "fat_loss": "Goal: lose fat while keeping your muscle.",
     "strength": "Goal: get stronger every week.",
     "general": "Goal: stay fit and consistent."
+  },
+  "audio": {
+    "play": "Listen",
+    "stop": "Stop",
+    "soundOn": "Sound on",
+    "soundOff": "Sound off"
   }
 }

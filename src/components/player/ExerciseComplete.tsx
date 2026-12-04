@@ -1,6 +1,7 @@
 import React from 'react';
 import { CheckCircle2, Trophy } from 'lucide-react';
 import { ExerciseAnimation } from '../ExerciseAnimation';
+import { SpokenText } from '../SpokenText';
 import { Button } from '../ui/Button';
 import { PlayerFooter } from './PlayerFooter';
 import { t } from '../../i18n';
@@ -62,9 +63,10 @@ export const ExerciseComplete: React.FC<ExerciseCompleteProps> = ({
           </span>
         )}
         {message && (
-          <p className="mt-4 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm leading-relaxed font-bold text-accent">
-            {message}
-          </p>
+          <SpokenText
+            text={message}
+            className="mt-4 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3 text-left text-sm leading-relaxed font-bold text-accent"
+          />
         )}
       </div>
 

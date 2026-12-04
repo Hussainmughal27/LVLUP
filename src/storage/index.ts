@@ -44,7 +44,7 @@ interface LvlupDB extends DBSchema {
 const LEGACY_SETTINGS_KEY = 'lvlup_user_settings_v1';
 const SETTINGS_RECORD_KEY = 'user_settings';
 const DEFAULT_REST_SECONDS = 90;
-const TONES: Tone[] = ['clean', 'spicy', 'off'];
+const TONES: Tone[] = ['clean', 'spicy', 'hype', 'off'];
 const WEIGHT_UNITS: WeightUnit[] = ['kg', 'lbs'];
 const GOALS: Goal[] = ['muscle_gain', 'fat_loss', 'strength', 'general'];
 
@@ -71,7 +71,6 @@ export function normalizeSettings(raw?: Partial<UserSettings>): UserSettings {
     weightUnit: WEIGHT_UNITS.includes(raw?.weightUnit as WeightUnit)
       ? (raw?.weightUnit as WeightUnit)
       : 'kg',
-    coachVoice: raw?.coachVoice !== false,
     onboarded: raw?.onboarded === true,
   };
 }

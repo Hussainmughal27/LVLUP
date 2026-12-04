@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ListChecks } from 'lucide-react';
+import { SoundToggle } from '../components/SoundToggle';
 import { EditSetsSheet } from '../components/player/EditSetsSheet';
 import { ExerciseComplete } from '../components/player/ExerciseComplete';
 import { ExerciseHistorySheet } from '../components/player/ExerciseHistorySheet';
@@ -32,7 +33,6 @@ import {
   parseRepTarget,
 } from '../utils/planHelpers';
 import { unlockAudio } from '../utils/sound';
-import { speakCoach } from '../utils/voice';
 
 interface WorkoutPlayerProps {
   initialSession: WorkoutSession;
@@ -40,8 +40,6 @@ interface WorkoutPlayerProps {
   tone: Tone;
   displayName: string;
   weightUnit: WeightUnit;
-  coachVoice: boolean;
-  onToggleCoachVoice: (coachVoice: boolean) => void;
   onOpenExerciseDetail: (exercise: Exercise) => void;
   onCompleteSession: (completedSession: WorkoutSession) => void;
   onExitToToday: () => void;
@@ -81,7 +79,6 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
   tone,
   displayName,
   weightUnit,
-  coachVoice,
   onOpenExerciseDetail,
   onCompleteSession,
   onExitToToday,
@@ -107,13 +104,6 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
     const exName = ex.name ?? getExerciseById(ex.exerciseId)?.name ?? ex.exerciseId;
     return pickMessage('exerciseDone', tone, { name: displayName, exercise: exName });
   });
-
-  // Trigger voice coach cues whenever the message changes.
-  useEffect(() => {
-    if (playerMessage) {
-      speakCoach(playerMessage, coachVoice);
-    }
-  }, [playerMessage, coachVoice]);
 
   const saveTimeoutRef = useRef<number | null>(null);
   const latestSessionRef = useRef<WorkoutSession>(initialSession);
@@ -578,14 +568,17 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setShowOverview(true)}
-            aria-label={t('player.overview')}
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-line bg-surface"
-          >
-            <ListChecks className="h-5 w-5" />
-          </button>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <SoundToggle />
+            <button
+              type="button"
+              onClick={() => setShowOverview(true)}
+              aria-label={t('player.overview')}
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-line bg-surface"
+            >
+              <ListChecks className="h-5 w-5" />
+            </button>
+          </div>
         </div>
         <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-surface">
           <div

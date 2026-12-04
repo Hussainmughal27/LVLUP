@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { t } from '../i18n';
 import { Tone, WeightUnit, WorkoutSession } from '../types/fitness';
 import { pickMessage } from '../utils/messages';
-import { speakCoach } from '../utils/voice';
+import { SpokenText } from '../components/SpokenText';
 import {
   computeSessionVolumeKg,
   countDoneSets,
@@ -19,7 +19,6 @@ interface FinishSummaryProps {
   tone: Tone;
   displayName: string;
   weightUnit: WeightUnit;
-  coachVoice: boolean;
   onBackToToday: () => void;
 }
 
@@ -28,7 +27,6 @@ export const FinishSummary: React.FC<FinishSummaryProps> = ({
   tone,
   displayName,
   weightUnit,
-  coachVoice,
   onBackToToday,
 }) => {
   const message = useMemo(
@@ -40,9 +38,6 @@ export const FinishSummary: React.FC<FinishSummaryProps> = ({
     [tone, displayName, session.sessionKey]
   );
 
-  useEffect(() => {
-    speakCoach(message, coachVoice);
-  }, [message, coachVoice]);
   const { done: doneSets } = countDoneSets(session);
   const volumeKg = computeSessionVolumeKg(session);
   const duration = formatDurationMinutes(session.startedAt, session.finishedAt);
@@ -63,9 +58,10 @@ export const FinishSummary: React.FC<FinishSummaryProps> = ({
         </h1>
 
         {message && (
-          <p className="mt-4 rounded-2xl border border-[#C6FF3D]/40 bg-[#C6FF3D]/10 px-4 py-3 text-sm leading-relaxed font-bold text-[#C6FF3D]">
-            {message}
-          </p>
+          <SpokenText
+            text={message}
+            className="mt-4 rounded-2xl border border-[#C6FF3D]/40 bg-[#C6FF3D]/10 px-4 py-3 text-left text-sm leading-relaxed font-bold text-[#C6FF3D]"
+          />
         )}
 
         <div className="mt-5 grid grid-cols-3 gap-2">

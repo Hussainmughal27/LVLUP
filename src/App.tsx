@@ -28,7 +28,10 @@ import {
 import {
   getExerciseById,
   getExerciseLoadType,
+  deloadWeightKg,
   getProgramProgress,
+  getSessionPlan,
+  isDeloadWeek,
   getTodayWeekdayKey,
   parseRepTarget,
   PLAN,
@@ -158,8 +161,9 @@ export function App() {
 
     startingRef.current = true;
     try {
-      const planned = PLAN.days[sessionKey];
       const { weekNumber } = getProgramProgress(settings.startDate, today);
+      const planned = getSessionPlan(sessionKey, weekNumber);
+      const deload = isDeloadWeek(weekNumber);
 
       const exercises: ExerciseLog[] = await Promise.all(
         planned.map(async (item) => {
@@ -169,7 +173,10 @@ export function App() {
           const sets: SetLog[] = Array.from({ length: item.sets }, (_, idx) => {
             const ref = lastSets?.[idx] ?? lastSets?.[lastSets.length - 1];
             return {
-              weightKg: ref?.weightKg ?? 0,
+              weightKg:
+                deload && getExerciseLoadType(meta) === 'weight'
+                  ? deloadWeightKg(ref?.weightKg ?? 0)
+                  : (ref?.weightKg ?? 0),
               reps: ref?.reps ?? (target.isTime ? target.min : target.max),
               done: false,
             };

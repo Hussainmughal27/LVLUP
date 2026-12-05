@@ -132,7 +132,7 @@
   },
   "plan": {
     "title": "Training Plan",
-    "subtitle": "24-Week Periodized Split",
+    "subtitle": "24 weeks · 3 blocks",
     "blocksTitle": "Training Blocks",
     "weeksRange": "Weeks {start}–{end}",
     "currentBadge": "Current",
@@ -141,7 +141,15 @@
     "restDay": "Rest Day",
     "restSummary": "Mobility, steps, and sleep recovery",
     "exercisesInSession": "Session Exercises",
-    "lockedBlockNote": "Block programming unlocks in future updates. Showing Foundation split."
+    "lockedBlockNote": "Block programming unlocks in future updates. Showing Foundation split.",
+    "deloadNote": "Week {week} of this block is a deload: half the sets and about 10% lighter weights.",
+    "youAreHere": "You are in week {week}.",
+    "weeklySets": "Weekly sets by muscle",
+    "focus": {
+      "foundation": "Learn the lifts and build your base. Moderate volume, clean form.",
+      "build": "More volume and heavier barbell work: bench, rows, pull-ups and hip thrusts join the plan.",
+      "aesthetic": "Specialization for the physique: side delts, upper chest, back width and arms."
+    }
   },
   "exercises": {
     "title": "Exercise Library",
@@ -245,7 +253,9 @@
     "close": "Close",
     "greetingMorningNamed": "Good morning, {name}",
     "greetingAfternoonNamed": "Good afternoon, {name}",
-    "greetingEveningNamed": "Good evening, {name}"
+    "greetingEveningNamed": "Good evening, {name}",
+    "deload": "Deload",
+    "deloadNote": "Deload week: half the sets and lighter weights. Recover and come back stronger."
   },
   "profile": {
     "title": "Profile",

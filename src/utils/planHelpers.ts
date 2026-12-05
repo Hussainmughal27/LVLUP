@@ -7,6 +7,7 @@ import {
   LoadType,
   MuscleGroup,
   SetLog,
+  PlannedExercise,
   TrainingBlock,
   TrainingPlan,
   WeekdayKey,
@@ -246,16 +247,47 @@ export function getSessionKeys(): string[] {
   return Object.keys(PLAN.days);
 }
 
-export function countPlannedSets(sessionKey: string): number {
-  return (PLAN.days[sessionKey] ?? []).reduce((acc, item) => acc + item.sets, 0);
+const clampWeek = (week: number): number => Math.min(Math.max(week, 1), 24);
+
+export function getBlockForWeek(week: number): TrainingBlock {
+  const w = clampWeek(week);
+  return PLAN.blocks.find((b) => w >= b.weeks[0] && w <= b.weeks[1]) ?? PLAN.blocks[0];
+}
+
+/** Sessions of a block (blocks without their own days use the default plan). */
+export function getBlockDays(block: TrainingBlock): Record<string, PlannedExercise[]> {
+  return block.days ?? PLAN.days;
+}
+
+/** The last week of every block is a deload: easier, so the body can recover. */
+export function isDeloadWeek(week: number): boolean {
+  const w = clampWeek(week);
+  return w === getBlockForWeek(w).weeks[1];
+}
+
+/** What to do for a session in a given week (half the sets in a deload week). */
+export function getSessionPlan(sessionKey: string, week: number): PlannedExercise[] {
+  const base = getBlockDays(getBlockForWeek(week))[sessionKey] ?? [];
+  if (!isDeloadWeek(week)) return base;
+  return base.map((item) => ({ ...item, sets: Math.max(1, Math.round(item.sets / 2)) }));
+}
+
+/** About 10% lighter, rounded to the nearest 2.5 kg. */
+export function deloadWeightKg(kg: number): number {
+  return Math.round((kg * 0.9) / 2.5) * 2.5;
+}
+
+export function countPlannedSets(sessionKey: string, week = 1): number {
+  return getSessionPlan(sessionKey, week).reduce((acc, item) => acc + item.sets, 0);
 }
 
 /** Rough duration: ~45s of work per set plus the rest timer, rounded to 5 min. */
 export function estimateSessionMinutes(
   sessionKey: string,
-  restSeconds: number
+  restSeconds: number,
+  week = 1
 ): number {
-  const seconds = countPlannedSets(sessionKey) * (45 + restSeconds);
+  const seconds = countPlannedSets(sessionKey, week) * (45 + restSeconds);
   return Math.max(5, Math.round(seconds / 60 / 5) * 5);
 }
 

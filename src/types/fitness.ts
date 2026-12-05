@@ -38,6 +38,8 @@ export interface TrainingBlock {
   id: string;
   name: string;
   weeks: [number, number];
+  // Sessions of this block. Blocks without their own days use the default plan days.
+  days?: Record<string, PlannedExercise[]>;
 }
 
 export type WeekdayKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';

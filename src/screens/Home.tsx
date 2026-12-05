@@ -8,7 +8,6 @@ import { UserSettings, WorkoutSession } from '../types/fitness';
 import {
   computeSessionVolumeKg,
   countDoneSets,
-  countPlannedSets,
   estimateSessionMinutes,
   formatDisplayDate,
   formatDurationMinutes,
@@ -16,6 +15,8 @@ import {
   formatVolume,
   getExerciseById,
   getProgramProgress,
+  getSessionPlan,
+  isDeloadWeek,
   getTodayWeekdayKey,
   getWeekDates,
   PLAN,
@@ -46,18 +47,18 @@ export const Home: React.FC<HomeProps> = ({
   const [pickerOpen, setPickerOpen] = useState(false);
 
   const now = new Date();
-  const todaySessionKey = PLAN.week_template[getTodayWeekdayKey(now)];
-  const isRestDay = todaySessionKey === 'rest';
-  const planned = isRestDay ? [] : (PLAN.days[todaySessionKey] ?? []);
-  const totalSets = isRestDay ? 0 : countPlannedSets(todaySessionKey);
-  const minutes = isRestDay
-    ? 0
-    : estimateSessionMinutes(todaySessionKey, settings.restSeconds);
-
   const { weekNumber, isPreStart, currentBlock } = getProgramProgress(
     settings.startDate,
     now
   );
+  const deload = isDeloadWeek(weekNumber);
+  const todaySessionKey = PLAN.week_template[getTodayWeekdayKey(now)];
+  const isRestDay = todaySessionKey === 'rest';
+  const planned = isRestDay ? [] : getSessionPlan(todaySessionKey, weekNumber);
+  const totalSets = planned.reduce((acc, item) => acc + item.sets, 0);
+  const minutes = isRestDay
+    ? 0
+    : estimateSessionMinutes(todaySessionKey, settings.restSeconds, weekNumber);
 
   const week = getWeekDates(now);
   const todayISO = week.find((d) => d.date.toDateString() === now.toDateString())?.iso;
@@ -105,7 +106,8 @@ export const Home: React.FC<HomeProps> = ({
         <span className="mt-1 shrink-0 rounded-full bg-accent/15 px-3 py-1 text-xs font-bold text-accent">
           {isPreStart
             ? t('home.preStart', { date: formatShortDate(settings.startDate) })
-            : t('home.weekChip', { week: weekNumber, block: currentBlock.name })}
+            : t('home.weekChip', { week: weekNumber, block: currentBlock.name }) +
+              (deload ? ` · ${t('home.deload')}` : '')}
         </span>
       </header>
 
@@ -239,6 +241,11 @@ export const Home: React.FC<HomeProps> = ({
                 minutes,
               })}
             </p>
+            {deload && (
+              <p className="mt-1 text-xs font-semibold text-accent">
+                {t('home.deloadNote')}
+              </p>
+            )}
           </div>
 
           <ul className="space-y-1.5">
@@ -303,6 +310,7 @@ export const Home: React.FC<HomeProps> = ({
       <WorkoutPickerSheet
         open={pickerOpen}
         restSeconds={settings.restSeconds}
+        week={weekNumber}
         onClose={() => setPickerOpen(false)}
         onPick={(key) => {
           setPickerOpen(false);

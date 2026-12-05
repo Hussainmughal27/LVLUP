@@ -1,0 +1,430 @@
+{
+  "build": {
+    "push_a": [
+      {
+        "exerciseId": "barbell_bench_press",
+        "sets": 4,
+        "reps": "6-10"
+      },
+      {
+        "exerciseId": "incline_dumbbell_press",
+        "sets": 3,
+        "reps": "8-12"
+      },
+      {
+        "exerciseId": "pec_deck",
+        "sets": 3,
+        "reps": "12-15"
+      },
+      {
+        "exerciseId": "dumbbell_shoulder_press",
+        "sets": 3,
+        "reps": "8-12"
+      },
+      {
+        "exerciseId": "lateral_raise",
+        "sets": 4,
+        "reps": "12-15"
+      },
+      {
+        "exerciseId": "rope_pushdown",
+        "sets": 3,
+        "reps": "10-12"
+      },
+      {
+        "exerciseId": "overhead_triceps_extension",
+        "sets": 3,
+        "reps": "10-12"
+      }
+    ],
+    "pull_a": [
+      {
+        "exerciseId": "pull_up",
+        "sets": 4,
+        "reps": "6-10"
+      },
+      {
+        "exerciseId": "lat_pulldown",
+        "sets": 3,
+        "reps": "8-12"
+      },
+      {
+        "exerciseId": "barbell_row",
+        "sets": 3,
+        "reps": "8-10"
+      },
+      {
+        "exerciseId": "seated_cable_row",
+        "sets": 3,
+        "reps": "10-12"
+      },
+      {
+        "exerciseId": "face_pull",
+        "sets": 3,
+        "reps": "12-15"
+      },
+      {
+        "exerciseId": "incline_dumbbell_curl",
+        "sets": 3,
+        "reps": "10-12"
+      },
+      {
+        "exerciseId": "hammer_curl",
+        "sets": 3,
+        "reps": "10-12"
+      }
+    ],
+    "legs_a": [
+      {
+        "exerciseId": "squat",
+        "sets": 4,
+        "reps": "6-10"
+      },
+      {
+        "exerciseId": "hack_squat",
+        "sets": 3,
+        "reps": "8-12"
+      },
+      {
+        "exerciseId": "leg_extension",
+        "sets": 3,
+        "reps": "12-15"
+      },
+      {
+        "exerciseId": "leg_curl",
+        "sets": 3,
+        "reps": "10-12"
+      },
+      {
+        "exerciseId": "seated_calf_raise",
+        "sets": 4,
+        "reps": "12-15"
+      },
+      {
+        "exerciseId": "cable_crunch",
+        "sets": 3,
+        "reps": "10-15"
+      }
+    ],
+    "push_b": [
+      {
+        "exerciseId": "arnold_press",
+        "sets": 3,
+        "reps": "8-12"
+      },
+      {
+        "exerciseId": "incline_dumbbell_press",
+        "sets": 3,
+        "reps": "10-12"
+      },
+      {
+        "exerciseId": "dips",
+        "sets": 3,
+        "reps": "8-12"
+      },
+      {
+        "exerciseId": "cable_lateral_raise",
+        "sets": 4,
+        "reps": "12-20"
+      },
+      {
+        "exerciseId": "cable_fly",
+        "sets": 3,
+        "reps": "12-15"
+      },
+      {
+        "exerciseId": "skull_crusher",
+        "sets": 3,
+        "reps": "8-12"
+      },
+      {
+        "exerciseId": "triceps_pushdown",
+        "sets": 3,
+        "reps": "10-12"
+      }
+    ],
+    "pull_b": [
+      {
+        "exerciseId": "one_arm_dumbbell_row",
+        "sets": 3,
+        "reps": "8-12"
+      },
+      {
+        "exerciseId": "chest_supported_row",
+        "sets": 3,
+        "reps": "10-12"
+      },
+      {
+        "exerciseId": "straight_arm_pulldown",
+        "sets": 3,
+        "reps": "12-15"
+      },
+      {
+        "exerciseId": "lat_pulldown",
+        "sets": 3,
+        "reps": "10-12"
+      },
+      {
+        "exerciseId": "rear_delt_fly",
+        "sets": 3,
+        "reps": "12-15"
+      },
+      {
+        "exerciseId": "preacher_curl",
+        "sets": 3,
+        "reps": "10-12"
+      },
+      {
+        "exerciseId": "cable_curl",
+        "sets": 2,
+        "reps": "12-15"
+      }
+    ],
+    "legs_b": [
+      {
+        "exerciseId": "romanian_deadlift",
+        "sets": 4,
+        "reps": "8-10"
+      },
+      {
+        "exerciseId": "hip_thrust",
+        "sets": 3,
+        "reps": "8-12"
+      },
+      {
+        "exerciseId": "bulgarian_split_squat",
+        "sets": 3,
+        "reps": "8-12 each leg"
+      },
+      {
+        "exerciseId": "leg_curl",
+        "sets": 3,
+        "reps": "10-12"
+      },
+      {
+        "exerciseId": "calf_raise",
+        "sets": 4,
+        "reps": "12-15"
+      },
+      {
+        "exerciseId": "ab_wheel",
+        "sets": 3,
+        "reps": "8-12"
+      }
+    ]
+  },
+  "aesthetic": {
+    "push_a": [
+      {
+        "exerciseId": "incline_dumbbell_press",
+        "sets": 4,
+        "reps": "8-12"
+      },
+      {
+        "exerciseId": "barbell_bench_press",
+        "sets": 3,
+        "reps": "6-10"
+      },
+      {
+        "exerciseId": "pec_deck",
+        "sets": 3,
+        "reps": "12-15"
+      },
+      {
+        "exerciseId": "arnold_press",
+        "sets": 3,
+        "reps": "8-12"
+      },
+      {
+        "exerciseId": "cable_lateral_raise",
+        "sets": 4,
+        "reps": "12-20"
+      },
+      {
+        "exerciseId": "rope_pushdown",
+        "sets": 3,
+        "reps": "10-12"
+      },
+      {
+        "exerciseId": "skull_crusher",
+        "sets": 3,
+        "reps": "8-12"
+      }
+    ],
+    "pull_a": [
+      {
+        "exerciseId": "pull_up",
+        "sets": 4,
+        "reps": "6-10"
+      },
+      {
+        "exerciseId": "lat_pulldown",
+        "sets": 3,
+        "reps": "8-12"
+      },
+      {
+        "exerciseId": "barbell_row",
+        "sets": 3,
+        "reps": "8-10"
+      },
+      {
+        "exerciseId": "straight_arm_pulldown",
+        "sets": 3,
+        "reps": "12-15"
+      },
+      {
+        "exerciseId": "face_pull",
+        "sets": 3,
+        "reps": "12-15"
+      },
+      {
+        "exerciseId": "incline_dumbbell_curl",
+        "sets": 3,
+        "reps": "10-12"
+      },
+      {
+        "exerciseId": "cable_curl",
+        "sets": 3,
+        "reps": "12-15"
+      }
+    ],
+    "legs_a": [
+      {
+        "exerciseId": "squat",
+        "sets": 3,
+        "reps": "6-10"
+      },
+      {
+        "exerciseId": "leg_press",
+        "sets": 3,
+        "reps": "10-12"
+      },
+      {
+        "exerciseId": "leg_extension",
+        "sets": 3,
+        "reps": "12-15"
+      },
+      {
+        "exerciseId": "leg_curl",
+        "sets": 3,
+        "reps": "10-12"
+      },
+      {
+        "exerciseId": "seated_calf_raise",
+        "sets": 4,
+        "reps": "12-15"
+      },
+      {
+        "exerciseId": "cable_crunch",
+        "sets": 3,
+        "reps": "10-15"
+      }
+    ],
+    "push_b": [
+      {
+        "exerciseId": "dumbbell_shoulder_press",
+        "sets": 3,
+        "reps": "8-12"
+      },
+      {
+        "exerciseId": "incline_dumbbell_press",
+        "sets": 3,
+        "reps": "10-12"
+      },
+      {
+        "exerciseId": "cable_lateral_raise",
+        "sets": 4,
+        "reps": "15-20"
+      },
+      {
+        "exerciseId": "dips",
+        "sets": 3,
+        "reps": "8-12"
+      },
+      {
+        "exerciseId": "cable_fly",
+        "sets": 3,
+        "reps": "12-15"
+      },
+      {
+        "exerciseId": "overhead_triceps_extension",
+        "sets": 3,
+        "reps": "10-12"
+      },
+      {
+        "exerciseId": "triceps_pushdown",
+        "sets": 3,
+        "reps": "10-12"
+      }
+    ],
+    "pull_b": [
+      {
+        "exerciseId": "one_arm_dumbbell_row",
+        "sets": 3,
+        "reps": "8-12"
+      },
+      {
+        "exerciseId": "chest_supported_row",
+        "sets": 3,
+        "reps": "10-12"
+      },
+      {
+        "exerciseId": "lat_pulldown",
+        "sets": 3,
+        "reps": "10-12"
+      },
+      {
+        "exerciseId": "rear_delt_fly",
+        "sets": 3,
+        "reps": "12-15"
+      },
+      {
+        "exerciseId": "preacher_curl",
+        "sets": 3,
+        "reps": "10-12"
+      },
+      {
+        "exerciseId": "hammer_curl",
+        "sets": 3,
+        "reps": "10-12"
+      },
+      {
+        "exerciseId": "dumbbell_shrug",
+        "sets": 3,
+        "reps": "10-15"
+      }
+    ],
+    "legs_b": [
+      {
+        "exerciseId": "romanian_deadlift",
+        "sets": 3,
+        "reps": "8-10"
+      },
+      {
+        "exerciseId": "hip_thrust",
+        "sets": 3,
+        "reps": "8-12"
+      },
+      {
+        "exerciseId": "bulgarian_split_squat",
+        "sets": 3,
+        "reps": "8-12 each leg"
+      },
+      {
+        "exerciseId": "leg_curl",
+        "sets": 3,
+        "reps": "10-12"
+      },
+      {
+        "exerciseId": "calf_raise",
+        "sets": 4,
+        "reps": "12-15"
+      },
+      {
+        "exerciseId": "ab_wheel",
+        "sets": 3,
+        "reps": "8-12"
+      }
+    ]
+  }
+}

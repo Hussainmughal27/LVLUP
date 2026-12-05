@@ -5,12 +5,13 @@ import {
   countPlannedSets,
   estimateSessionMinutes,
   getSessionKeys,
-  PLAN,
+  getSessionPlan,
 } from '../utils/planHelpers';
 
 interface WorkoutPickerSheetProps {
   open: boolean;
   restSeconds: number;
+  week: number;
   onClose: () => void;
   onPick: (sessionKey: string) => void;
 }
@@ -18,6 +19,7 @@ interface WorkoutPickerSheetProps {
 export const WorkoutPickerSheet: React.FC<WorkoutPickerSheetProps> = ({
   open,
   restSeconds,
+  week,
   onClose,
   onPick,
 }) => {
@@ -58,9 +60,9 @@ export const WorkoutPickerSheet: React.FC<WorkoutPickerSheetProps> = ({
                   <p className="text-[15px] font-bold">{t(`sessions.${key}`)}</p>
                   <p className="mt-0.5 text-xs text-muted">
                     {t('home.pickerMeta', {
-                      exercises: (PLAN.days[key] ?? []).length,
-                      sets: countPlannedSets(key),
-                      minutes: estimateSessionMinutes(key, restSeconds),
+                      exercises: getSessionPlan(key, week).length,
+                      sets: countPlannedSets(key, week),
+                      minutes: estimateSessionMinutes(key, restSeconds, week),
                     })}
                   </p>
                 </div>

@@ -75,6 +75,9 @@ export interface UserSettings {
   tone: Tone;
   weightUnit: WeightUnit;
   onboarded: boolean;
+  // Days marked as sick: they never break the streak
+  sickDays: string[];
+  lastBackupAt: number | null;
 }
 
 export interface SetLog {

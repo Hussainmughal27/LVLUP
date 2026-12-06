@@ -25,6 +25,7 @@ interface ProfileProps {
         | 'weightKg'
         | 'goal'
         | 'tone'
+        | 'lastBackupAt'
         | 'weightUnit'
       >
     >
@@ -103,6 +104,7 @@ export const Profile: React.FC<ProfileProps> = ({
       a.download = `lvlup-backup-${getLocalDateISO()}.json`;
       a.click();
       URL.revokeObjectURL(url);
+      onUpdateProfile({ lastBackupAt: Date.now() });
     } catch {
       onStorageError();
     }

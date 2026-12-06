@@ -267,6 +267,7 @@ export function App() {
                 sessions={sessions}
                 inProgressSession={inProgressSession}
                 onStartWorkout={handleStartWorkout}
+                onUpdateSettings={(patch) => void saveSettings({ ...settings, ...patch })}
               />
             )}
             {path === '/plan' && (

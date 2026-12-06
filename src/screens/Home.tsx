@@ -2,7 +2,13 @@ import React, { useState } from 'react';
 import { Check, CheckCircle2, Moon, Play } from 'lucide-react';
 import { WorkoutPickerSheet } from '../components/WorkoutPickerSheet';
 import { Button } from '../components/ui/Button';
+import { BackupReminder } from '../components/BackupReminder';
+import { SickSheet } from '../components/SickSheet';
+import { StreakCard } from '../components/StreakCard';
 import { Card, SectionTitle } from '../components/ui/Card';
+import { getLocalDateISO } from '../storage';
+import { downloadBackup } from '../utils/backup';
+import { computeStreak } from '../utils/streak';
 import { t, tArray } from '../i18n';
 import { UserSettings, WorkoutSession } from '../types/fitness';
 import {
@@ -28,6 +34,7 @@ interface HomeProps {
   sessions: WorkoutSession[];
   inProgressSession?: WorkoutSession;
   onStartWorkout: (sessionKey?: string) => void;
+  onUpdateSettings: (patch: Partial<UserSettings>) => void;
 }
 
 const PREVIEW_COUNT = 4;
@@ -43,8 +50,35 @@ export const Home: React.FC<HomeProps> = ({
   sessions,
   inProgressSession,
   onStartWorkout,
+  onUpdateSettings,
 }) => {
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [sickOpen, setSickOpen] = useState(false);
+
+  const streakToday = getLocalDateISO();
+  const streak = computeStreak({
+    startDate: settings.startDate,
+    sessions,
+    sickDays: settings.sickDays,
+    template: PLAN.week_template,
+  });
+  let sickInRow = 1; // today plus the sick days right before it
+  for (let i = 1; i <= 30; i += 1) {
+    const day = new Date();
+    day.setDate(day.getDate() - i);
+    if (!settings.sickDays.includes(getLocalDateISO(day))) break;
+    sickInRow += 1;
+  }
+  const markSick = () => {
+    onUpdateSettings({ sickDays: [...settings.sickDays, streakToday] });
+    setSickOpen(false);
+  };
+  const undoSick = () =>
+    onUpdateSettings({ sickDays: settings.sickDays.filter((d) => d !== streakToday) });
+  const backupNow = async () => {
+    await downloadBackup();
+    onUpdateSettings({ lastBackupAt: Date.now() });
+  };
 
   const now = new Date();
   const { weekNumber, isPreStart, currentBlock } = getProgramProgress(
@@ -151,6 +185,12 @@ export const Home: React.FC<HomeProps> = ({
           })}
         </div>
       </Card>
+
+      <StreakCard
+        streak={streak}
+        onSick={() => setSickOpen(true)}
+        onUndoSick={undoSick}
+      />
 
       {/* Today hero */}
       {inProgressSession && inProgressCounts ? (
@@ -281,6 +321,12 @@ export const Home: React.FC<HomeProps> = ({
         </Card>
       )}
 
+      <BackupReminder
+        lastBackupAt={settings.lastBackupAt}
+        completedCount={completed.length}
+        onBackup={() => void backupNow()}
+      />
+
       {/* This week */}
       <Card className="space-y-3">
         <SectionTitle>{t('home.thisWeek')}</SectionTitle>
@@ -306,6 +352,13 @@ export const Home: React.FC<HomeProps> = ({
           </div>
         </div>
       </Card>
+
+      <SickSheet
+        open={sickOpen}
+        daysInRow={sickInRow}
+        onConfirm={markSick}
+        onClose={() => setSickOpen(false)}
+      />
 
       <WorkoutPickerSheet
         open={pickerOpen}

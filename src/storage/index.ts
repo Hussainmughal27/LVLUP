@@ -72,6 +72,10 @@ export function normalizeSettings(raw?: Partial<UserSettings>): UserSettings {
       ? (raw?.weightUnit as WeightUnit)
       : 'kg',
     onboarded: raw?.onboarded === true,
+    sickDays: Array.isArray(raw?.sickDays)
+      ? (raw?.sickDays ?? []).filter((d): d is string => typeof d === 'string')
+      : [],
+    lastBackupAt: typeof raw?.lastBackupAt === 'number' ? raw.lastBackupAt : null,
   };
 }
 

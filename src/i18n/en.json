@@ -333,5 +333,35 @@
     "stop": "Stop",
     "soundOn": "Sound on",
     "soundOff": "Sound off"
+  },
+  "streak": {
+    "unit": "workouts in a row",
+    "best": "Best {count}",
+    "sickButton": "Not feeling well?",
+    "undoSick": "Undo sick day",
+    "status": {
+      "new": "Finish your first workout to start a streak.",
+      "active": "Keep it going. Train today to add one.",
+      "doneToday": "Done for today. Your streak is safe.",
+      "paused": "Streak paused. Train today to keep it alive.",
+      "broken": "Streak ended. Today is a fresh start.",
+      "sick": "Sick day. Your streak is safe. Rest up."
+    }
+  },
+  "sick": {
+    "title": "Not feeling well?",
+    "body": "Rest is part of training. A sick day keeps your streak safe, so you can come back when you are ready.",
+    "tipWater": "Drink water, eat properly and sleep early.",
+    "tipWalk": "A light walk is fine if you feel okay.",
+    "safety": "If you have a fever, chest pain, dizziness or a sharp pain, do not train and see a doctor. This app is not medical advice.",
+    "longNote": "Still unwell after 3 days? Please see a doctor.",
+    "confirm": "Mark today as a sick day",
+    "cancel": "Cancel"
+  },
+  "backup": {
+    "title": "Back up your data",
+    "never": "You have not backed up yet. If the browser data is cleared, your workouts are gone.",
+    "ago": "Last backup {days} days ago.",
+    "button": "Back up now"
   }
 }

@@ -46,26 +46,26 @@ export const Exercises: React.FC<ExercisesProps> = ({ onSelectExercise, unavaila
 
     return (
         <div className="space-y-4 px-4 pt-4 pb-28">
-            <h1 className="text-2xl font-black text-[#F2F2F5]">
+            <h1 className="text-2xl font-black text-ink">
                 {t('exercises.title')}
             </h1>
 
             {/* Search Input */}
             <div className="relative">
-                <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#8E8E9E]" />
+                <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted" />
                 <input
                     type="text"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder={t('exercises.searchPlaceholder')}
-                    className="min-h-[48px] w-full rounded-2xl border border-[#272733] bg-[#16161D] pr-11 pl-10 text-sm text-[#F2F2F5] placeholder-[#8E8E9E] focus:border-[#C6FF3D] focus:outline-none"
+                    className="min-h-[48px] w-full rounded-2xl border border-line bg-surface pr-11 pl-10 text-sm text-ink placeholder-muted focus:border-accent focus:outline-none"
                 />
                 {query && (
                     <button
                         type="button"
                         onClick={() => setQuery('')}
                         aria-label={t('exercises.close')}
-                        className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-xl text-[#8E8E9E]"
+                        className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-xl text-muted"
                     >
                         <X className="h-4 w-4" />
                     </button>
@@ -82,8 +82,8 @@ export const Exercises: React.FC<ExercisesProps> = ({ onSelectExercise, unavaila
                             type="button"
                             onClick={() => setSelectedMuscle(muscle)}
                             className={`min-h-[48px] shrink-0 rounded-xl border px-3.5 text-xs font-bold transition-colors ${isActive
-                                    ? 'border-[#C6FF3D] bg-[#C6FF3D] text-[#0B0B0F]'
-                                    : 'border-[#272733] bg-[#16161D] text-[#F2F2F5] active:bg-[#1E1E28]'
+                                    ? 'border-accent bg-accent text-accent-ink'
+                                    : 'border-line bg-surface text-ink active:bg-elevated'
                                 }`}
                         >
                             {muscle === 'all'
@@ -98,7 +98,7 @@ export const Exercises: React.FC<ExercisesProps> = ({ onSelectExercise, unavaila
                 <button
                     type="button"
                     onClick={() => setHideMissing((v) => !v)}
-                    className="min-h-[40px] w-full rounded-xl border border-[#272733] bg-[#16161D] text-xs font-bold text-[#8E8E9E]"
+                    className="min-h-[40px] w-full rounded-xl border border-line bg-surface text-xs font-bold text-muted"
                 >
                     {hideMissing
                         ? `Hiding ${unavailable.length} not at my gym. Tap to show all`
@@ -108,7 +108,7 @@ export const Exercises: React.FC<ExercisesProps> = ({ onSelectExercise, unavaila
 
             {/* Exercise List */}
             {filteredExercises.length === 0 ? (
-                <div className="rounded-2xl border border-[#272733] bg-[#16161D] p-6 text-center text-sm text-[#8E8E9E]">
+                <div className="rounded-2xl border border-line bg-surface p-6 text-center text-sm text-muted">
                     {t('exercises.noResults')}
                 </div>
             ) : (

@@ -65,3 +65,8 @@ GitHub Pages serves the app under `/lvlup/`; the workflow sets `GITHUB_PAGES=tru
 - Clips are stored in IndexedDB (v3: `media` holds details, `mediaBlobs` holds the files) and linked to the workout, exercise and set. They are NOT in the JSON backup (too big); the Profile card shows count and size and can delete them all. Deleting a workout deletes its clips.
 - Video format is picked per browser (`pickRecorderMime`): mp4 where available (iPhone), otherwise webm.
 - Camera needs HTTPS (Cloudflare and GitHub Pages both are).
+
+## Look and feel
+- **Themes**: Profile > Appearance switches dark/light and the accent (lime, green, blue). CSS variables live in `src/index.css` (`data-theme` / `data-accent` on `<html>`), the choice is kept in localStorage and applied by a small script in `index.html` before first paint. Components use the color tokens (`bg-surface`, `text-ink`, `text-accent`...), never hex values.
+- **Streak flame** (`src/components/Flame.tsx`): grey when there is no streak, blue for days 1-2, orange for 3-13, red from 14. Animated, and still for people who set "reduce motion".
+- **Record your workout**: one button in the workout header (always visible); the clip viewer is the "N clips" row on each exercise.

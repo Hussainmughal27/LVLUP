@@ -4,7 +4,10 @@ import { SpeakButton } from '../components/SpeakButton';
 import { SpokenText } from '../components/SpokenText';
 import { Button } from '../components/ui/Button';
 import { Card, SectionTitle } from '../components/ui/Card';
-import { AchievementGrid } from '../components/AchievementGrid';
+import { AchievementIcon } from '../components/AchievementIcon';
+import { AchievementsSheet } from '../components/AchievementsSheet';
+import { ThemeCard } from '../components/ThemeCard';
+import { ACHIEVEMENTS, getAchievement } from '../utils/achievements';
 import { LevelCard } from '../components/LevelCard';
 import { ClipStorageCard } from '../components/creator/ClipStorageCard';
 import { MyGymSheet } from '../components/MyGymSheet';
@@ -75,6 +78,12 @@ export const Profile: React.FC<ProfileProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [gymOpen, setGymOpen] = useState(false);
+  const [achOpen, setAchOpen] = useState(false);
+  const recentAchievements = [...achievements]
+    .sort((a, b) => b.unlockedAt - a.unlockedAt)
+    .map((a) => getAchievement(a.id))
+    .filter((a): a is NonNullable<typeof a> => !!a)
+    .slice(0, 5);
   const [name, setName] = useState(settings.displayName);
   const [age, setAge] = useState(settings.ageYears?.toString() ?? '');
   const [height, setHeight] = useState(settings.heightCm?.toString() ?? '');
@@ -172,9 +181,35 @@ export const Profile: React.FC<ProfileProps> = ({
       <LevelCard info={levelInfo} />
 
       <Card className="space-y-3">
-        <SectionTitle>Achievements</SectionTitle>
-        <AchievementGrid unlocked={achievements} />
+        <div className="flex items-center justify-between">
+          <SectionTitle>Achievements</SectionTitle>
+          <span className="font-mono text-xs font-bold text-muted">
+            {achievements.length}/{ACHIEVEMENTS.length}
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          {recentAchievements.length === 0 ? (
+            <p className="text-sm text-muted">Finish a workout to unlock your first one.</p>
+          ) : (
+            recentAchievements.map((a) => (
+              <span
+                key={a.id}
+                title={a.title}
+                className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-accent-ink"
+              >
+                <AchievementIcon name={a.icon} />
+              </span>
+            ))
+          )}
+        </div>
+        <Button variant="secondary" full onClick={() => setAchOpen(true)}>
+          View all achievements
+        </Button>
       </Card>
+
+      {achOpen && <AchievementsSheet unlocked={achievements} onClose={() => setAchOpen(false)} />}
+
+      <ThemeCard />
 
       <Card className="space-y-3">
         <SectionTitle>My gym</SectionTitle>

@@ -17,7 +17,6 @@ import {
   computeSessionVolumeKg,
   countDoneSets,
   estimateSessionMinutes,
-  formatDisplayDate,
   formatDurationMinutes,
   formatShortDate,
   formatVolume,
@@ -130,10 +129,7 @@ export const Home: React.FC<HomeProps> = ({
       {/* Greeting */}
       <header className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold tracking-wider text-muted uppercase">
-            {formatDisplayDate(now)}
-          </p>
-          <h1 className="mt-1 text-2xl font-black">
+          <h1 className="text-2xl font-black">
             {settings.displayName.trim()
               ? t(`${greetingKey(now.getHours())}Named`, {
                   name: settings.displayName.trim(),

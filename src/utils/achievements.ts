@@ -10,7 +10,10 @@ export interface AchievementDef {
   title: string;
   description: string;
   icon: string;
+  category: string;
 }
+
+export const ACHIEVEMENT_CATEGORIES = ['Workouts', 'Consistency', 'Strength', 'Challenges', 'Levels'];
 
 export const ACHIEVEMENTS = achievementData as unknown as AchievementDef[];
 

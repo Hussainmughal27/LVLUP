@@ -64,7 +64,6 @@ interface SetViewProps {
   onSwap: () => void;
   onEditAll: () => void;
   clipCount: number;
-  onRecord: () => void;
   onViewClips: () => void;
 }
 
@@ -91,7 +90,6 @@ export const SetView: React.FC<SetViewProps> = ({
   onSwap,
   onEditAll,
   clipCount,
-  onRecord,
   onViewClips,
 }) => {
   const [roast, setRoast] = useState<string | null>(null);
@@ -315,7 +313,7 @@ export const SetView: React.FC<SetViewProps> = ({
           </button>
         )}
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2">
           <Button variant="ghost" full onClick={onOpenHistory}>
             <History className="h-4 w-4" />
             {t('player.historyBtn')}
@@ -323,10 +321,6 @@ export const SetView: React.FC<SetViewProps> = ({
           <Button variant="ghost" full onClick={onSwap}>
             <ArrowLeftRight className="h-4 w-4" />
             {t('player.swapBtn')}
-          </Button>
-          <Button variant="ghost" full onClick={onRecord}>
-            <Film className="h-4 w-4 text-accent" />
-            Record
           </Button>
         </div>
 

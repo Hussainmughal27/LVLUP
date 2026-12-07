@@ -3,162 +3,189 @@
     "id": "first_workout",
     "title": "First Rep",
     "description": "Finish your first workout.",
-    "icon": "dumbbell"
+    "icon": "dumbbell",
+    "category": "Workouts"
   },
   {
     "id": "workouts_10",
     "title": "Locked In",
     "description": "Finish 10 workouts.",
-    "icon": "dumbbell"
+    "icon": "dumbbell",
+    "category": "Workouts"
   },
   {
     "id": "workouts_25",
     "title": "Regular",
     "description": "Finish 25 workouts.",
-    "icon": "dumbbell"
+    "icon": "dumbbell",
+    "category": "Workouts"
   },
   {
     "id": "workouts_50",
     "title": "Iron Habit",
     "description": "Finish 50 workouts.",
-    "icon": "dumbbell"
-  },
-  {
-    "id": "first_pr",
-    "title": "New Best",
-    "description": "Beat a personal record.",
-    "icon": "trophy"
-  },
-  {
-    "id": "prs_10",
-    "title": "Record Breaker",
-    "description": "Beat 10 personal records.",
-    "icon": "trophy"
-  },
-  {
-    "id": "streak_7",
-    "title": "Seven Strong",
-    "description": "Reach a 7 workout streak.",
-    "icon": "flame"
-  },
-  {
-    "id": "streak_14",
-    "title": "Fortnight",
-    "description": "Reach a 14 workout streak.",
-    "icon": "flame"
-  },
-  {
-    "id": "full_week",
-    "title": "Full Week",
-    "description": "Finish 4 workouts in one week.",
-    "icon": "calendar"
-  },
-  {
-    "id": "month_done",
-    "title": "Month Done",
-    "description": "Complete 4 full weeks.",
-    "icon": "calendar"
-  },
-  {
-    "id": "all_muscles_week",
-    "title": "Whole Body",
-    "description": "Train all 10 muscle groups in one week.",
-    "icon": "body"
-  },
-  {
-    "id": "comeback",
-    "title": "Comeback",
-    "description": "Return to training after a week or more off.",
-    "icon": "rotate"
-  },
-  {
-    "id": "volume_10t",
-    "title": "Ten Tonnes",
-    "description": "Lift 10,000 kg in total.",
-    "icon": "weight"
-  },
-  {
-    "id": "level_5",
-    "title": "Level 5",
-    "description": "Reach level 5.",
-    "icon": "star"
-  },
-  {
-    "id": "level_10",
-    "title": "Level 10",
-    "description": "Reach level 10.",
-    "icon": "star"
+    "icon": "dumbbell",
+    "category": "Workouts"
   },
   {
     "id": "workouts_100",
     "title": "Centurion",
     "description": "Finish 100 workouts.",
-    "icon": "dumbbell"
+    "icon": "dumbbell",
+    "category": "Workouts"
   },
   {
     "id": "sets_500",
     "title": "500 Sets",
     "description": "Finish 500 working sets.",
-    "icon": "dumbbell"
+    "icon": "dumbbell",
+    "category": "Workouts"
   },
   {
-    "id": "prs_25",
-    "title": "Record Machine",
-    "description": "Beat 25 personal records.",
-    "icon": "trophy"
+    "id": "streak_7",
+    "title": "Seven Strong",
+    "description": "Reach a 7 workout streak.",
+    "icon": "flame",
+    "category": "Consistency"
+  },
+  {
+    "id": "streak_14",
+    "title": "Fortnight",
+    "description": "Reach a 14 workout streak.",
+    "icon": "flame",
+    "category": "Consistency"
   },
   {
     "id": "streak_30",
     "title": "Unbreakable",
     "description": "Reach a 30 workout streak.",
-    "icon": "flame"
+    "icon": "flame",
+    "category": "Consistency"
+  },
+  {
+    "id": "full_week",
+    "title": "Full Week",
+    "description": "Finish 4 workouts in one week.",
+    "icon": "calendar",
+    "category": "Consistency"
+  },
+  {
+    "id": "month_done",
+    "title": "Month Done",
+    "description": "Complete 4 full weeks.",
+    "icon": "calendar",
+    "category": "Consistency"
   },
   {
     "id": "weeks_8",
     "title": "Two Months Strong",
     "description": "Complete 8 full weeks.",
-    "icon": "calendar"
+    "icon": "calendar",
+    "category": "Consistency"
+  },
+  {
+    "id": "comeback",
+    "title": "Comeback",
+    "description": "Return to training after a week or more off.",
+    "icon": "rotate",
+    "category": "Consistency"
+  },
+  {
+    "id": "first_pr",
+    "title": "New Best",
+    "description": "Beat a personal record.",
+    "icon": "trophy",
+    "category": "Strength"
+  },
+  {
+    "id": "prs_10",
+    "title": "Record Breaker",
+    "description": "Beat 10 personal records.",
+    "icon": "trophy",
+    "category": "Strength"
+  },
+  {
+    "id": "prs_25",
+    "title": "Record Machine",
+    "description": "Beat 25 personal records.",
+    "icon": "trophy",
+    "category": "Strength"
+  },
+  {
+    "id": "volume_10t",
+    "title": "Ten Tonnes",
+    "description": "Lift 10,000 kg in total.",
+    "icon": "weight",
+    "category": "Strength"
   },
   {
     "id": "volume_50t",
     "title": "Fifty Tonnes",
     "description": "Lift 50,000 kg in total.",
-    "icon": "weight"
+    "icon": "weight",
+    "category": "Strength"
   },
   {
     "id": "volume_100t",
     "title": "Hundred Tonnes",
     "description": "Lift 100,000 kg in total.",
-    "icon": "weight"
+    "icon": "weight",
+    "category": "Strength"
   },
   {
-    "id": "early_bird",
-    "title": "Early Bird",
-    "description": "Finish a workout before 7 AM.",
-    "icon": "star"
-  },
-  {
-    "id": "night_owl",
-    "title": "Night Owl",
-    "description": "Finish a workout after 9 PM.",
-    "icon": "star"
-  },
-  {
-    "id": "marathon",
-    "title": "Long Haul",
-    "description": "Train for 90 minutes or more in one session.",
-    "icon": "rotate"
+    "id": "all_muscles_week",
+    "title": "Whole Body",
+    "description": "Train all 10 muscle groups in one week.",
+    "icon": "body",
+    "category": "Challenges"
   },
   {
     "id": "leg_day",
     "title": "Never Skip Legs",
     "description": "Train quads, hamstrings and glutes in one week.",
-    "icon": "body"
+    "icon": "body",
+    "category": "Challenges"
+  },
+  {
+    "id": "early_bird",
+    "title": "Early Bird",
+    "description": "Finish a workout before 7 AM.",
+    "icon": "star",
+    "category": "Challenges"
+  },
+  {
+    "id": "night_owl",
+    "title": "Night Owl",
+    "description": "Finish a workout after 9 PM.",
+    "icon": "star",
+    "category": "Challenges"
+  },
+  {
+    "id": "marathon",
+    "title": "Long Haul",
+    "description": "Train for 90 minutes or more in one session.",
+    "icon": "rotate",
+    "category": "Challenges"
+  },
+  {
+    "id": "level_5",
+    "title": "Level 5",
+    "description": "Reach level 5.",
+    "icon": "star",
+    "category": "Levels"
+  },
+  {
+    "id": "level_10",
+    "title": "Level 10",
+    "description": "Reach level 10.",
+    "icon": "star",
+    "category": "Levels"
   },
   {
     "id": "level_15",
     "title": "Level 15",
     "description": "Reach level 15.",
-    "icon": "star"
+    "icon": "star",
+    "category": "Levels"
   }
 ]

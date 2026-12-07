@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en" class="dark" data-theme="dark" data-accent="lime">
 
 <head>
   <meta charset="UTF-8" />
@@ -11,10 +11,21 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="icon" type="image/png" href="%BASE_URL%icon-192.png" />
   <link rel="apple-touch-icon" href="%BASE_URL%icon-192.png" />
+  <script>
+    // Apply the saved theme before first paint so there is no flash.
+    try {
+      var s = JSON.parse(localStorage.getItem("lvlup-theme") || "{}");
+      var r = document.documentElement;
+      r.setAttribute("data-theme", s.mode === "light" ? "light" : "dark");
+      r.setAttribute("data-accent", s.accent === "green" || s.accent === "blue" ? s.accent : "lime");
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m && s.mode === "light") m.setAttribute("content", "#F4F5F8");
+    } catch (e) {}
+  </script>
   <title>LVLUP — Lock in. Level up.</title>
 </head>
 
-<body class="bg-[#0B0B0F] text-[#F2F2F5] antialiased selection:bg-[#C6FF3D] selection:text-[#0B0B0F]">
+<body class="bg-bg text-ink antialiased selection:bg-accent selection:text-accent-ink">
   <div id="root"></div>
   <script type="module" src="/src/main.tsx"></script>
 </body>

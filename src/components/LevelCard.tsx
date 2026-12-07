@@ -28,16 +28,16 @@ const Bar: React.FC<{ info: LevelInfo }> = ({ info }) => (
 export const LevelCard: React.FC<LevelCardProps> = ({ info, compact = false }) => {
   if (compact) {
     return (
-      <Card className="flex h-full flex-col justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-2xl bg-accent text-accent-ink">
-            <span className="text-[8px] leading-none font-black tracking-wider uppercase">Lvl</span>
-            <span className="font-mono text-xl leading-none font-black">{info.level}</span>
+      <Card compact className="flex h-full flex-col justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-9 w-9 shrink-0 flex-col items-center justify-center rounded-2xl bg-accent text-accent-ink">
+            <span className="text-[7px] leading-none font-black tracking-wider uppercase">Lvl</span>
+            <span className="font-mono text-base leading-none font-black">{info.level}</span>
           </span>
           <p className="min-w-0 text-sm leading-tight font-black">{info.title}</p>
         </div>
-        <div className="space-y-1.5">
-          <p className="flex items-center gap-1 text-[11px] font-semibold text-muted">
+        <div className="space-y-1">
+          <p className="flex items-center gap-1 text-[10px] font-semibold text-muted">
             <Zap className="h-3 w-3 shrink-0 text-accent" />
             <span className="font-mono">
               {info.xpIntoLevel}/{info.xpForNextLevel} XP

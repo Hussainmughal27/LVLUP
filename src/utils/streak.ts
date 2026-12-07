@@ -81,3 +81,13 @@ export function computeStreak(input: StreakInput): StreakInfo {
 
   return { current, best, status, trainedToday };
 }
+
+export type FlameTier = 'none' | 'blue' | 'orange' | 'red';
+
+/** Flame color by streak length: blue when it starts, orange as it builds, red when it is long. */
+export function flameTier(days: number, lit = true): FlameTier {
+  if (!lit || days <= 0) return 'none';
+  if (days < 3) return 'blue';
+  if (days < 14) return 'orange';
+  return 'red';
+}

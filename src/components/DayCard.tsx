@@ -27,15 +27,15 @@ export const DayCard: React.FC<DayCardProps> = ({
             type="button"
             onClick={onSelect}
             className={`flex min-h-[60px] w-full items-center justify-between rounded-2xl border px-4 py-3 text-left transition-colors ${isSelected
-                    ? 'border-[#C6FF3D] bg-[#1E1E28]'
-                    : 'border-[#272733] bg-[#16161D] active:bg-[#1E1E28]'
+                    ? 'border-accent bg-elevated'
+                    : 'border-line bg-surface active:bg-elevated'
                 }`}
         >
             <div className="flex items-center gap-3">
                 <div
                     className={`flex h-10 w-11 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold uppercase ${isToday
-                            ? 'bg-[#C6FF3D] text-[#0B0B0F]'
-                            : 'bg-[#0B0B0F] text-[#8E8E9E]'
+                            ? 'bg-accent text-accent-ink'
+                            : 'bg-bg text-muted'
                         }`}
                 >
                     {t(`days.${dayKey}`)}
@@ -43,16 +43,16 @@ export const DayCard: React.FC<DayCardProps> = ({
 
                 <div>
                     <div className="flex items-center gap-2">
-                        <span className="text-[15px] font-bold text-[#F2F2F5]">
+                        <span className="text-[15px] font-bold text-ink">
                             {t(`sessions.${sessionKey}`)}
                         </span>
                         {isToday && (
-                            <span className="rounded-full bg-[#C6FF3D]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#C6FF3D]">
+                            <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent">
                                 {t('nav.today')}
                             </span>
                         )}
                     </div>
-                    <p className="text-xs text-[#8E8E9E]">
+                    <p className="text-xs text-muted">
                         {isRest
                             ? t('plan.restSummary')
                             : t('today.exerciseCount', { count: exerciseCount })}
@@ -61,10 +61,10 @@ export const DayCard: React.FC<DayCardProps> = ({
             </div>
 
             {isRest ? (
-                <Moon className="h-4 w-4 shrink-0 text-[#8E8E9E]" />
+                <Moon className="h-4 w-4 shrink-0 text-muted" />
             ) : (
                 <ChevronRight
-                    className={`h-5 w-5 shrink-0 transition-transform ${isSelected ? 'rotate-90 text-[#C6FF3D]' : 'text-[#8E8E9E]'
+                    className={`h-5 w-5 shrink-0 transition-transform ${isSelected ? 'rotate-90 text-accent' : 'text-muted'
                         }`}
                 />
             )}

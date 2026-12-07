@@ -629,6 +629,19 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
             style={{ width: `${progressPct}%` }}
           />
         </div>
+        <button
+          type="button"
+          onClick={() => setCameraOpen(true)}
+          className="mt-3 flex min-h-11 w-full items-center justify-center gap-2.5 rounded-2xl border border-accent/40 bg-accent/10 text-sm font-extrabold text-accent"
+        >
+          <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-500" />
+          Record your workout
+          {clips.length > 0 && (
+            <span className="rounded-md bg-accent/20 px-1.5 py-0.5 font-mono text-[11px]">
+              {clips.length}
+            </span>
+          )}
+        </button>
       </header>
 
       {pos.view === 'setup' && (
@@ -654,7 +667,6 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
           onOpenHistory={() => void openHistory()}
           onSwap={() => setPickerMode('swap')}
           clipCount={clips.filter((c) => c.exerciseId === current.exerciseId).length}
-          onRecord={() => setCameraOpen(true)}
           onViewClips={() => setClipsOpen(true)}
         />
       )}
@@ -684,7 +696,6 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
           onSwap={() => setPickerMode('swap')}
           onEditAll={() => setShowEdit(true)}
           clipCount={clips.filter((c) => c.exerciseId === current.exerciseId).length}
-          onRecord={() => setCameraOpen(true)}
           onViewClips={() => setClipsOpen(true)}
         />
       )}

@@ -18,14 +18,14 @@ export const ExerciseCard: React.FC<ExerciseCardProps> = ({
         <button
             type="button"
             onClick={() => onSelect?.(exercise)}
-            className="flex min-h-[64px] w-full items-center justify-between gap-3 rounded-2xl border border-[#272733] bg-[#16161D] p-3.5 text-left transition-colors active:bg-[#1E1E28]"
+            className="flex min-h-[64px] w-full items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-3.5 text-left transition-colors active:bg-elevated"
         >
             <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-bold text-[#F2F2F5]">
+                <p className="truncate text-[15px] font-bold text-ink">
                     {exercise.name}
                 </p>
-                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-[#8E8E9E]">
-                    <span className="rounded-md bg-[#0B0B0F] px-2 py-0.5 font-medium text-[#C6FF3D]">
+                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted">
+                    <span className="rounded-md bg-bg px-2 py-0.5 font-medium text-accent">
                         {t(`muscles.${exercise.muscle}`)}
                     </span>
                     <span>•</span>
@@ -35,13 +35,13 @@ export const ExerciseCard: React.FC<ExerciseCardProps> = ({
 
             {prescription ? (
                 <div className="flex shrink-0 items-center gap-2">
-                    <span className="rounded-xl bg-[#0B0B0F] px-3 py-1.5 font-mono text-xs font-bold text-[#F2F2F5]">
+                    <span className="rounded-xl bg-bg px-3 py-1.5 font-mono text-xs font-bold text-ink">
                         {prescription.sets} × {prescription.reps}
                     </span>
-                    {onSelect && <ChevronRight className="h-4 w-4 text-[#8E8E9E]" />}
+                    {onSelect && <ChevronRight className="h-4 w-4 text-muted" />}
                 </div>
             ) : (
-                <ChevronRight className="h-5 w-5 shrink-0 text-[#8E8E9E]" />
+                <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
             )}
         </button>
     );

@@ -47,49 +47,49 @@ export const FinishSummary: React.FC<FinishSummaryProps> = ({
   const duration = formatDurationMinutes(session.startedAt, session.finishedAt);
 
   return (
-    <div className="min-h-dvh space-y-5 bg-[#0B0B0F] px-4 pt-6 pb-10 text-[#F2F2F5]">
-      <div className="rounded-3xl border border-[#272733] bg-[#16161D] p-5 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#C6FF3D]/15 text-[#C6FF3D]">
+    <div className="min-h-dvh space-y-5 bg-bg px-4 pt-6 pb-10 text-ink">
+      <div className="rounded-3xl border border-line bg-surface p-5 text-center">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/15 text-accent">
           <CheckCircle2 className="h-7 w-7" />
         </div>
 
-        <span className="mt-3 inline-block rounded-full bg-[#C6FF3D] px-3 py-0.5 text-[11px] font-black uppercase tracking-wider text-[#0B0B0F]">
+        <span className="mt-3 inline-block rounded-full bg-accent px-3 py-0.5 text-[11px] font-black uppercase tracking-wider text-accent-ink">
           {t('summary.badge')}
         </span>
 
-        <h1 className="mt-2 text-2xl font-black text-[#F2F2F5]">
+        <h1 className="mt-2 text-2xl font-black text-ink">
           {t(`sessions.${session.sessionKey}`)}
         </h1>
 
         {message && (
           <SpokenText
             text={message}
-            className="mt-4 rounded-2xl border border-[#C6FF3D]/40 bg-[#C6FF3D]/10 px-4 py-3 text-left text-sm leading-relaxed font-bold text-[#C6FF3D]"
+            className="mt-4 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3 text-left text-sm leading-relaxed font-bold text-accent"
           />
         )}
 
         <div className="mt-5 grid grid-cols-3 gap-2">
-          <div className="rounded-2xl bg-[#0B0B0F] p-3">
-            <p className="text-[11px] font-semibold text-[#8E8E9E]">
+          <div className="rounded-2xl bg-bg p-3">
+            <p className="text-[11px] font-semibold text-muted">
               {t('summary.totalSets')}
             </p>
-            <p className="mt-1 font-mono text-lg font-black text-[#F2F2F5]">
+            <p className="mt-1 font-mono text-lg font-black text-ink">
               {doneSets}
             </p>
           </div>
-          <div className="rounded-2xl bg-[#0B0B0F] p-3">
-            <p className="text-[11px] font-semibold text-[#8E8E9E]">
+          <div className="rounded-2xl bg-bg p-3">
+            <p className="text-[11px] font-semibold text-muted">
               {t('summary.totalVolume')}
             </p>
-            <p className="mt-1 font-mono text-lg font-black text-[#C6FF3D]">
+            <p className="mt-1 font-mono text-lg font-black text-accent">
               {formatVolume(volumeKg, weightUnit)}
             </p>
           </div>
-          <div className="rounded-2xl bg-[#0B0B0F] p-3">
-            <p className="text-[11px] font-semibold text-[#8E8E9E]">
+          <div className="rounded-2xl bg-bg p-3">
+            <p className="text-[11px] font-semibold text-muted">
               {t('summary.duration')}
             </p>
-            <p className="mt-1 font-mono text-lg font-black text-[#F2F2F5]">
+            <p className="mt-1 font-mono text-lg font-black text-ink">
               {duration}
             </p>
           </div>
@@ -99,7 +99,7 @@ export const FinishSummary: React.FC<FinishSummaryProps> = ({
       {award && <XPEarnedCard award={award} />}
 
       <section className="space-y-2.5">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-[#8E8E9E]">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-muted">
           {t('summary.breakdownTitle')}
         </h2>
 
@@ -111,14 +111,14 @@ export const FinishSummary: React.FC<FinishSummaryProps> = ({
           return (
             <div
               key={`${exLog.exerciseId}-${idx}`}
-              className="rounded-2xl border border-[#272733] bg-[#16161D] p-3.5"
+              className="rounded-2xl border border-line bg-surface p-3.5"
             >
-              <p className="text-sm font-bold text-[#F2F2F5]">
+              <p className="text-sm font-bold text-ink">
                 {exLog.name ?? ex?.name ?? exLog.exerciseId}
               </p>
 
               {completedSets.length === 0 ? (
-                <p className="mt-1 text-xs text-[#8E8E9E]">
+                <p className="mt-1 text-xs text-muted">
                   {t('summary.noSetsDone')}
                 </p>
               ) : (
@@ -126,7 +126,7 @@ export const FinishSummary: React.FC<FinishSummaryProps> = ({
                   {completedSets.map((s, sIdx) => (
                     <span
                       key={sIdx}
-                      className="rounded-lg bg-[#0B0B0F] px-2.5 py-1 font-mono text-xs font-bold text-[#F2F2F5]"
+                      className="rounded-lg bg-bg px-2.5 py-1 font-mono text-xs font-bold text-ink"
                     >
                       {s.setType && s.setType !== 'working' ? `${s.setType[0].toUpperCase()} · ` : ''}
                       {loadType === 'time'
@@ -148,7 +148,7 @@ export const FinishSummary: React.FC<FinishSummaryProps> = ({
       <button
         type="button"
         onClick={onBackToToday}
-        className="min-h-[56px] w-full rounded-2xl bg-[#C6FF3D] text-base font-black text-[#0B0B0F] active:opacity-90"
+        className="min-h-[56px] w-full rounded-2xl bg-accent text-base font-black text-accent-ink active:opacity-90"
       >
         {t('summary.backToToday')}
       </button>

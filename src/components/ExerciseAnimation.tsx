@@ -21,13 +21,13 @@ function prefersReducedMotion(): boolean {
 
 const Placeholder: React.FC<{ variant: 'full' | 'thumb' }> = ({ variant }) =>
   variant === 'thumb' ? (
-    <div className="flex h-full w-full items-center justify-center rounded-xl bg-[#0B0B0F]">
-      <Film className="h-5 w-5 text-[#8E8E9E]" />
+    <div className="flex h-full w-full items-center justify-center rounded-xl bg-bg">
+      <Film className="h-5 w-5 text-muted" />
     </div>
   ) : (
-    <div className="flex h-40 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#272733] bg-[#0B0B0F] px-4 text-center">
-      <Film className="h-7 w-7 text-[#8E8E9E]" />
-      <p className="text-xs font-medium text-[#8E8E9E]">{t('exercises.noMedia')}</p>
+    <div className="flex h-40 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-line bg-bg px-4 text-center">
+      <Film className="h-7 w-7 text-muted" />
+      <p className="text-xs font-medium text-muted">{t('exercises.noMedia')}</p>
     </div>
   );
 
@@ -77,14 +77,14 @@ export const ExerciseAnimation: React.FC<ExerciseAnimationProps> = ({
 
   if (variant === 'thumb') {
     return (
-      <div className="relative h-full w-full overflow-hidden rounded-xl bg-[#0B0B0F]">
+      <div className="relative h-full w-full overflow-hidden rounded-xl bg-bg">
         {images}
       </div>
     );
   }
 
   const boxClass =
-    'relative block aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[#272733] bg-[#0B0B0F]';
+    'relative block aspect-[4/3] w-full overflow-hidden rounded-2xl border border-line bg-bg';
 
   if (count === 1) {
     return <div className={boxClass}>{images}</div>;
@@ -95,10 +95,10 @@ export const ExerciseAnimation: React.FC<ExerciseAnimationProps> = ({
       type="button"
       onClick={() => setPlaying((p) => !p)}
       aria-label={playing ? t('exercises.tapToPause') : t('exercises.tapToPlay')}
-      className={`${boxClass} focus-visible:outline-2 focus-visible:outline-[#C6FF3D]`}
+      className={`${boxClass} focus-visible:outline-2 focus-visible:outline-accent`}
     >
       {images}
-      <span className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-lg bg-black/70 px-2 py-1 text-[11px] font-semibold text-[#F2F2F5]">
+      <span className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-lg bg-black/70 px-2 py-1 text-[11px] font-semibold text-ink">
         {playing ? (
           <Pause className="h-3 w-3" />
         ) : (

@@ -4,15 +4,27 @@ import { SpeakButton } from '../components/SpeakButton';
 import { SpokenText } from '../components/SpokenText';
 import { Button } from '../components/ui/Button';
 import { Card, SectionTitle } from '../components/ui/Card';
+import { AchievementGrid } from '../components/AchievementGrid';
+import { LevelCard } from '../components/LevelCard';
+import { LevelInfo } from '../utils/level';
 import { t } from '../i18n';
 import { getLocalDateISO, storage } from '../storage';
-import { BackupPayload, Goal, Tone, UserSettings, WeightUnit } from '../types/fitness';
+import {
+  AchievementState,
+  BackupPayload,
+  Goal,
+  Tone,
+  UserSettings,
+  WeightUnit,
+} from '../types/fitness';
 import { messageClip } from '../utils/audio';
 import { MessageKind, pickMessage } from '../utils/messages';
 import { cleanName, LIMITS, parseBounded } from '../utils/profile';
 
 interface ProfileProps {
   settings: UserSettings;
+  levelInfo: LevelInfo;
+  achievements: AchievementState[];
   onUpdateStartDate: (date: string) => void;
   onUpdateRestSeconds: (seconds: number) => void;
   onUpdateProfile: (
@@ -45,6 +57,8 @@ const fieldClass =
 
 export const Profile: React.FC<ProfileProps> = ({
   settings,
+  levelInfo,
+  achievements,
   onUpdateStartDate,
   onUpdateRestSeconds,
   onUpdateProfile,
@@ -119,7 +133,8 @@ export const Profile: React.FC<ProfileProps> = ({
       if (
         !parsed ||
         typeof parsed !== 'object' ||
-        (parsed as BackupPayload).version !== 1 ||
+        ((parsed as BackupPayload).version !== 1 &&
+          (parsed as BackupPayload).version !== 2) ||
         !Array.isArray((parsed as BackupPayload).sessions)
       ) {
         setStatusMessage(t('progress.importInvalid'));
@@ -148,6 +163,13 @@ export const Profile: React.FC<ProfileProps> = ({
   return (
     <div className="space-y-5 px-4 pt-6 pb-28">
       <h1 className="text-2xl font-black">{t('profile.title')}</h1>
+
+      <LevelCard info={levelInfo} />
+
+      <Card className="space-y-3">
+        <SectionTitle>Achievements</SectionTitle>
+        <AchievementGrid unlocked={achievements} />
+      </Card>
 
       <Card className="space-y-4">
         <SectionTitle>{t('profile.youTitle')}</SectionTitle>

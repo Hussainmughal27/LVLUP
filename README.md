@@ -47,3 +47,14 @@ Exercises without media still work: the sheet shows a placeholder.
 
 ### Credit
 Exercise images and instructions: [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) (Unlicense). Re-check image rights before any public/commercial release.
+
+## Stage A: XP, levels, achievements
+- **XP rules** (`src/utils/xp.ts`, `src/utils/level.ts`): 50 XP per real workout (3+ exercises, each with a done non-warm-up set), 30 XP per new personal record (max 3 per workout, first time doing an exercise is not a record), 100 XP when a Mon to Sun week reaches 4 real workouts. No XP per set, none for weight size, no penalty for rest or sick days.
+- **Idempotent**: every XP event has an id built from what earned it (`workout:<session>`, `pr:<session>:<exercise>`, `week:<monday>`), so finishing or restoring twice never pays twice.
+- **Levels**: total XP for level n = `100 * (n-1)^1.5`.
+- **Achievements**: `src/data/achievements.json` (15 starters), evaluated in `src/utils/achievements.ts`.
+- **Storage**: IndexedDB version 2 adds `xpEvents` and `achievements`. Backup file is now version 2; version 1 backups still import, and XP is rebuilt from their sessions on next launch (`backfillProgression`).
+- **UI**: level card on Home and Profile, XP/level-up/achievement card on the finish screen, achievements grid in Profile.
+
+## Deploying
+GitHub Pages serves the app under `/lvlup/`; the workflow sets `GITHUB_PAGES=true` and `vite.config.ts` turns that into `base: '/lvlup/'`. Cloudflare and local dev use `/`. Media and audio paths go through `src/utils/assetUrl.ts` so they follow the base.

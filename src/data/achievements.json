@@ -1,0 +1,17 @@
+[
+  { "id": "first_workout", "title": "First Rep", "description": "Finish your first workout.", "icon": "dumbbell" },
+  { "id": "workouts_10", "title": "Locked In", "description": "Finish 10 workouts.", "icon": "dumbbell" },
+  { "id": "workouts_25", "title": "Regular", "description": "Finish 25 workouts.", "icon": "dumbbell" },
+  { "id": "workouts_50", "title": "Iron Habit", "description": "Finish 50 workouts.", "icon": "dumbbell" },
+  { "id": "first_pr", "title": "New Best", "description": "Beat a personal record.", "icon": "trophy" },
+  { "id": "prs_10", "title": "Record Breaker", "description": "Beat 10 personal records.", "icon": "trophy" },
+  { "id": "streak_7", "title": "Seven Strong", "description": "Reach a 7 workout streak.", "icon": "flame" },
+  { "id": "streak_14", "title": "Fortnight", "description": "Reach a 14 workout streak.", "icon": "flame" },
+  { "id": "full_week", "title": "Full Week", "description": "Finish 4 workouts in one week.", "icon": "calendar" },
+  { "id": "month_done", "title": "Month Done", "description": "Complete 4 full weeks.", "icon": "calendar" },
+  { "id": "all_muscles_week", "title": "Whole Body", "description": "Train all 10 muscle groups in one week.", "icon": "body" },
+  { "id": "comeback", "title": "Comeback", "description": "Return to training after a week or more off.", "icon": "rotate" },
+  { "id": "volume_10t", "title": "Ten Tonnes", "description": "Lift 10,000 kg in total.", "icon": "weight" },
+  { "id": "level_5", "title": "Level 5", "description": "Reach level 5.", "icon": "star" },
+  { "id": "level_10", "title": "Level 10", "description": "Reach level 10.", "icon": "star" }
+]

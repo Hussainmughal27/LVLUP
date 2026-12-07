@@ -19,12 +19,17 @@ import {
   storage,
 } from './storage';
 import {
+  AchievementState,
   Exercise,
   ExerciseLog,
   SetLog,
   UserSettings,
   WorkoutSession,
+  XPEvent,
 } from './types/fitness';
+import { levelFromXP } from './utils/level';
+import { AwardResult, awardForSession, backfillProgression } from './utils/progression';
+import { totalXP } from './utils/xp';
 import {
   getExerciseById,
   getExerciseLoadType,
@@ -52,6 +57,9 @@ export function App() {
   const [activePlayerSession, setActivePlayerSession] =
     useState<WorkoutSession | null>(null);
   const [summarySession, setSummarySession] = useState<WorkoutSession | null>(null);
+  const [summaryAward, setSummaryAward] = useState<AwardResult | null>(null);
+  const [xpEvents, setXpEvents] = useState<XPEvent[]>([]);
+  const [achievements, setAchievements] = useState<AchievementState[]>([]);
   const [storageError, setStorageError] = useState<boolean>(false);
 
   // Synchronous mirrors of "is there a session to show", so route guards
@@ -65,14 +73,18 @@ export function App() {
 
   const refreshState = useCallback(async () => {
     try {
-      const [loadedSettings, inProg, recent] = await Promise.all([
-        storage.getSettings(),
+      const loadedSettings = await storage.getSettings();
+      const [inProg, recent, xp, unlocked] = await Promise.all([
         storage.getInProgressSession(),
         storage.listSessions(60),
+        storage.listXPEvents(),
+        storage.listAchievements(),
       ]);
       setSettings(loadedSettings);
       setInProgressSession(inProg);
       setSessions(recent);
+      setXpEvents(xp);
+      setAchievements(unlocked);
     } catch {
       setStorageError(true);
     } finally {
@@ -80,10 +92,21 @@ export function App() {
     }
   }, []);
 
+  // People who trained before XP existed (or restored an old backup) get XP
+  // for their past workouts, once. Runs on launch and after a restore, never
+  // while a workout is being finished.
+  const runBackfill = useCallback(async () => {
+    try {
+      await backfillProgression(await storage.getSettings());
+    } catch {
+      // XP is a bonus: never block the app on it
+    }
+  }, []);
+
   useEffect(() => {
     navigator.storage?.persist?.().catch(() => {});
-    void refreshState();
-  }, [refreshState]);
+    void runBackfill().then(refreshState);
+  }, [refreshState, runBackfill]);
 
   // Route guards + cleanup when leaving the player / summary screens
   useEffect(() => {
@@ -242,7 +265,13 @@ export function App() {
             onCompleteSession={(completed) => {
               hasSummaryRef.current = true;
               setSummarySession(completed);
+              setSummaryAward(null);
               navigate('/summary', { replace: true });
+              // XP is paid after the workout is saved. If this fails the
+              // workout is still safe, it just shows no XP card.
+              void awardForSession(completed, settings)
+                .then(setSummaryAward)
+                .catch(() => {});
             }}
             onExitToToday={() => navigate('/', { replace: true })}
             onStorageError={handleStorageError}
@@ -255,6 +284,7 @@ export function App() {
             tone={settings.tone}
             displayName={settings.displayName}
             weightUnit={settings.weightUnit}
+            award={summaryAward}
             onBackToToday={() => navigate('/', { replace: true })}
           />
         )
@@ -265,6 +295,7 @@ export function App() {
               <Home
                 settings={settings}
                 sessions={sessions}
+                levelInfo={levelFromXP(totalXP(xpEvents))}
                 inProgressSession={inProgressSession}
                 onStartWorkout={handleStartWorkout}
                 onUpdateSettings={(patch) => void saveSettings({ ...settings, ...patch })}
@@ -285,13 +316,18 @@ export function App() {
             {path === '/profile' && (
               <Profile
                 settings={settings}
+                levelInfo={levelFromXP(totalXP(xpEvents))}
+                achievements={achievements}
                 onUpdateStartDate={(d) => saveSettings({ ...settings, startDate: d })}
                 onUpdateRestSeconds={(s) =>
                   saveSettings({ ...settings, restSeconds: s })
                 }
                 onUpdateProfile={(patch) => saveSettings({ ...settings, ...patch })}
                 onResetAll={handleResetAll}
-                onDataRestored={refreshState}
+                onDataRestored={async () => {
+                  await runBackfill();
+                  await refreshState();
+                }}
                 onStorageError={handleStorageError}
               />
             )}

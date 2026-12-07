@@ -128,9 +128,30 @@ export interface WorkoutSession {
   exercises: ExerciseLog[];
 }
 
+export type XPEventKind = 'workout' | 'pr' | 'weekly';
+
+/** One XP award. The id is built from what earned it, so it can only be paid once. */
+export interface XPEvent {
+  id: string;
+  kind: XPEventKind;
+  xp: number;
+  date: string; // local YYYY-MM-DD
+  sessionId: string;
+  exerciseId?: string; // set for 'pr'
+  createdAt: number;
+}
+
+export interface AchievementState {
+  id: string;
+  unlockedAt: number;
+}
+
 export interface BackupPayload {
-  version: 1;
+  // 1 = before XP existed. 2 adds xpEvents and achievements.
+  version: 1 | 2;
   exportedAt: string;
   settings: UserSettings;
   sessions: WorkoutSession[];
+  xpEvents?: XPEvent[];
+  achievements?: AchievementState[];
 }

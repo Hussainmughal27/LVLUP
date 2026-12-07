@@ -5,6 +5,8 @@ import { Button } from '../components/ui/Button';
 import { BackupReminder } from '../components/BackupReminder';
 import { SickSheet } from '../components/SickSheet';
 import { StreakCard } from '../components/StreakCard';
+import { LevelCard } from '../components/LevelCard';
+import { LevelInfo } from '../utils/level';
 import { Card, SectionTitle } from '../components/ui/Card';
 import { getLocalDateISO } from '../storage';
 import { downloadBackup } from '../utils/backup';
@@ -32,6 +34,7 @@ import {
 interface HomeProps {
   settings: UserSettings;
   sessions: WorkoutSession[];
+  levelInfo: LevelInfo;
   inProgressSession?: WorkoutSession;
   onStartWorkout: (sessionKey?: string) => void;
   onUpdateSettings: (patch: Partial<UserSettings>) => void;
@@ -48,6 +51,7 @@ function greetingKey(hour: number): string {
 export const Home: React.FC<HomeProps> = ({
   settings,
   sessions,
+  levelInfo,
   inProgressSession,
   onStartWorkout,
   onUpdateSettings,
@@ -185,6 +189,8 @@ export const Home: React.FC<HomeProps> = ({
           })}
         </div>
       </Card>
+
+      <LevelCard info={levelInfo} />
 
       <StreakCard
         streak={streak}

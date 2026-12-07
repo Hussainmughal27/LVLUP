@@ -4,6 +4,8 @@ import { t } from '../i18n';
 import { Tone, WeightUnit, WorkoutSession } from '../types/fitness';
 import { pickMessage } from '../utils/messages';
 import { SpokenText } from '../components/SpokenText';
+import { XPEarnedCard } from '../components/XPEarnedCard';
+import { AwardResult } from '../utils/progression';
 import {
   computeSessionVolumeKg,
   countDoneSets,
@@ -19,6 +21,7 @@ interface FinishSummaryProps {
   tone: Tone;
   displayName: string;
   weightUnit: WeightUnit;
+  award: AwardResult | null;
   onBackToToday: () => void;
 }
 
@@ -27,6 +30,7 @@ export const FinishSummary: React.FC<FinishSummaryProps> = ({
   tone,
   displayName,
   weightUnit,
+  award,
   onBackToToday,
 }) => {
   const message = useMemo(
@@ -91,6 +95,8 @@ export const FinishSummary: React.FC<FinishSummaryProps> = ({
           </div>
         </div>
       </div>
+
+      {award && <XPEarnedCard award={award} />}
 
       <section className="space-y-2.5">
         <h2 className="text-xs font-bold uppercase tracking-wider text-[#8E8E9E]">

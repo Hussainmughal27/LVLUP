@@ -10,6 +10,8 @@ import {
   UserSettings,
   WeightUnit,
   WorkoutSession,
+  XPEvent,
+  AchievementState,
 } from '../types/fitness';
 
 export interface StorageAdapter {
@@ -24,6 +26,12 @@ export interface StorageAdapter {
   getLastNote(exerciseId: string): Promise<string | null>;
   getExerciseBest(exerciseId: string): Promise<ExerciseBest | null>;
   getExerciseHistory(exerciseId: string, limit?: number): Promise<ExerciseHistoryEntry[]>;
+  listXPEvents(): Promise<XPEvent[]>;
+  /** Saves only events whose id is new, and returns the ones that were actually added. */
+  addXPEvents(events: XPEvent[]): Promise<XPEvent[]>;
+  listAchievements(): Promise<AchievementState[]>;
+  /** Saves only achievements not yet unlocked, and returns the ones that were added. */
+  addAchievements(items: AchievementState[]): Promise<AchievementState[]>;
   exportAll(): Promise<BackupPayload>;
   importAll(data: unknown): Promise<void>;
   clearAll(): Promise<void>;
@@ -38,6 +46,14 @@ interface LvlupDB extends DBSchema {
     key: string;
     value: WorkoutSession;
     indexes: { 'by-date': string };
+  };
+  xpEvents: {
+    key: string;
+    value: XPEvent;
+  };
+  achievements: {
+    key: string;
+    value: AchievementState;
   };
 }
 
@@ -107,7 +123,7 @@ class IndexedDBAdapter implements StorageAdapter {
 
   private getDB(): Promise<IDBPDatabase<LvlupDB>> {
     if (!this.dbPromise) {
-      this.dbPromise = openDB<LvlupDB>(APP_CONFIG.dbName, 1, {
+      this.dbPromise = openDB<LvlupDB>(APP_CONFIG.dbName, 2, {
         upgrade(db) {
           if (!db.objectStoreNames.contains('settings')) {
             db.createObjectStore('settings');
@@ -115,6 +131,13 @@ class IndexedDBAdapter implements StorageAdapter {
           if (!db.objectStoreNames.contains('sessions')) {
             const store = db.createObjectStore('sessions', { keyPath: 'id' });
             store.createIndex('by-date', 'date');
+          }
+          // Version 2: XP and achievements. Existing data is left untouched.
+          if (!db.objectStoreNames.contains('xpEvents')) {
+            db.createObjectStore('xpEvents', { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains('achievements')) {
+            db.createObjectStore('achievements', { keyPath: 'id' });
           }
         },
       });
@@ -277,14 +300,54 @@ class IndexedDBAdapter implements StorageAdapter {
     return results;
   }
 
+  async listXPEvents(): Promise<XPEvent[]> {
+    const db = await this.getDB();
+    return db.getAll('xpEvents');
+  }
+
+  async addXPEvents(events: XPEvent[]): Promise<XPEvent[]> {
+    const db = await this.getDB();
+    const tx = db.transaction('xpEvents', 'readwrite');
+    const added: XPEvent[] = [];
+    for (const ev of events) {
+      if (await tx.store.get(ev.id)) continue;
+      await tx.store.put(ev);
+      added.push(ev);
+    }
+    await tx.done;
+    return added;
+  }
+
+  async listAchievements(): Promise<AchievementState[]> {
+    const db = await this.getDB();
+    return db.getAll('achievements');
+  }
+
+  async addAchievements(items: AchievementState[]): Promise<AchievementState[]> {
+    const db = await this.getDB();
+    const tx = db.transaction('achievements', 'readwrite');
+    const added: AchievementState[] = [];
+    for (const item of items) {
+      if (await tx.store.get(item.id)) continue;
+      await tx.store.put(item);
+      added.push(item);
+    }
+    await tx.done;
+    return added;
+  }
+
   async exportAll(): Promise<BackupPayload> {
     const settings = await this.getSettings();
     const sessions = await this.listSessions();
+    const xpEvents = await this.listXPEvents();
+    const achievements = await this.listAchievements();
     return {
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       settings,
       sessions,
+      xpEvents,
+      achievements,
     };
   }
 
@@ -294,7 +357,7 @@ class IndexedDBAdapter implements StorageAdapter {
     }
     const candidate = data as Partial<BackupPayload>;
     if (
-      candidate.version !== 1 ||
+      (candidate.version !== 1 && candidate.version !== 2) ||
       !candidate.settings ||
       typeof candidate.settings.startDate !== 'string' ||
       !Array.isArray(candidate.sessions)
@@ -322,22 +385,47 @@ class IndexedDBAdapter implements StorageAdapter {
         candidate.settings.onboarded ?? candidate.sessions.length > 0,
     });
 
+    // Old (version 1) backups have no XP data. The app rebuilds it from the
+    // restored sessions on the next launch (see backfillProgression).
+    const xpEvents = (Array.isArray(candidate.xpEvents) ? candidate.xpEvents : []).filter(
+      (e): e is XPEvent =>
+        !!e && typeof e.id === 'string' && typeof e.xp === 'number' && Number.isFinite(e.xp)
+    );
+    const achievements = (
+      Array.isArray(candidate.achievements) ? candidate.achievements : []
+    ).filter(
+      (a): a is AchievementState =>
+        !!a && typeof a.id === 'string' && typeof a.unlockedAt === 'number'
+    );
+
     const db = await this.getDB();
-    const tx = db.transaction(['settings', 'sessions'], 'readwrite');
+    const tx = db.transaction(
+      ['settings', 'sessions', 'xpEvents', 'achievements'],
+      'readwrite'
+    );
     await tx.objectStore('settings').clear();
     await tx.objectStore('settings').put(cleanSettings, SETTINGS_RECORD_KEY);
     await tx.objectStore('sessions').clear();
     for (const session of candidate.sessions) {
       await tx.objectStore('sessions').put(session);
     }
+    await tx.objectStore('xpEvents').clear();
+    for (const ev of xpEvents) await tx.objectStore('xpEvents').put(ev);
+    await tx.objectStore('achievements').clear();
+    for (const a of achievements) await tx.objectStore('achievements').put(a);
     await tx.done;
   }
 
   async clearAll(): Promise<void> {
     const db = await this.getDB();
-    const tx = db.transaction(['settings', 'sessions'], 'readwrite');
+    const tx = db.transaction(
+      ['settings', 'sessions', 'xpEvents', 'achievements'],
+      'readwrite'
+    );
     await tx.objectStore('settings').clear();
     await tx.objectStore('sessions').clear();
+    await tx.objectStore('xpEvents').clear();
+    await tx.objectStore('achievements').clear();
     await tx.done;
   }
 }

@@ -5,37 +5,68 @@ import { LevelInfo } from '../utils/level';
 
 interface LevelCardProps {
   info: LevelInfo;
+  /** Half-width version for the two-card row on Home. */
+  compact?: boolean;
 }
 
-export const LevelCard: React.FC<LevelCardProps> = ({ info }) => (
-  <Card className="space-y-3">
-    <div className="flex items-center gap-4">
-      <span className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-accent text-accent-ink">
-        <span className="text-[9px] leading-none font-black tracking-wider uppercase">Lvl</span>
-        <span className="font-mono text-2xl leading-none font-black">{info.level}</span>
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-lg leading-tight font-black">{info.title}</p>
-        <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-muted">
-          <Zap className="h-3.5 w-3.5 text-accent" />
-          <span className="font-mono">
-            {info.xpIntoLevel} / {info.xpForNextLevel} XP to level {info.level + 1}
-          </span>
-        </p>
-      </div>
-    </div>
+const Bar: React.FC<{ info: LevelInfo }> = ({ info }) => (
+  <div
+    className="h-2.5 w-full overflow-hidden rounded-full bg-bg"
+    role="progressbar"
+    aria-valuemin={0}
+    aria-valuemax={info.xpForNextLevel}
+    aria-valuenow={info.xpIntoLevel}
+    aria-label="Progress to next level"
+  >
     <div
-      className="h-2.5 w-full overflow-hidden rounded-full bg-bg"
-      role="progressbar"
-      aria-valuemin={0}
-      aria-valuemax={info.xpForNextLevel}
-      aria-valuenow={info.xpIntoLevel}
-      aria-label="Progress to next level"
-    >
-      <div
-        className="h-full rounded-full bg-accent transition-[width] duration-500"
-        style={{ width: `${Math.round(info.progress * 100)}%` }}
-      />
-    </div>
-  </Card>
+      className="h-full rounded-full bg-accent transition-[width] duration-500"
+      style={{ width: `${Math.round(info.progress * 100)}%` }}
+    />
+  </div>
 );
+
+export const LevelCard: React.FC<LevelCardProps> = ({ info, compact = false }) => {
+  if (compact) {
+    return (
+      <Card className="flex h-full flex-col justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-2xl bg-accent text-accent-ink">
+            <span className="text-[8px] leading-none font-black tracking-wider uppercase">Lvl</span>
+            <span className="font-mono text-xl leading-none font-black">{info.level}</span>
+          </span>
+          <p className="min-w-0 text-sm leading-tight font-black">{info.title}</p>
+        </div>
+        <div className="space-y-1.5">
+          <p className="flex items-center gap-1 text-[11px] font-semibold text-muted">
+            <Zap className="h-3 w-3 shrink-0 text-accent" />
+            <span className="font-mono">
+              {info.xpIntoLevel}/{info.xpForNextLevel} XP
+            </span>
+          </p>
+          <Bar info={info} />
+        </div>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="space-y-3">
+      <div className="flex items-center gap-4">
+        <span className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-accent text-accent-ink">
+          <span className="text-[9px] leading-none font-black tracking-wider uppercase">Lvl</span>
+          <span className="font-mono text-2xl leading-none font-black">{info.level}</span>
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-lg leading-tight font-black">{info.title}</p>
+          <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-muted">
+            <Zap className="h-3.5 w-3.5 text-accent" />
+            <span className="font-mono">
+              {info.xpIntoLevel} / {info.xpForNextLevel} XP to level {info.level + 1}
+            </span>
+          </p>
+        </div>
+      </div>
+      <Bar info={info} />
+    </Card>
+  );
+};

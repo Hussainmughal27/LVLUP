@@ -26,7 +26,7 @@ export const TAB_PATHS = TABS.map((tab) => tab.path);
 export const TabBar: React.FC<{ current: RoutePath }> = ({ current }) => (
   <nav
     aria-label="Primary"
-    className="fixed bottom-0 left-1/2 z-30 w-full max-w-[390px] -translate-x-1/2 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+    className="fixed bottom-0 left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
   >
     <div className="grid grid-cols-5 px-1 pt-1.5 pb-1">
       {TABS.map(({ path, labelKey, Icon }) => {

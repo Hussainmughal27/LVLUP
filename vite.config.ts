@@ -3,8 +3,11 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// GitHub Pages serves this repo under /lvlup/. Cloudflare and localhost use /.
-const BASE = process.env.GITHUB_PAGES === 'true' ? '/lvlup/' : '/';
+// GitHub Pages serves the repo under /<RepoName>/ (case sensitive, so it is
+// read from the workflow's GITHUB_REPOSITORY, not typed). Cloudflare and
+// localhost use /.
+const REPO = process.env.GITHUB_REPOSITORY?.split('/')[1] || 'LVLUP';
+const BASE = process.env.GITHUB_PAGES === 'true' ? `/${REPO}/` : '/';
 
 export default defineConfig({
   base: BASE,

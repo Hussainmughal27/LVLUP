@@ -336,6 +336,7 @@
   },
   "streak": {
     "unit": "workouts in a row",
+    "short": "Day streak",
     "best": "Best {count}",
     "sickButton": "Not feeling well?",
     "undoSick": "Undo sick day",

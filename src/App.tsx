@@ -243,7 +243,7 @@ export function App() {
   }
 
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-[390px] bg-bg pt-[env(safe-area-inset-top)] text-ink shadow-2xl">
+    <div className="mx-auto min-h-dvh w-full max-w-[480px] bg-bg pt-[env(safe-area-inset-top)] text-ink shadow-2xl">
       {storageError && (
         <div className="bg-danger/20 px-4 py-2 text-center text-xs font-semibold text-danger">
           {t('errors.storage')}

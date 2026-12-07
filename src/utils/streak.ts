@@ -37,8 +37,12 @@ function iso(d: Date): string {
 export function computeStreak(input: StreakInput): StreakInfo {
   const today = input.today ?? new Date();
   const todayDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  const [y, m, d] = input.startDate.split('-').map(Number);
   const done = new Set(input.sessions.filter((s) => s.status === 'completed').map((s) => s.date));
+  // The streak starts on the programme start date, or on the first finished
+  // workout if that came earlier (people often train before the start date).
+  let startDate = input.startDate;
+  for (const day of done) if (day < startDate) startDate = day;
+  const [y, m, d] = startDate.split('-').map(Number);
   const sick = new Set(input.sickDays);
 
   let current = 0;

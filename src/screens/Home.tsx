@@ -126,7 +126,7 @@ export const Home: React.FC<HomeProps> = ({
   const tip = restTips[now.getDate() % Math.max(restTips.length, 1)] ?? '';
 
   return (
-    <div className="space-y-5 px-4 pt-6 pb-28">
+    <div className="space-y-4 px-4 pt-5 pb-28">
       {/* Greeting */}
       <header className="flex items-start justify-between gap-3">
         <div>
@@ -190,13 +190,15 @@ export const Home: React.FC<HomeProps> = ({
         </div>
       </Card>
 
-      <LevelCard info={levelInfo} />
-
-      <StreakCard
-        streak={streak}
-        onSick={() => setSickOpen(true)}
-        onUndoSick={undoSick}
-      />
+      {/* Level and streak: two equal cards */}
+      <div className="grid grid-cols-2 gap-3">
+        <LevelCard info={levelInfo} compact />
+        <StreakCard
+          streak={streak}
+          onSick={() => setSickOpen(true)}
+          onUndoSick={undoSick}
+        />
+      </div>
 
       {/* Today hero */}
       {inProgressSession && inProgressCounts ? (
@@ -327,12 +329,6 @@ export const Home: React.FC<HomeProps> = ({
         </Card>
       )}
 
-      <BackupReminder
-        lastBackupAt={settings.lastBackupAt}
-        completedCount={completed.length}
-        onBackup={() => void backupNow()}
-      />
-
       {/* This week */}
       <Card className="space-y-3">
         <SectionTitle>{t('home.thisWeek')}</SectionTitle>
@@ -358,6 +354,12 @@ export const Home: React.FC<HomeProps> = ({
           </div>
         </div>
       </Card>
+
+      <BackupReminder
+        lastBackupAt={settings.lastBackupAt}
+        completedCount={completed.length}
+        onBackup={() => void backupNow()}
+      />
 
       <SickSheet
         open={sickOpen}

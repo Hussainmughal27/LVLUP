@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertTriangle, ArrowLeftRight, History, Info, Sparkles } from 'lucide-react';
+import { AlertTriangle, ArrowLeftRight, Film, History, Info, Sparkles } from 'lucide-react';
 import { ExerciseAnimation } from '../ExerciseAnimation';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
@@ -35,6 +35,9 @@ interface ExerciseSetupProps {
   onOpenDetail: () => void;
   onOpenHistory: () => void;
   onSwap: () => void;
+  clipCount: number;
+  onRecord: () => void;
+  onViewClips: () => void;
 }
 
 export const ExerciseSetup: React.FC<ExerciseSetupProps> = ({
@@ -57,6 +60,9 @@ export const ExerciseSetup: React.FC<ExerciseSetupProps> = ({
   onOpenDetail,
   onOpenHistory,
   onSwap,
+  clipCount,
+  onRecord,
+  onViewClips,
 }) => {
   const [roast, setRoast] = useState<string | null>(null);
   const loadType = getExerciseLoadType(exercise);
@@ -130,6 +136,23 @@ export const ExerciseSetup: React.FC<ExerciseSetupProps> = ({
               <ArrowLeftRight className="h-3.5 w-3.5 text-accent" />
               {t('player.swapBtn')}
             </button>
+            <button
+              type="button"
+              onClick={onRecord}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-bg px-3 text-xs font-bold text-ink"
+            >
+              <Film className="h-3.5 w-3.5 text-accent" />
+              Record
+            </button>
+            {clipCount > 0 && (
+              <button
+                type="button"
+                onClick={onViewClips}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-accent/40 bg-accent/10 px-3 text-xs font-bold text-accent"
+              >
+                {clipCount} {clipCount === 1 ? 'clip' : 'clips'}
+              </button>
+            )}
           </div>
         </Card>
 

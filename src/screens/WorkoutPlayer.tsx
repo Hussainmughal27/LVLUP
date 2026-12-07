@@ -653,6 +653,9 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
           onOpenDetail={() => meta && onOpenExerciseDetail(meta)}
           onOpenHistory={() => void openHistory()}
           onSwap={() => setPickerMode('swap')}
+          clipCount={clips.filter((c) => c.exerciseId === current.exerciseId).length}
+          onRecord={() => setCameraOpen(true)}
+          onViewClips={() => setClipsOpen(true)}
         />
       )}
 

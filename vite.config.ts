@@ -3,7 +3,11 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// GitHub Pages serves this repo under /lvlup/. Cloudflare and localhost use /.
+const BASE = process.env.GITHUB_PAGES === 'true' ? '/lvlup/' : '/';
+
 export default defineConfig({
+  base: BASE,
   plugins: [
     react(),
     tailwindcss(),
@@ -15,13 +19,13 @@ export default defineConfig({
         // gym with no signal.
         globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,webp,woff2}'],
         navigateFallback: 'index.html',
-        navigateFallbackDenylist: [/^\/audio\//, /^\/media\//],
+        navigateFallbackDenylist: [/\/audio\//, /\/media\//],
         cleanupOutdatedCaches: true,
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         // Voice clips are cached the first time they are played or shown.
         runtimeCaching: [
           {
-            urlPattern: ({ url }: { url: URL }) => url.pathname.startsWith('/audio/'),
+            urlPattern: ({ url }: { url: URL }) => url.pathname.startsWith(`${BASE}audio/`),
             handler: 'CacheFirst',
             options: {
               cacheName: 'lvlup-audio-v2',
@@ -31,9 +35,9 @@ export default defineConfig({
         ],
       },
       manifest: {
-        id: '/',
-        start_url: '/',
-        scope: '/',
+        id: BASE,
+        start_url: BASE,
+        scope: BASE,
         orientation: 'portrait',
         categories: ['health', 'fitness', 'sports'],
         name: 'LVLUP',
@@ -44,13 +48,13 @@ export default defineConfig({
         display: 'standalone',
         icons: [
           {
-            src: '/icon-192.png',
+            src: `${BASE}icon-192.png`,
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: '/icon-512.png',
+            src: `${BASE}icon-512.png`,
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any',

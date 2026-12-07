@@ -1,4 +1,5 @@
 import manifest from '../data/audio-manifest.json';
+import { assetUrl } from './assetUrl';
 
 interface AudioManifest {
   exercises: Record<string, { cue?: string[]; howto?: string }>;
@@ -10,19 +11,19 @@ const MANIFEST = manifest as unknown as AudioManifest;
 
 /** Clip for one form cue (index starts at 0). */
 export const cueClip = (id: string, index: number): string | undefined =>
-  MANIFEST.exercises[id]?.cue?.[index] || undefined;
+  assetUrl(MANIFEST.exercises[id]?.cue?.[index] || undefined);
 
 /** Clip that reads the whole "How to do it" list. */
 export const howtoClip = (id: string): string | undefined =>
-  MANIFEST.exercises[id]?.howto || undefined;
+  assetUrl(MANIFEST.exercises[id]?.howto || undefined);
 
 /** A hype line only has audio if it was pre-recorded with exactly this text. */
 export const messageClip = (text: string | null | undefined): string | undefined =>
-  text ? MANIFEST.messages[text] : undefined;
+  text ? assetUrl(MANIFEST.messages[text]) : undefined;
 
 /** Fixed lines: welcome, workout_start, workout_complete, rest_start, keep_going. */
 export const eventClip = (name: string): string | undefined =>
-  MANIFEST.events[name] || undefined;
+  assetUrl(MANIFEST.events[name] || undefined);
 
 /* ---------- sound on/off (a device preference, like in other apps) ---------- */
 const PREF_KEY = 'lvlup_sound_on';

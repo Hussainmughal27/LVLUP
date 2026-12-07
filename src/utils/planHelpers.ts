@@ -1,6 +1,7 @@
 import exercisesData from '../data/exercises.json';
 import mediaData from '../data/exercise-media.json';
 import planData from '../data/plan.json';
+import { assetUrl } from './assetUrl';
 import {
   Exercise,
   ExerciseBest,
@@ -26,7 +27,7 @@ export const EXERCISES: Exercise[] = (
   exercisesData as unknown as Exercise[]
 ).map((ex) => {
   const entry = MEDIA[ex.id];
-  const frames = entry?.frames?.filter(Boolean) ?? [];
+  const frames = (entry?.frames?.filter(Boolean) ?? []).map((f) => assetUrl(f));
   return {
     ...ex,
     media: frames.length > 0 ? { frames } : null,

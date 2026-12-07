@@ -8,6 +8,8 @@ import { EXERCISES } from '../utils/planHelpers';
 interface ExercisesProps {
     onSelectExercise: (exercise: Exercise) => void;
     unavailable: string[];
+    /** Inside the Workout tab: no page title or outer padding. */
+    embedded?: boolean;
 }
 
 const MUSCLE_FILTERS: ('all' | MuscleGroup)[] = [
@@ -24,7 +26,7 @@ const MUSCLE_FILTERS: ('all' | MuscleGroup)[] = [
     'core',
 ];
 
-export const Exercises: React.FC<ExercisesProps> = ({ onSelectExercise, unavailable }) => {
+export const Exercises: React.FC<ExercisesProps> = ({ onSelectExercise, unavailable, embedded = false }) => {
     const [query, setQuery] = useState('');
     const [selectedMuscle, setSelectedMuscle] = useState<'all' | MuscleGroup>('all');
     const [hideMissing, setHideMissing] = useState(true);
@@ -45,10 +47,12 @@ export const Exercises: React.FC<ExercisesProps> = ({ onSelectExercise, unavaila
     }, [query, selectedMuscle, hideMissing, unavailable]);
 
     return (
-        <div className="space-y-4 px-4 pt-4 pb-28">
-            <h1 className="text-2xl font-black text-ink">
-                {t('exercises.title')}
-            </h1>
+        <div className={embedded ? 'space-y-4' : 'space-y-4 px-4 pt-4 pb-28'}>
+            {!embedded && (
+                <h1 className="text-2xl font-black text-ink">
+                    {t('exercises.title')}
+                </h1>
+            )}
 
             {/* Search Input */}
             <div className="relative">

@@ -1,11 +1,5 @@
 import React from 'react';
-import {
-  CalendarDays,
-  Dumbbell,
-  House,
-  TrendingUp,
-  UserRound,
-} from 'lucide-react';
+import { Dumbbell, House, UserRound } from 'lucide-react';
 import { t } from '../i18n';
 import { navigate, RoutePath } from '../router';
 
@@ -15,9 +9,7 @@ const TABS: {
   Icon: React.FC<{ className?: string }>;
 }[] = [
   { path: '/', labelKey: 'nav.home', Icon: House },
-  { path: '/plan', labelKey: 'nav.plan', Icon: CalendarDays },
-  { path: '/exercises', labelKey: 'nav.exercises', Icon: Dumbbell },
-  { path: '/progress', labelKey: 'nav.progress', Icon: TrendingUp },
+  { path: '/train', labelKey: 'nav.train', Icon: Dumbbell },
   { path: '/profile', labelKey: 'nav.profile', Icon: UserRound },
 ];
 
@@ -28,7 +20,7 @@ export const TabBar: React.FC<{ current: RoutePath }> = ({ current }) => (
     aria-label="Primary"
     className="fixed bottom-0 left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
   >
-    <div className="grid grid-cols-5 px-1 pt-1.5 pb-1">
+    <div className="grid grid-cols-3 px-1 pt-1.5 pb-1">
       {TABS.map(({ path, labelKey, Icon }) => {
         const active = current === path;
         return (

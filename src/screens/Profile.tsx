@@ -7,6 +7,7 @@ import { Card, SectionTitle } from '../components/ui/Card';
 import { AchievementIcon } from '../components/AchievementIcon';
 import { AchievementsSheet } from '../components/AchievementsSheet';
 import { ThemeCard } from '../components/ThemeCard';
+import { Progress } from './Progress';
 import { ACHIEVEMENTS, getAchievement } from '../utils/achievements';
 import { LevelCard } from '../components/LevelCard';
 import { ClipStorageCard } from '../components/creator/ClipStorageCard';
@@ -79,6 +80,7 @@ export const Profile: React.FC<ProfileProps> = ({
   const [confirmReset, setConfirmReset] = useState(false);
   const [gymOpen, setGymOpen] = useState(false);
   const [achOpen, setAchOpen] = useState(false);
+  const [view, setView] = useState<'overview' | 'settings'>('overview');
   const recentAchievements = [...achievements]
     .sort((a, b) => b.unlockedAt - a.unlockedAt)
     .map((a) => getAchievement(a.id))
@@ -178,6 +180,25 @@ export const Profile: React.FC<ProfileProps> = ({
     <div className="space-y-5 px-4 pt-6 pb-28">
       <h1 className="text-2xl font-black">{t('profile.title')}</h1>
 
+      <div className="grid grid-cols-2 gap-1 rounded-2xl border border-line bg-surface p-1" role="tablist">
+        {(['overview', 'settings'] as const).map((v) => (
+          <button
+            key={v}
+            type="button"
+            role="tab"
+            aria-selected={view === v}
+            onClick={() => setView(v)}
+            className={`min-h-10 rounded-xl text-xs font-extrabold capitalize ${
+              view === v ? 'bg-accent text-accent-ink' : 'text-muted'
+            }`}
+          >
+            {v}
+          </button>
+        ))}
+      </div>
+
+      {view === 'overview' && (
+        <div className="anim-page space-y-5">
       <LevelCard info={levelInfo} />
 
       <Card className="space-y-3">
@@ -209,6 +230,12 @@ export const Profile: React.FC<ProfileProps> = ({
 
       {achOpen && <AchievementsSheet unlocked={achievements} onClose={() => setAchOpen(false)} />}
 
+      <Progress weightUnit={settings.weightUnit} onStorageError={onStorageError} />
+        </div>
+      )}
+
+      {view === 'settings' && (
+        <div className="anim-page space-y-5">
       <ThemeCard />
 
       <Card className="space-y-3">
@@ -473,6 +500,8 @@ export const Profile: React.FC<ProfileProps> = ({
         </div>
         <p className="text-xs leading-relaxed text-muted">{t('profile.credit')}</p>
       </Card>
+        </div>
+      )}
 
       {confirmReset && (
         <div

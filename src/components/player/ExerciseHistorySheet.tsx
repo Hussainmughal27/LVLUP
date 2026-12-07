@@ -1,5 +1,6 @@
 import React from 'react';
 import { History, X } from 'lucide-react';
+import { sessionName } from '../../utils/sessionName';
 import { t } from '../../i18n';
 import { ExerciseHistoryEntry, LoadType, WeightUnit } from '../../types/fitness';
 import { formatShortDate, formatWeight } from '../../utils/planHelpers';
@@ -71,7 +72,7 @@ export const ExerciseHistorySheet: React.FC<ExerciseHistorySheetProps> = ({
                       {formatShortDate(entry.date)}
                     </span>
                     <span className="font-semibold text-muted">
-                      {t(`sessions.${entry.sessionKey}`)}
+                      {sessionName(entry)}
                     </span>
                   </div>
                   <div className="mt-2 flex flex-wrap gap-1.5">

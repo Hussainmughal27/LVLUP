@@ -3,6 +3,7 @@ import { Lock, X } from 'lucide-react';
 import { AchievementState } from '../types/fitness';
 import { ACHIEVEMENTS, ACHIEVEMENT_CATEGORIES } from '../utils/achievements';
 import { AchievementIcon } from './AchievementIcon';
+import { Portal } from './ui/Portal';
 
 interface AchievementsSheetProps {
   unlocked: AchievementState[];
@@ -30,7 +31,8 @@ export const AchievementsSheet: React.FC<AchievementsSheetProps> = ({ unlocked, 
   ];
 
   return (
-    <div
+    <Portal>
+<div
       className="anim-fade fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-xs"
       onClick={onClose}
     >
@@ -144,5 +146,6 @@ export const AchievementsSheet: React.FC<AchievementsSheetProps> = ({ unlocked, 
         </div>
       </div>
     </div>
+    </Portal>
   );
 };

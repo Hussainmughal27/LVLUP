@@ -4,6 +4,7 @@ import { t } from '../i18n';
 import { Tone, WeightUnit, WorkoutSession } from '../types/fitness';
 import { pickMessage } from '../utils/messages';
 import { SpokenText } from '../components/SpokenText';
+import { sessionName } from '../utils/sessionName';
 import { XPEarnedCard } from '../components/XPEarnedCard';
 import { AwardResult } from '../utils/progression';
 import {
@@ -37,9 +38,9 @@ export const FinishSummary: React.FC<FinishSummaryProps> = ({
     () =>
       pickMessage('workoutDone', tone, {
         name: displayName,
-        session: t(`sessions.${session.sessionKey}`),
+        session: sessionName(session),
       }),
-    [tone, displayName, session.sessionKey]
+    [tone, displayName, session]
   );
 
   const { done: doneSets } = countDoneSets(session);
@@ -58,7 +59,7 @@ export const FinishSummary: React.FC<FinishSummaryProps> = ({
         </span>
 
         <h1 className="mt-2 text-2xl font-black text-ink">
-          {t(`sessions.${session.sessionKey}`)}
+          {sessionName(session)}
         </h1>
 
         {message && (

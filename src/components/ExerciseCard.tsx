@@ -18,8 +18,16 @@ export const ExerciseCard: React.FC<ExerciseCardProps> = ({
         <button
             type="button"
             onClick={() => onSelect?.(exercise)}
-            className="flex min-h-[64px] w-full items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-3.5 text-left transition-colors active:bg-elevated"
+            className="flex min-h-[72px] w-full items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-3.5 text-left transition-colors active:bg-elevated"
         >
+            {exercise.media?.frames?.[0] && (
+                <img
+                    src={exercise.media.frames[0]}
+                    alt=""
+                    loading="lazy"
+                    className="h-14 w-14 shrink-0 rounded-xl bg-elevated object-cover"
+                />
+            )}
             <div className="min-w-0 flex-1">
                 <p className="truncate text-[15px] font-bold text-ink">
                     {exercise.name}

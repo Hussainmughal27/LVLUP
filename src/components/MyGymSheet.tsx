@@ -1,6 +1,7 @@
 import React from 'react';
 import { Check, X } from 'lucide-react';
 import { t } from '../i18n';
+import { Portal } from './ui/Portal';
 import { EquipmentType } from '../types/fitness';
 import { EXERCISES } from '../utils/planHelpers';
 
@@ -39,7 +40,8 @@ export const MyGymSheet: React.FC<MyGymSheetProps> = ({
   };
 
   return (
-    <div
+    <Portal>
+<div
       className="anim-fade fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-xs"
       onClick={onClose}
     >
@@ -118,5 +120,6 @@ export const MyGymSheet: React.FC<MyGymSheetProps> = ({
         </div>
       </div>
     </div>
+    </Portal>
   );
 };

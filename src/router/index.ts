@@ -5,9 +5,7 @@ import { useSyncExternalStore } from 'react';
 
 export type RoutePath =
   | '/'
-  | '/plan'
-  | '/exercises'
-  | '/progress'
+  | '/train'
   | '/profile'
   | '/workout'
   | '/summary'
@@ -15,9 +13,7 @@ export type RoutePath =
 
 export const KNOWN_PATHS: RoutePath[] = [
   '/',
-  '/plan',
-  '/exercises',
-  '/progress',
+  '/train',
   '/profile',
   '/workout',
   '/summary',
@@ -33,6 +29,9 @@ function emit(): void {
 function readPath(): RoutePath {
   const raw = window.location.hash.replace(/^#/, '').split('?')[0] || '/';
   const path = raw.startsWith('/') ? raw : `/${raw}`;
+  // Old links from before the 3 tab layout
+  if (path === '/plan' || path === '/exercises') return '/train';
+  if (path === '/progress') return '/profile';
   return (KNOWN_PATHS as string[]).includes(path) ? (path as RoutePath) : '/';
 }
 

@@ -16,6 +16,8 @@ import {
 interface PlanProps {
   settings: UserSettings;
   onSelectExercise: (exercise: Exercise) => void;
+  /** Inside the Workout tab: no page title or outer padding. */
+  embedded?: boolean;
 }
 
 const MUSCLES: MuscleGroup[] = [
@@ -32,7 +34,7 @@ const MUSCLES: MuscleGroup[] = [
 ];
 const BAR_MAX = 25; // a full bar = 25 sets a week
 
-export const Plan: React.FC<PlanProps> = ({ settings, onSelectExercise }) => {
+export const Plan: React.FC<PlanProps> = ({ settings, onSelectExercise, embedded = false }) => {
   const todayKey = getTodayWeekdayKey();
   const { currentBlock, weekNumber, isPreStart } = getProgramProgress(settings.startDate);
   const [blockId, setBlockId] = useState(currentBlock.id);
@@ -55,11 +57,13 @@ export const Plan: React.FC<PlanProps> = ({ settings, onSelectExercise }) => {
   }
 
   return (
-    <div className="space-y-6 px-4 pt-6 pb-28">
-      <div>
-        <h1 className="text-2xl font-black">{t('plan.title')}</h1>
-        <p className="text-xs font-medium text-muted">{t('plan.subtitle')}</p>
-      </div>
+    <div className={embedded ? 'space-y-6' : 'space-y-6 px-4 pt-6 pb-28'}>
+      {!embedded && (
+        <div>
+          <h1 className="text-2xl font-black">{t('plan.title')}</h1>
+          <p className="text-xs font-medium text-muted">{t('plan.subtitle')}</p>
+        </div>
+      )}
 
       {/* Blocks */}
       <section className="space-y-2.5">

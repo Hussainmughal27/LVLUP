@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
+import { Portal } from '../ui/Portal';
 import { storage } from '../../storage';
 import { MediaAsset } from '../../types/fitness';
 import { formatBytes, formatClipTime } from '../../utils/media';
@@ -90,6 +91,7 @@ const ClipItem: React.FC<{
 };
 
 export const ClipsSheet: React.FC<ClipsSheetProps> = ({ title, clips, onDelete, onClose }) => (
+  <Portal>
   <div
     className="anim-fade fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-xs"
     onClick={onClose}
@@ -119,4 +121,5 @@ export const ClipsSheet: React.FC<ClipsSheetProps> = ({ title, clips, onDelete, 
       </div>
     </div>
   </div>
+  </Portal>
 );

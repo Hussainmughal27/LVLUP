@@ -3,13 +3,11 @@ import { ExerciseDetailSheet } from './components/ExerciseDetailSheet';
 import { TAB_PATHS, TabBar } from './components/TabBar';
 import { t } from './i18n';
 import { navigate, useRoute } from './router';
-import { Exercises } from './screens/Exercises';
 import { FinishSummary } from './screens/FinishSummary';
 import { Home } from './screens/Home';
 import { ProfileInput, Welcome } from './screens/Welcome';
-import { Plan } from './screens/Plan';
 import { Profile } from './screens/Profile';
-import { Progress } from './screens/Progress';
+import { Train } from './screens/Train';
 import { WorkoutPlayer } from './screens/WorkoutPlayer';
 import {
   generateId,
@@ -22,6 +20,7 @@ import {
   AchievementState,
   Exercise,
   ExerciseLog,
+  Routine,
   SetLog,
   UserSettings,
   WorkoutSession,
@@ -182,11 +181,41 @@ export function App() {
       overrideSessionKey ?? PLAN.week_template[getTodayWeekdayKey(today)];
     if (!sessionKey || sessionKey === 'rest' || !PLAN.days[sessionKey]) return;
 
+    const { weekNumber } = getProgramProgress(settings.startDate, today);
+    await beginSession(sessionKey, getSessionPlan(sessionKey, weekNumber), {
+      deload: isDeloadWeek(weekNumber),
+    });
+  };
+
+  // A ready made routine from the Explore list. No deload weeks: those belong to the program.
+  const handleStartRoutine = async (routine: Routine, dayIndex: number) => {
+    if (inProgressSession) {
+      openPlayer(inProgressSession);
+      return;
+    }
+    const day = routine.days[dayIndex];
+    if (!day) return;
+    const planned = day.exercises.filter(
+      (e) => !settings.unavailableExercises.includes(e.exerciseId)
+    );
+    if (planned.length === 0) return;
+    await beginSession(`routine:${routine.id}`, planned, {
+      title: `${routine.name} · ${day.name}`,
+      deload: false,
+    });
+  };
+
+  const beginSession = async (
+    sessionKey: string,
+    planned: { exerciseId: string; sets: number; reps: string }[],
+    opts: { title?: string; deload: boolean }
+  ) => {
+    if (startingRef.current) return;
+    const today = new Date();
     startingRef.current = true;
     try {
       const { weekNumber } = getProgramProgress(settings.startDate, today);
-      const planned = getSessionPlan(sessionKey, weekNumber);
-      const deload = isDeloadWeek(weekNumber);
+      const deload = opts.deload;
 
       const exercises: ExerciseLog[] = await Promise.all(
         planned.map(async (item) => {
@@ -220,6 +249,7 @@ export function App() {
         id: generateId(),
         date: getLocalDateISO(today),
         sessionKey,
+        ...(opts.title ? { title: opts.title } : {}),
         weekNumber,
         status: 'in_progress',
         startedAt: Date.now(),
@@ -302,19 +332,11 @@ export function App() {
                 onUpdateSettings={(patch) => void saveSettings({ ...settings, ...patch })}
               />
             )}
-            {path === '/plan' && (
-              <Plan settings={settings} onSelectExercise={setSelectedExercise} />
-            )}
-            {path === '/exercises' && (
-              <Exercises
+            {path === '/train' && (
+              <Train
+                settings={settings}
                 onSelectExercise={setSelectedExercise}
-                unavailable={settings.unavailableExercises}
-              />
-            )}
-            {path === '/progress' && (
-              <Progress
-                weightUnit={settings.weightUnit}
-                onStorageError={handleStorageError}
+                onStartRoutine={(routine, dayIndex) => void handleStartRoutine(routine, dayIndex)}
               />
             )}
             {path === '/profile' && (

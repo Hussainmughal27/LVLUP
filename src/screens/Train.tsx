@@ -1,0 +1,74 @@
+import React, { useState } from 'react';
+import { ExploreRoutines } from '../components/ExploreRoutines';
+import { Exercises } from './Exercises';
+import { Plan } from './Plan';
+import { Exercise, Routine, UserSettings } from '../types/fitness';
+
+type Segment = 'program' | 'explore' | 'exercises';
+
+const SEGMENTS: { id: Segment; label: string }[] = [
+  { id: 'program', label: 'Program' },
+  { id: 'explore', label: 'Explore' },
+  { id: 'exercises', label: 'Exercises' },
+];
+
+// Remembered while the app is open, so coming back lands where you left.
+let lastSegment: Segment = 'program';
+
+interface TrainProps {
+  settings: UserSettings;
+  onSelectExercise: (exercise: Exercise) => void;
+  onStartRoutine: (routine: Routine, dayIndex: number) => void;
+}
+
+/** The Workout tab: your program, ready made routines, and the exercise library. */
+export const Train: React.FC<TrainProps> = ({ settings, onSelectExercise, onStartRoutine }) => {
+  const [segment, setSegment] = useState<Segment>(lastSegment);
+  const pick = (s: Segment) => {
+    lastSegment = s;
+    setSegment(s);
+  };
+
+  return (
+    <div className="space-y-4 px-4 pt-5 pb-28">
+      <h1 className="text-2xl font-black">Workout</h1>
+
+      <div className="grid grid-cols-3 gap-1 rounded-2xl border border-line bg-surface p-1" role="tablist">
+        {SEGMENTS.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            role="tab"
+            aria-selected={segment === s.id}
+            onClick={() => pick(s.id)}
+            className={`min-h-10 rounded-xl text-xs font-extrabold ${
+              segment === s.id ? 'bg-accent text-accent-ink' : 'text-muted'
+            }`}
+          >
+            {s.label}
+          </button>
+        ))}
+      </div>
+
+      <div key={segment} className="anim-page">
+        {segment === 'program' && (
+          <Plan settings={settings} onSelectExercise={onSelectExercise} embedded />
+        )}
+        {segment === 'explore' && (
+          <ExploreRoutines
+            restSeconds={settings.restSeconds}
+            unavailable={settings.unavailableExercises}
+            onStart={onStartRoutine}
+          />
+        )}
+        {segment === 'exercises' && (
+          <Exercises
+            onSelectExercise={onSelectExercise}
+            unavailable={settings.unavailableExercises}
+            embedded
+          />
+        )}
+      </div>
+    </div>
+  );
+};

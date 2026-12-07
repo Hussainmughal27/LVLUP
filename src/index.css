@@ -109,7 +109,10 @@
   100% { transform: scale(1); }
 }
 
-.anim-page { animation: page-in var(--dur-base) var(--ease-out) both; }
+/* backwards, NOT both: a finished transform animation that keeps its end state
+   becomes the containing block of every position:fixed sheet inside the page,
+   which pushes sheets below the screen. */
+.anim-page { animation: page-in var(--dur-base) var(--ease-out) backwards; }
 .anim-sheet { animation: sheet-up var(--dur-slow) var(--ease-out) both; }
 .anim-fade { animation: fade-in var(--dur-base) ease both; }
 .anim-chevron { animation: chevron-rise 2s ease-in-out infinite; }
@@ -125,7 +128,7 @@
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
-.anim-rise { animation: rise-in var(--dur-base) var(--ease-out) both; }
+.anim-rise { animation: rise-in var(--dur-base) var(--ease-out) backwards; }
 .anim-rise:nth-child(2) { animation-delay: 40ms; }
 .anim-rise:nth-child(3) { animation-delay: 80ms; }
 .anim-rise:nth-child(4) { animation-delay: 120ms; }

@@ -5,6 +5,7 @@ import { Button } from '../components/ui/Button';
 import { BackupReminder } from '../components/BackupReminder';
 import { SickSheet } from '../components/SickSheet';
 import { StreakCard } from '../components/StreakCard';
+import { sessionName } from '../utils/sessionName';
 import { LevelCard } from '../components/LevelCard';
 import { LevelInfo } from '../utils/level';
 import { Card, SectionTitle } from '../components/ui/Card';
@@ -202,7 +203,7 @@ export const Home: React.FC<HomeProps> = ({
           <div>
             <SectionTitle>{t('home.todayLabel')}</SectionTitle>
             <h2 className="mt-1 text-2xl font-black">
-              {t(`sessions.${inProgressSession.sessionKey}`)}
+              {sessionName(inProgressSession)}
             </h2>
             <p className="mt-1 text-sm text-muted">
               {t('home.setsProgress', {

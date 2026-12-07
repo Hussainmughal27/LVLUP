@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Film, RefreshCw, Square, Upload, X } from 'lucide-react';
+import { Portal } from '../ui/Portal';
 import {
   MAX_CLIP_MS,
   MAX_FILE_BYTES,
@@ -260,7 +261,8 @@ export const CameraSheet: React.FC<CameraSheetProps> = ({ title, onSave, onClose
   const recording = phase === 'recording';
 
   return (
-    <div className="fixed inset-0 z-[60] flex justify-center bg-black">
+    <Portal>
+<div className="fixed inset-0 z-[60] flex justify-center bg-black">
       <div className="relative flex h-full w-full max-w-[480px] flex-col bg-black text-white">
         {/* Top bar */}
         <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 bg-gradient-to-b from-black/70 to-transparent px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-6">
@@ -416,5 +418,6 @@ export const CameraSheet: React.FC<CameraSheetProps> = ({ title, onSave, onClose
         />
       </div>
     </div>
+    </Portal>
   );
 };

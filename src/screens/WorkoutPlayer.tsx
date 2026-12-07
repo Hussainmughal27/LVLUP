@@ -5,6 +5,7 @@ import { EditSetsSheet } from '../components/player/EditSetsSheet';
 import { ExerciseComplete } from '../components/player/ExerciseComplete';
 import { ExerciseHistorySheet } from '../components/player/ExerciseHistorySheet';
 import { CameraSheet, CapturedMedia } from '../components/creator/CameraSheet';
+import { sessionName } from '../utils/sessionName';
 import { ClipsSheet } from '../components/creator/ClipsSheet';
 import { ExercisePickerModal } from '../components/player/ExercisePickerModal';
 import { ExerciseSetup } from '../components/player/ExerciseSetup';
@@ -601,7 +602,7 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
 
           <div className="text-center">
             <p className="text-xs font-extrabold tracking-wider text-accent uppercase">
-              {t(`sessions.${session.sessionKey}`)}
+              {sessionName(session)}
             </p>
             <p className="text-xs font-semibold text-muted">
               {t('player.exerciseProgress', {

@@ -100,6 +100,7 @@ export interface ExerciseBest {
 export interface ExerciseHistoryEntry {
   date: string;
   sessionKey: string;
+  title?: string;
   loadType?: LoadType;
   sets: SetLog[];
   note?: string;
@@ -124,6 +125,7 @@ export interface WorkoutSession {
   id: string;
   date: string; // local YYYY-MM-DD
   sessionKey: string;
+  title?: string; // set for routine workouts (sessionKey is then routine:<id>)
   weekNumber: number;
   status: 'in_progress' | 'completed';
   startedAt: number;
@@ -160,6 +162,16 @@ export interface MediaAsset {
   durationMs: number; // 0 for photos and unknown lengths
   sizeBytes: number;
   createdAt: number;
+}
+
+export interface Routine {
+  id: string;
+  name: string;
+  level: 'Beginner' | 'Intermediate' | 'Advanced';
+  daysPerWeek: string;
+  goal: string;
+  description: string;
+  days: { name: string; exercises: { exerciseId: string; sets: number; reps: string }[] }[];
 }
 
 export interface BackupPayload {

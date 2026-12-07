@@ -363,6 +363,7 @@ class IndexedDBAdapter implements StorageAdapter {
       results.push({
         date: session.date,
         sessionKey: session.sessionKey,
+        title: session.title,
         loadType: entry.loadType,
         sets: doneSets,
         note: entry.note?.trim() || undefined,

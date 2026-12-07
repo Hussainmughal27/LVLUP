@@ -12,6 +12,7 @@ import {
   WorkoutSession,
   XPEvent,
   AchievementState,
+  MediaAsset,
 } from '../types/fitness';
 
 export interface StorageAdapter {
@@ -30,6 +31,12 @@ export interface StorageAdapter {
   /** Saves only events whose id is new, and returns the ones that were actually added. */
   addXPEvents(events: XPEvent[]): Promise<XPEvent[]>;
   listAchievements(): Promise<AchievementState[]>;
+  /** Photos and videos. The files are NOT part of the JSON backup (too big). */
+  saveMedia(asset: MediaAsset, blob: Blob): Promise<void>;
+  listMedia(sessionId?: string): Promise<MediaAsset[]>;
+  getMediaBlob(id: string): Promise<Blob | undefined>;
+  deleteMedia(id: string): Promise<void>;
+  deleteAllMedia(): Promise<void>;
   /** Saves only achievements not yet unlocked, and returns the ones that were added. */
   addAchievements(items: AchievementState[]): Promise<AchievementState[]>;
   exportAll(): Promise<BackupPayload>;
@@ -54,6 +61,15 @@ interface LvlupDB extends DBSchema {
   achievements: {
     key: string;
     value: AchievementState;
+  };
+  media: {
+    key: string;
+    value: MediaAsset;
+    indexes: { 'by-session': string };
+  };
+  mediaBlobs: {
+    key: string;
+    value: Blob;
   };
 }
 
@@ -126,7 +142,7 @@ class IndexedDBAdapter implements StorageAdapter {
 
   private getDB(): Promise<IDBPDatabase<LvlupDB>> {
     if (!this.dbPromise) {
-      this.dbPromise = openDB<LvlupDB>(APP_CONFIG.dbName, 2, {
+      this.dbPromise = openDB<LvlupDB>(APP_CONFIG.dbName, 3, {
         upgrade(db) {
           if (!db.objectStoreNames.contains('settings')) {
             db.createObjectStore('settings');
@@ -141,6 +157,15 @@ class IndexedDBAdapter implements StorageAdapter {
           }
           if (!db.objectStoreNames.contains('achievements')) {
             db.createObjectStore('achievements', { keyPath: 'id' });
+          }
+          // Version 3: workout photos and videos (details and files kept apart
+          // so listing clips never loads the video files into memory).
+          if (!db.objectStoreNames.contains('media')) {
+            const media = db.createObjectStore('media', { keyPath: 'id' });
+            media.createIndex('by-session', 'sessionId');
+          }
+          if (!db.objectStoreNames.contains('mediaBlobs')) {
+            db.createObjectStore('mediaBlobs');
           }
         },
       });
@@ -190,7 +215,51 @@ class IndexedDBAdapter implements StorageAdapter {
 
   async deleteSession(id: string): Promise<void> {
     const db = await this.getDB();
-    await db.delete('sessions', id);
+    const clips = await db.getAllFromIndex('media', 'by-session', id);
+    const tx = db.transaction(['sessions', 'media', 'mediaBlobs'], 'readwrite');
+    await tx.objectStore('sessions').delete(id);
+    for (const clip of clips) {
+      await tx.objectStore('media').delete(clip.id);
+      await tx.objectStore('mediaBlobs').delete(clip.id);
+    }
+    await tx.done;
+  }
+
+  async saveMedia(asset: MediaAsset, blob: Blob): Promise<void> {
+    const db = await this.getDB();
+    const tx = db.transaction(['media', 'mediaBlobs'], 'readwrite');
+    await tx.objectStore('mediaBlobs').put(blob, asset.id);
+    await tx.objectStore('media').put(asset);
+    await tx.done;
+  }
+
+  async listMedia(sessionId?: string): Promise<MediaAsset[]> {
+    const db = await this.getDB();
+    const all = sessionId
+      ? await db.getAllFromIndex('media', 'by-session', sessionId)
+      : await db.getAll('media');
+    return all.sort((a, b) => a.createdAt - b.createdAt);
+  }
+
+  async getMediaBlob(id: string): Promise<Blob | undefined> {
+    const db = await this.getDB();
+    return db.get('mediaBlobs', id);
+  }
+
+  async deleteMedia(id: string): Promise<void> {
+    const db = await this.getDB();
+    const tx = db.transaction(['media', 'mediaBlobs'], 'readwrite');
+    await tx.objectStore('media').delete(id);
+    await tx.objectStore('mediaBlobs').delete(id);
+    await tx.done;
+  }
+
+  async deleteAllMedia(): Promise<void> {
+    const db = await this.getDB();
+    const tx = db.transaction(['media', 'mediaBlobs'], 'readwrite');
+    await tx.objectStore('media').clear();
+    await tx.objectStore('mediaBlobs').clear();
+    await tx.done;
   }
 
   async getInProgressSession(): Promise<WorkoutSession | undefined> {
@@ -422,13 +491,15 @@ class IndexedDBAdapter implements StorageAdapter {
   async clearAll(): Promise<void> {
     const db = await this.getDB();
     const tx = db.transaction(
-      ['settings', 'sessions', 'xpEvents', 'achievements'],
+      ['settings', 'sessions', 'xpEvents', 'achievements', 'media', 'mediaBlobs'],
       'readwrite'
     );
     await tx.objectStore('settings').clear();
     await tx.objectStore('sessions').clear();
     await tx.objectStore('xpEvents').clear();
     await tx.objectStore('achievements').clear();
+    await tx.objectStore('media').clear();
+    await tx.objectStore('mediaBlobs').clear();
     await tx.done;
   }
 }

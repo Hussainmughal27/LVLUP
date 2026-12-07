@@ -2,22 +2,13 @@ import React, { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { ExerciseCard } from '../components/ExerciseCard';
 import { t } from '../i18n';
-import { EquipmentType, Exercise, MuscleGroup } from '../types/fitness';
+import { Exercise, MuscleGroup } from '../types/fitness';
 import { EXERCISES } from '../utils/planHelpers';
 
 interface ExercisesProps {
     onSelectExercise: (exercise: Exercise) => void;
     unavailable: string[];
 }
-
-const EQUIPMENT_FILTERS: ('all' | EquipmentType)[] = [
-    'all',
-    'machine',
-    'cable',
-    'barbell',
-    'dumbbell',
-    'bodyweight',
-];
 
 const MUSCLE_FILTERS: ('all' | MuscleGroup)[] = [
     'all',
@@ -36,7 +27,6 @@ const MUSCLE_FILTERS: ('all' | MuscleGroup)[] = [
 export const Exercises: React.FC<ExercisesProps> = ({ onSelectExercise, unavailable }) => {
     const [query, setQuery] = useState('');
     const [selectedMuscle, setSelectedMuscle] = useState<'all' | MuscleGroup>('all');
-    const [selectedEquipment, setSelectedEquipment] = useState<'all' | EquipmentType>('all');
     const [hideMissing, setHideMissing] = useState(true);
 
     const filteredExercises = useMemo(() => {
@@ -44,17 +34,15 @@ export const Exercises: React.FC<ExercisesProps> = ({ onSelectExercise, unavaila
         return EXERCISES.filter((ex) => {
             const matchesMuscle =
                 selectedMuscle === 'all' || ex.muscle === selectedMuscle;
-            const matchesEquipment =
-                selectedEquipment === 'all' || ex.equipment === selectedEquipment;
             if (hideMissing && unavailable.includes(ex.id)) return false;
             const matchesQuery =
                 !q ||
                 ex.name.toLowerCase().includes(q) ||
                 ex.equipment.toLowerCase().includes(q) ||
                 ex.muscle.toLowerCase().includes(q);
-            return matchesMuscle && matchesEquipment && matchesQuery;
+            return matchesMuscle && matchesQuery;
         });
-    }, [query, selectedMuscle, selectedEquipment, hideMissing, unavailable]);
+    }, [query, selectedMuscle, hideMissing, unavailable]);
 
     return (
         <div className="space-y-4 px-4 pt-4 pb-28">
@@ -101,26 +89,6 @@ export const Exercises: React.FC<ExercisesProps> = ({ onSelectExercise, unavaila
                             {muscle === 'all'
                                 ? t('exercises.allFilter')
                                 : t(`muscles.${muscle}`)}
-                        </button>
-                    );
-                })}
-            </div>
-
-            {/* Equipment Filter Chips */}
-            <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-                {EQUIPMENT_FILTERS.map((eq) => {
-                    const isActive = selectedEquipment === eq;
-                    return (
-                        <button
-                            key={eq}
-                            type="button"
-                            onClick={() => setSelectedEquipment(eq)}
-                            className={`min-h-[40px] shrink-0 rounded-xl border px-3.5 text-xs font-bold transition-colors ${isActive
-                                    ? 'border-[#C6FF3D] bg-[#C6FF3D]/15 text-[#C6FF3D]'
-                                    : 'border-[#272733] bg-[#16161D] text-[#8E8E9E] active:bg-[#1E1E28]'
-                                }`}
-                        >
-                            {eq === 'all' ? t('exercises.allFilter') : t(`equipment.${eq}`)}
                         </button>
                     );
                 })}

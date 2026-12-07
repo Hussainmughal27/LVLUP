@@ -1,5 +1,15 @@
 import React, { useState } from 'react';
-import { AlertTriangle, ArrowLeftRight, Check, Copy, Disc, History, Info, Trophy } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowLeftRight,
+  Film,
+  Check,
+  Copy,
+  Disc,
+  History,
+  Info,
+  Trophy,
+} from 'lucide-react';
 import { ExerciseAnimation } from '../ExerciseAnimation';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
@@ -53,6 +63,9 @@ interface SetViewProps {
   onOpenHistory: () => void;
   onSwap: () => void;
   onEditAll: () => void;
+  clipCount: number;
+  onRecord: () => void;
+  onViewClips: () => void;
 }
 
 export const SetView: React.FC<SetViewProps> = ({
@@ -77,6 +90,9 @@ export const SetView: React.FC<SetViewProps> = ({
   onOpenHistory,
   onSwap,
   onEditAll,
+  clipCount,
+  onRecord,
+  onViewClips,
 }) => {
   const [roast, setRoast] = useState<string | null>(null);
   const [showPlates, setShowPlates] = useState(false);
@@ -299,7 +315,7 @@ export const SetView: React.FC<SetViewProps> = ({
           </button>
         )}
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-3 gap-2">
           <Button variant="ghost" full onClick={onOpenHistory}>
             <History className="h-4 w-4" />
             {t('player.historyBtn')}
@@ -308,7 +324,22 @@ export const SetView: React.FC<SetViewProps> = ({
             <ArrowLeftRight className="h-4 w-4" />
             {t('player.swapBtn')}
           </Button>
+          <Button variant="ghost" full onClick={onRecord}>
+            <Film className="h-4 w-4 text-accent" />
+            Record
+          </Button>
         </div>
+
+        {clipCount > 0 && (
+          <button
+            type="button"
+            onClick={onViewClips}
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-accent/40 bg-accent/10 text-sm font-bold text-accent"
+          >
+            <Film className="h-4 w-4" />
+            {clipCount} {clipCount === 1 ? 'clip' : 'clips'} saved for this exercise. View
+          </button>
+        )}
 
         <Button variant="ghost" full onClick={onEditAll}>
           {t('player.editAllSets')}

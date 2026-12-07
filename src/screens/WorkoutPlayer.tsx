@@ -4,6 +4,8 @@ import { SoundToggle } from '../components/SoundToggle';
 import { EditSetsSheet } from '../components/player/EditSetsSheet';
 import { ExerciseComplete } from '../components/player/ExerciseComplete';
 import { ExerciseHistorySheet } from '../components/player/ExerciseHistorySheet';
+import { CameraSheet, CapturedMedia } from '../components/creator/CameraSheet';
+import { ClipsSheet } from '../components/creator/ClipsSheet';
 import { ExercisePickerModal } from '../components/player/ExercisePickerModal';
 import { ExerciseSetup } from '../components/player/ExerciseSetup';
 import { OverviewSheet } from '../components/player/OverviewSheet';
@@ -11,12 +13,13 @@ import { RestView } from '../components/player/RestView';
 import { SetView } from '../components/player/SetView';
 import { Button } from '../components/ui/Button';
 import { t } from '../i18n';
-import { storage } from '../storage';
+import { generateId, storage } from '../storage';
 import {
   Exercise,
   ExerciseBest,
   ExerciseHistoryEntry,
   ExerciseLog,
+  MediaAsset,
   LoadType,
   SetLog,
   SetType,
@@ -87,6 +90,23 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
   onStorageError,
 }) => {
   const [session, setSession] = useState<WorkoutSession>(initialSession);
+  const [clips, setClips] = useState<MediaAsset[]>([]);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [clipsOpen, setClipsOpen] = useState(false);
+
+  // Clips already recorded in this workout (e.g. before a page reload).
+  useEffect(() => {
+    let cancelled = false;
+    storage
+      .listMedia(initialSession.id)
+      .then((list) => {
+        if (!cancelled) setClips(list);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [initialSession.id]);
   const [pos, setPos] = useState<Position>(() => initialPosition(initialSession));
   const [rest, setRest] = useState<{ endAt: number; totalMs: number } | null>(null);
   const [lastPerfMap, setLastPerfMap] = useState<Record<string, SetLog[] | null>>({});
@@ -235,6 +255,27 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
       hint = t('player.hintLessAssist');
     }
   }
+
+  const saveClip = async (media: CapturedMedia) => {
+    const asset: MediaAsset = {
+      id: generateId(),
+      sessionId: session.id,
+      exerciseId: current.exerciseId,
+      setIndex: pos.activeSet,
+      kind: media.kind,
+      mime: media.mime,
+      durationMs: media.durationMs,
+      sizeBytes: media.blob.size,
+      createdAt: Date.now(),
+    };
+    await storage.saveMedia(asset, media.blob); // throws if the device is full
+    setClips((prev) => [...prev, asset]);
+  };
+
+  const deleteClip = async (id: string) => {
+    await storage.deleteMedia(id);
+    setClips((prev) => prev.filter((c) => c.id !== id));
+  };
 
   const goToExercise = (i: number) => {
     const log = latestSessionRef.current.exercises[i];
@@ -639,6 +680,9 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
           onOpenHistory={() => void openHistory()}
           onSwap={() => setPickerMode('swap')}
           onEditAll={() => setShowEdit(true)}
+          clipCount={clips.filter((c) => c.exerciseId === current.exerciseId).length}
+          onRecord={() => setCameraOpen(true)}
+          onViewClips={() => setClipsOpen(true)}
         />
       )}
 
@@ -707,6 +751,23 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
         entries={historyEntries}
         onClose={() => setShowHistory(false)}
       />
+
+      {cameraOpen && (
+        <CameraSheet
+          title={`${name}, set ${pos.activeSet + 1}`}
+          onSave={saveClip}
+          onClose={() => setCameraOpen(false)}
+        />
+      )}
+
+      {clipsOpen && (
+        <ClipsSheet
+          title={name}
+          clips={clips.filter((c) => c.exerciseId === current.exerciseId)}
+          onDelete={deleteClip}
+          onClose={() => setClipsOpen(false)}
+        />
+      )}
 
       {pickerMode && (
         <ExercisePickerModal

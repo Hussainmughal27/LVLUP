@@ -149,6 +149,19 @@ export interface AchievementState {
   unlockedAt: number;
 }
 
+/** A photo or video attached to a workout, usually to one set. The file itself lives in IndexedDB. */
+export interface MediaAsset {
+  id: string;
+  sessionId: string;
+  exerciseId: string;
+  setIndex: number | null; // null = whole exercise
+  kind: 'video' | 'photo';
+  mime: string;
+  durationMs: number; // 0 for photos and unknown lengths
+  sizeBytes: number;
+  createdAt: number;
+}
+
 export interface BackupPayload {
   // 1 = before XP existed. 2 adds xpEvents and achievements.
   version: 1 | 2;

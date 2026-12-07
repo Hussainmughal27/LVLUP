@@ -6,6 +6,7 @@ import { Button } from '../components/ui/Button';
 import { Card, SectionTitle } from '../components/ui/Card';
 import { AchievementGrid } from '../components/AchievementGrid';
 import { LevelCard } from '../components/LevelCard';
+import { ClipStorageCard } from '../components/creator/ClipStorageCard';
 import { MyGymSheet } from '../components/MyGymSheet';
 import { EXERCISES } from '../utils/planHelpers';
 import { LevelInfo } from '../utils/level';
@@ -383,6 +384,8 @@ export const Profile: React.FC<ProfileProps> = ({
         </div>
         <p className="text-xs text-muted">{t('profile.restHint')}</p>
       </Card>
+
+      <ClipStorageCard />
 
       <Card className="space-y-3">
         <div>

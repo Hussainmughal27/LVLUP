@@ -58,3 +58,10 @@ Exercise images and instructions: [Free Exercise DB](https://github.com/yuhonas/
 
 ## Deploying
 GitHub Pages serves the app under `/lvlup/`; the workflow sets `GITHUB_PAGES=true` and `vite.config.ts` turns that into `base: '/lvlup/'`. Cloudflare and local dev use `/`. Media and audio paths go through `src/utils/assetUrl.ts` so they follow the base.
+
+## Stage B: camera and clips
+- **Record** button on every set screen opens an in-app camera (`src/components/creator/CameraSheet.tsx`): video (max 60 s) or photo, front/rear switch, retake, or pick a photo/video from the gallery. Nothing is saved until you tap Save.
+- The camera is requested only when that sheet opens, and every camera track is stopped when it closes.
+- Clips are stored in IndexedDB (v3: `media` holds details, `mediaBlobs` holds the files) and linked to the workout, exercise and set. They are NOT in the JSON backup (too big); the Profile card shows count and size and can delete them all. Deleting a workout deletes its clips.
+- Video format is picked per browser (`pickRecorderMime`): mp4 where available (iPhone), otherwise webm.
+- Camera needs HTTPS (Cloudflare and GitHub Pages both are).

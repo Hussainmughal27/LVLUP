@@ -61,7 +61,8 @@ export const ExerciseSetup: React.FC<ExerciseSetupProps> = ({
   const [roast, setRoast] = useState<string | null>(null);
   const loadType = getExerciseLoadType(exercise);
   const isTime = loadType === 'time';
-  const showWeight = loadType === 'weight' || loadType === 'assist';
+  const showWeight =
+    loadType === 'weight' || loadType === 'assist' || loadType === 'bodyweight';
   const firstOpen = log.sets.find((s) => !s.done) ?? log.sets[0];
   const doneCount = log.sets.filter((s) => s.done).length;
   const frames = exercise?.media?.frames ?? [];
@@ -138,7 +139,9 @@ export const ExerciseSetup: React.FC<ExerciseSetupProps> = ({
               label={
                 loadType === 'assist'
                   ? t('player.assistUnitLabel', { unit: weightUnit })
-                  : t('player.weightUnitLabel', { unit: weightUnit })
+                  : loadType === 'bodyweight'
+                    ? t('player.addedUnitLabel', { unit: weightUnit })
+                    : t('player.weightUnitLabel', { unit: weightUnit })
               }
               value={toDisplayWeight(firstOpen.weightKg, weightUnit)}
               step={weightStep(weightUnit)}

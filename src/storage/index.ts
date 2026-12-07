@@ -92,6 +92,9 @@ export function normalizeSettings(raw?: Partial<UserSettings>): UserSettings {
       ? (raw?.sickDays ?? []).filter((d): d is string => typeof d === 'string')
       : [],
     lastBackupAt: typeof raw?.lastBackupAt === 'number' ? raw.lastBackupAt : null,
+    unavailableExercises: Array.isArray(raw?.unavailableExercises)
+      ? (raw?.unavailableExercises ?? []).filter((d): d is string => typeof d === 'string')
+      : [],
   };
 }
 

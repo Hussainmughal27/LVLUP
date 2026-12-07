@@ -90,6 +90,7 @@
     "prHit": "New Personal Record!",
     "weightUnitLabel": "Weight ({unit})",
     "assistUnitLabel": "Assist ({unit})",
+    "addedUnitLabel": "Added weight ({unit})",
     "plateCalcBtn": "Plates",
     "plateCalcTitle": "Plate Calculator",
     "plateCalcBar": "{bar} {unit} barbell",

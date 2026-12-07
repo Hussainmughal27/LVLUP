@@ -6,6 +6,8 @@ import { Button } from '../components/ui/Button';
 import { Card, SectionTitle } from '../components/ui/Card';
 import { AchievementGrid } from '../components/AchievementGrid';
 import { LevelCard } from '../components/LevelCard';
+import { MyGymSheet } from '../components/MyGymSheet';
+import { EXERCISES } from '../utils/planHelpers';
 import { LevelInfo } from '../utils/level';
 import { t } from '../i18n';
 import { getLocalDateISO, storage } from '../storage';
@@ -38,6 +40,7 @@ interface ProfileProps {
         | 'goal'
         | 'tone'
         | 'lastBackupAt'
+        | 'unavailableExercises'
         | 'weightUnit'
       >
     >
@@ -70,6 +73,7 @@ export const Profile: React.FC<ProfileProps> = ({
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [gymOpen, setGymOpen] = useState(false);
   const [name, setName] = useState(settings.displayName);
   const [age, setAge] = useState(settings.ageYears?.toString() ?? '');
   const [height, setHeight] = useState(settings.heightCm?.toString() ?? '');
@@ -170,6 +174,24 @@ export const Profile: React.FC<ProfileProps> = ({
         <SectionTitle>Achievements</SectionTitle>
         <AchievementGrid unlocked={achievements} />
       </Card>
+
+      <Card className="space-y-3">
+        <SectionTitle>My gym</SectionTitle>
+        <p className="text-sm leading-snug text-muted">
+          {EXERCISES.length - settings.unavailableExercises.length} of {EXERCISES.length}{' '}
+          exercises available. Switch off machines your gym does not have.
+        </p>
+        <Button variant="secondary" full onClick={() => setGymOpen(true)}>
+          Choose what my gym has
+        </Button>
+      </Card>
+
+      <MyGymSheet
+        open={gymOpen}
+        unavailable={settings.unavailableExercises}
+        onChange={(list) => onUpdateProfile({ unavailableExercises: list })}
+        onClose={() => setGymOpen(false)}
+      />
 
       <Card className="space-y-4">
         <SectionTitle>{t('profile.youTitle')}</SectionTitle>

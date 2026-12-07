@@ -261,6 +261,7 @@ export function App() {
             tone={settings.tone}
             displayName={settings.displayName}
             weightUnit={settings.weightUnit}
+            unavailableExercises={settings.unavailableExercises}
             onOpenExerciseDetail={setSelectedExercise}
             onCompleteSession={(completed) => {
               hasSummaryRef.current = true;
@@ -305,7 +306,10 @@ export function App() {
               <Plan settings={settings} onSelectExercise={setSelectedExercise} />
             )}
             {path === '/exercises' && (
-              <Exercises onSelectExercise={setSelectedExercise} />
+              <Exercises
+                onSelectExercise={setSelectedExercise}
+                unavailable={settings.unavailableExercises}
+              />
             )}
             {path === '/progress' && (
               <Progress

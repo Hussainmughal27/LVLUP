@@ -82,7 +82,8 @@ export const SetView: React.FC<SetViewProps> = ({
   const [showPlates, setShowPlates] = useState(false);
   const loadType = log.loadType ?? getExerciseLoadType(exercise);
   const isTime = loadType === 'time';
-  const showWeight = loadType === 'weight' || loadType === 'assist';
+  const showWeight =
+    loadType === 'weight' || loadType === 'assist' || loadType === 'bodyweight';
   const showPlateCalc = loadType === 'weight' && exercise?.equipment === 'barbell';
   const set = log.sets[activeSet];
   const activeType: SetType = set.setType ?? 'working';
@@ -203,7 +204,9 @@ export const SetView: React.FC<SetViewProps> = ({
               label={
                 loadType === 'assist'
                   ? t('player.assistUnitLabel', { unit: weightUnit })
-                  : t('player.weightUnitLabel', { unit: weightUnit })
+                  : loadType === 'bodyweight'
+                    ? t('player.addedUnitLabel', { unit: weightUnit })
+                    : t('player.weightUnitLabel', { unit: weightUnit })
               }
               value={toDisplayWeight(set.weightKg, weightUnit)}
               step={weightStep(weightUnit)}

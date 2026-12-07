@@ -78,6 +78,9 @@ export interface UserSettings {
   // Days marked as sick: they never break the streak
   sickDays: string[];
   lastBackupAt: number | null;
+  // Exercises the user's gym does not have (machines, cables...). Hidden from
+  // swap/add pickers and the library by default.
+  unavailableExercises: string[];
 }
 
 export interface SetLog {

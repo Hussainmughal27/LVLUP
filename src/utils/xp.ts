@@ -45,9 +45,13 @@ function exerciseScore(session: WorkoutSession, exerciseId: string): number {
       if (loadType === 'weight') {
         if (s.weightKg > 0 && s.reps > 0) score = s.weightKg * (1 + s.reps / 30); // est. 1RM
       } else if (loadType === 'bodyweight') {
-        score = s.reps;
+        // more reps or more added weight both raise the score
+        score = s.reps * (1 + Math.max(0, s.weightKg) / 20);
+      } else if (loadType === 'assist') {
+        // less assistance or more reps both raise the score (assist 0 = 2x)
+        score = s.reps * (2 - Math.min(Math.max(s.weightKg, 0), 100) / 100);
       }
-      // 'assist' and 'time' exercises have no fair single-number record yet.
+      // 'time' exercises have no fair single-number record yet.
       if (score > best) best = score;
     }
   }

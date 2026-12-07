@@ -40,6 +40,7 @@ interface WorkoutPlayerProps {
   tone: Tone;
   displayName: string;
   weightUnit: WeightUnit;
+  unavailableExercises: string[];
   onOpenExerciseDetail: (exercise: Exercise) => void;
   onCompleteSession: (completedSession: WorkoutSession) => void;
   onExitToToday: () => void;
@@ -81,6 +82,7 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
   weightUnit,
   onOpenExerciseDetail,
   onCompleteSession,
+  unavailableExercises,
   onExitToToday,
   onStorageError,
 }) => {
@@ -711,7 +713,7 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
           open
           mode={pickerMode}
           defaultMuscle={pickerMode === 'swap' ? (current.muscle ?? meta?.muscle) : undefined}
-          excludeIds={session.exercises.map((e) => e.exerciseId)}
+          excludeIds={[...session.exercises.map((e) => e.exerciseId), ...unavailableExercises]}
           onPick={(ex) => void handlePickExercise(ex)}
           onClose={() => setPickerMode(null)}
         />

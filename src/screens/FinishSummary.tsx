@@ -132,7 +132,9 @@ export const FinishSummary: React.FC<FinishSummaryProps> = ({
                       {loadType === 'time'
                         ? `${s.reps}s`
                         : loadType === 'bodyweight'
-                          ? `${s.reps} reps`
+                          ? s.weightKg > 0
+                            ? `+${formatWeight(s.weightKg, weightUnit)} × ${s.reps}`
+                            : `${s.reps} reps`
                           : `${formatWeight(s.weightKg, weightUnit)} × ${s.reps}`}
                     </span>
                   ))}

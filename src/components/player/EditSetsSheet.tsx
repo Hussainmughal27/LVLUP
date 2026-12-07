@@ -40,7 +40,8 @@ export const EditSetsSheet: React.FC<EditSetsSheetProps> = ({
   const [roast, setRoast] = useState<string | null>(null);
   if (!open) return null;
   const isTime = loadType === 'time';
-  const showWeight = loadType === 'weight' || loadType === 'assist';
+  const showWeight =
+    loadType === 'weight' || loadType === 'assist' || loadType === 'bodyweight';
   const repKind = isTime ? 'seconds' : 'reps';
 
   return (
@@ -123,7 +124,9 @@ export const EditSetsSheet: React.FC<EditSetsSheetProps> = ({
                     label={
                       loadType === 'assist'
                         ? t('player.assistUnitLabel', { unit: weightUnit })
-                        : t('player.weightUnitLabel', { unit: weightUnit })
+                        : loadType === 'bodyweight'
+                          ? t('player.addedUnitLabel', { unit: weightUnit })
+                          : t('player.weightUnitLabel', { unit: weightUnit })
                     }
                     value={toDisplayWeight(s.weightKg, weightUnit)}
                     step={weightStep(weightUnit)}

@@ -86,7 +86,9 @@ export function computeSessionVolumeKg(session: WorkoutSession): number {
   let total = 0;
   for (const exLog of session.exercises) {
     const ex = getExerciseById(exLog.exerciseId);
-    if ((exLog.loadType ?? getExerciseLoadType(ex)) !== 'weight') continue;
+    const loadType = exLog.loadType ?? getExerciseLoadType(ex);
+    // Bodyweight moves only add to volume when extra weight was used.
+    if (loadType !== 'weight' && loadType !== 'bodyweight') continue;
     for (const set of exLog.sets) {
       if (set.done && set.setType !== 'warmup') {
         total += set.weightKg * set.reps;
@@ -136,6 +138,13 @@ export function isSetPR(
       best.minAssistKg !== null &&
       (set.weightKg < best.minAssistKg ||
         (set.weightKg === best.minAssistKg && set.reps > best.maxReps))
+    );
+  }
+  if (loadType === 'bodyweight') {
+    // Extra weight (belt, vest) counts: more weight, or same weight and more reps.
+    return (
+      (set.weightKg > best.maxWeightKg) ||
+      (set.reps > best.maxReps && set.weightKg >= best.maxWeightKg)
     );
   }
   return set.reps > best.maxReps;

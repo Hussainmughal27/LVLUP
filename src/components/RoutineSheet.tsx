@@ -10,6 +10,11 @@ interface RoutineSheetProps {
   unavailable: string[];
   onStart: (routine: Routine, dayIndex: number) => void;
   onClose: () => void;
+  /** Shown for plans that are not saved yet. */
+  onSave?: (routine: Routine) => void;
+  /** Shown for the person's own routines. */
+  onEdit?: (routine: Routine) => void;
+  onDelete?: (routine: Routine) => void;
 }
 
 /** One routine: each training day with its exercises (pictures, sets and reps) and a Start button. */
@@ -19,6 +24,9 @@ export const RoutineSheet: React.FC<RoutineSheetProps> = ({
   unavailable,
   onStart,
   onClose,
+  onSave,
+  onEdit,
+  onDelete,
 }) => (
   <Portal>
     <div
@@ -46,7 +54,40 @@ export const RoutineSheet: React.FC<RoutineSheetProps> = ({
             <X className="h-5 w-5" />
           </button>
         </div>
-        <p className="shrink-0 px-5 pt-3 text-sm leading-snug text-muted">{routine.description}</p>
+        {routine.description && (
+          <p className="shrink-0 px-5 pt-3 text-sm leading-snug text-muted">{routine.description}</p>
+        )}
+        {(onSave || onEdit || onDelete) && (
+          <div className="flex shrink-0 gap-2 px-5 pt-3">
+            {onSave && (
+              <button
+                type="button"
+                onClick={() => onSave(routine)}
+                className="min-h-10 flex-1 rounded-xl border border-accent px-3 text-xs font-extrabold text-accent"
+              >
+                Save to My routines
+              </button>
+            )}
+            {onEdit && (
+              <button
+                type="button"
+                onClick={() => onEdit(routine)}
+                className="min-h-10 flex-1 rounded-xl border border-line bg-bg px-3 text-xs font-extrabold"
+              >
+                Edit
+              </button>
+            )}
+            {onDelete && (
+              <button
+                type="button"
+                onClick={() => onDelete(routine)}
+                className="min-h-10 flex-1 rounded-xl border border-line bg-bg px-3 text-xs font-extrabold text-danger"
+              >
+                Delete
+              </button>
+            )}
+          </div>
+        )}
 
         <div className="mt-4 flex-1 space-y-6 overflow-y-auto px-5 pb-[max(2rem,env(safe-area-inset-bottom))]">
           {routine.days.map((day, dayIndex) => {

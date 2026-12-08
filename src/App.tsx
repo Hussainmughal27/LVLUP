@@ -337,6 +337,7 @@ export function App() {
                 settings={settings}
                 onSelectExercise={setSelectedExercise}
                 onStartRoutine={(routine, dayIndex) => void handleStartRoutine(routine, dayIndex)}
+                onUpdateSettings={(patch) => void saveSettings({ ...settings, ...patch })}
               />
             )}
             {path === '/profile' && (

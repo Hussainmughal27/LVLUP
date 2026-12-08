@@ -8,14 +8,17 @@ export type MuscleGroup =
   | 'hamstrings'
   | 'glutes'
   | 'calves'
-  | 'core';
+  | 'core'
+  | 'cardio';
 
 export type EquipmentType =
   | 'dumbbell'
   | 'cable'
   | 'machine'
   | 'barbell'
-  | 'bodyweight';
+  | 'bodyweight'
+  | 'kettlebell'
+  | 'band';
 
 export type LoadType = 'weight' | 'assist' | 'time' | 'bodyweight';
 
@@ -61,7 +64,7 @@ export type WeightUnit = 'kg' | 'lbs';
 
 export type SetType = 'working' | 'warmup' | 'drop' | 'failure';
 
-export type Goal = 'muscle_gain' | 'fat_loss' | 'strength' | 'general';
+export type Goal = 'muscle_gain' | 'fat_loss' | 'strength' | 'general' | 'shape';
 
 export interface UserSettings {
   startDate: string; // YYYY-MM-DD
@@ -81,6 +84,8 @@ export interface UserSettings {
   // Exercises the user's gym does not have (machines, cables...). Hidden from
   // swap/add pickers and the library by default.
   unavailableExercises: string[];
+  // Routines the user built or saved themselves.
+  customRoutines: Routine[];
 }
 
 export interface SetLog {
@@ -170,6 +175,8 @@ export interface Routine {
   level: 'Beginner' | 'Intermediate' | 'Advanced';
   daysPerWeek: string;
   goal: string;
+  // Which main goal it suits, used for the filter chips and the "for you" order.
+  focus?: Goal;
   description: string;
   days: { name: string; exercises: { exerciseId: string; sets: number; reps: string }[] }[];
 }

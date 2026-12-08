@@ -79,3 +79,12 @@ GitHub Pages serves the app under `/lvlup/`; the workflow sets `GITHUB_PAGES=tru
 - **Profile** has Overview (level, achievements, stats, recent workouts) and Settings (theme, gym, backup).
 - Sheets are rendered through `src/components/ui/Portal.tsx` so they always cover the screen, even inside an animated page.
 - There is no in-app social feed. Sharing goes to other apps through the system share sheet (Stage C).
+
+## Goals, plans and your own workouts
+
+- Goals: Shape and tone, Fat loss, Build muscle, Get stronger, General fitness.
+- **Build my plan** (Workout > Explore) creates a weekly plan from goal, days a week (2 to 5) and the equipment your gym has. Code: `src/utils/planGenerator.ts`. It never picks an exercise your gym lacks, and avoids repeating exercises across the week.
+- **Build your own workout** lets you pick exercises, sets and reps, then save it (stored in settings, so it is in the JSON backup) or start it at once.
+- **My gym** has one tap setups (Full gym, Home gym, No equipment) plus per exercise switches. Equipment types: machine, cable, barbell, dumbbell, kettlebell, band, bodyweight.
+- The library has 99 exercises, including glute, inner thigh, home and cardio work. Cardio counts in seconds and is not a muscle group for the "all muscles" achievement.
+- New exercises have no pictures yet. On a computer with internet run `npm run media`, check `public/media/exercises/`, fix any UNMATCHED entry in `scripts/media-map.json`, then commit the new images. Re-check image rights before a public release.

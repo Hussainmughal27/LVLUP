@@ -194,5 +194,205 @@
   "back_extension": {
     "dbId": null,
     "search": "hyperextensions"
+  },
+  "glute_bridge": {
+    "dbId": null,
+    "search": "glute bridge"
+  },
+  "single_leg_glute_bridge": {
+    "dbId": null,
+    "search": "single leg glute bridge"
+  },
+  "donkey_kick": {
+    "dbId": null,
+    "search": "donkey kicks"
+  },
+  "fire_hydrant": {
+    "dbId": null,
+    "search": "fire hydrant"
+  },
+  "cable_glute_kickback": {
+    "dbId": null,
+    "search": "glute kickback"
+  },
+  "hip_abduction_machine": {
+    "dbId": null,
+    "search": "thigh abductor"
+  },
+  "hip_adduction_machine": {
+    "dbId": null,
+    "search": "thigh adductor"
+  },
+  "dumbbell_sumo_squat": {
+    "dbId": null,
+    "search": "plie dumbbell squat"
+  },
+  "sumo_deadlift": {
+    "dbId": null,
+    "search": "sumo deadlift"
+  },
+  "dumbbell_step_up": {
+    "dbId": null,
+    "search": "dumbbell step ups"
+  },
+  "dumbbell_reverse_lunge": {
+    "dbId": null,
+    "search": "dumbbell lunges"
+  },
+  "bodyweight_squat": {
+    "dbId": null,
+    "search": "bodyweight squat"
+  },
+  "wall_sit": {
+    "dbId": null,
+    "search": "wall sit"
+  },
+  "kettlebell_swing": {
+    "dbId": null,
+    "search": "kettlebell swing"
+  },
+  "kettlebell_sumo_squat": {
+    "dbId": null,
+    "search": "sumo squat kettlebell"
+  },
+  "cable_pull_through": {
+    "dbId": null,
+    "search": "pull through"
+  },
+  "seated_leg_curl": {
+    "dbId": null,
+    "search": "seated leg curl"
+  },
+  "dumbbell_romanian_deadlift": {
+    "dbId": null,
+    "search": "stiff legged dumbbell deadlift"
+  },
+  "banded_glute_bridge": {
+    "dbId": null,
+    "search": "glute bridge"
+  },
+  "banded_lateral_walk": {
+    "dbId": null,
+    "search": "lateral band walk"
+  },
+  "smith_squat": {
+    "dbId": null,
+    "search": "smith machine squat"
+  },
+  "leg_press_high_feet": {
+    "dbId": null,
+    "search": "leg press"
+  },
+  "dumbbell_bench_press": {
+    "dbId": null,
+    "search": "dumbbell bench press"
+  },
+  "incline_push_up": {
+    "dbId": null,
+    "search": "incline push up"
+  },
+  "knee_push_up": {
+    "dbId": null,
+    "search": "push ups"
+  },
+  "machine_shoulder_press": {
+    "dbId": null,
+    "search": "machine shoulder press"
+  },
+  "dumbbell_front_raise": {
+    "dbId": null,
+    "search": "front dumbbell raise"
+  },
+  "overhead_press": {
+    "dbId": null,
+    "search": "standing military press"
+  },
+  "triceps_kickback": {
+    "dbId": null,
+    "search": "tricep dumbbell kickback"
+  },
+  "bench_dip": {
+    "dbId": null,
+    "search": "bench dips"
+  },
+  "deadlift": {
+    "dbId": null,
+    "search": "barbell deadlift"
+  },
+  "inverted_row": {
+    "dbId": null,
+    "search": "inverted row"
+  },
+  "band_pull_apart": {
+    "dbId": null,
+    "search": "band pull apart"
+  },
+  "close_grip_pulldown": {
+    "dbId": null,
+    "search": "close grip lat pulldown"
+  },
+  "crunch": {
+    "dbId": null,
+    "search": "crunches"
+  },
+  "bicycle_crunch": {
+    "dbId": null,
+    "search": "bicycle crunch"
+  },
+  "russian_twist": {
+    "dbId": null,
+    "search": "russian twist"
+  },
+  "reverse_crunch": {
+    "dbId": null,
+    "search": "reverse crunch"
+  },
+  "lying_leg_raise": {
+    "dbId": null,
+    "search": "leg raise"
+  },
+  "side_plank": {
+    "dbId": null,
+    "search": "side bridge"
+  },
+  "dead_bug": {
+    "dbId": null,
+    "search": "dead bug"
+  },
+  "cable_wood_chop": {
+    "dbId": null,
+    "search": "wood chop"
+  },
+  "jumping_jacks": {
+    "dbId": null,
+    "search": "jumping jacks"
+  },
+  "mountain_climber": {
+    "dbId": null,
+    "search": "mountain climbers"
+  },
+  "burpee": {
+    "dbId": null,
+    "search": "burpee"
+  },
+  "jump_rope": {
+    "dbId": null,
+    "search": "rope jumping"
+  },
+  "incline_treadmill_walk": {
+    "dbId": null,
+    "search": "treadmill"
+  },
+  "stationary_bike": {
+    "dbId": null,
+    "search": "stationary bike"
+  },
+  "rowing_machine": {
+    "dbId": null,
+    "search": "rowing stationary"
+  },
+  "squat_jump": {
+    "dbId": null,
+    "search": "jump squat"
   }
 }

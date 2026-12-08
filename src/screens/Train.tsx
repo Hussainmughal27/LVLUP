@@ -19,10 +19,16 @@ interface TrainProps {
   settings: UserSettings;
   onSelectExercise: (exercise: Exercise) => void;
   onStartRoutine: (routine: Routine, dayIndex: number) => void;
+  onUpdateSettings: (patch: Partial<UserSettings>) => void;
 }
 
 /** The Workout tab: your program, ready made routines, and the exercise library. */
-export const Train: React.FC<TrainProps> = ({ settings, onSelectExercise, onStartRoutine }) => {
+export const Train: React.FC<TrainProps> = ({
+  settings,
+  onSelectExercise,
+  onStartRoutine,
+  onUpdateSettings,
+}) => {
   const [segment, setSegment] = useState<Segment>(lastSegment);
   const pick = (s: Segment) => {
     lastSegment = s;
@@ -56,6 +62,9 @@ export const Train: React.FC<TrainProps> = ({ settings, onSelectExercise, onStar
         )}
         {segment === 'explore' && (
           <ExploreRoutines
+            goal={settings.goal}
+            customRoutines={settings.customRoutines}
+            onChangeCustom={(list) => onUpdateSettings({ customRoutines: list })}
             restSeconds={settings.restSeconds}
             unavailable={settings.unavailableExercises}
             onStart={onStartRoutine}

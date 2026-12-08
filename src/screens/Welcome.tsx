@@ -17,7 +17,7 @@ interface WelcomeProps {
   onComplete: (profile: ProfileInput) => void;
 }
 
-const GOALS: Goal[] = ['muscle_gain', 'fat_loss', 'strength', 'general'];
+const GOALS: Goal[] = ['shape', 'fat_loss', 'muscle_gain', 'strength', 'general'];
 const INPUT_STEPS = 3;
 
 const inputClass =

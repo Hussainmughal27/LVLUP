@@ -24,6 +24,7 @@ const MUSCLE_FILTERS: ('all' | MuscleGroup)[] = [
     'glutes',
     'calves',
     'core',
+    'cardio',
 ];
 
 export const Exercises: React.FC<ExercisesProps> = ({ onSelectExercise, unavailable, embedded = false }) => {

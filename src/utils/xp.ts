@@ -132,7 +132,8 @@ export function musclesInWeek(all: WorkoutSession[], weekStart: string): Set<Mus
     for (const ex of s.exercises) {
       if (realDoneSets(ex).length === 0) continue;
       const muscle = ex.muscle ?? getExerciseById(ex.exerciseId)?.muscle;
-      if (muscle) out.add(muscle);
+      // Cardio is not a muscle group, so it does not count toward "all muscles".
+      if (muscle && muscle !== 'cardio') out.add(muscle);
     }
   }
   return out;

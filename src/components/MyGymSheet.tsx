@@ -13,7 +13,26 @@ interface MyGymSheetProps {
   onClose: () => void;
 }
 
-const GROUPS: EquipmentType[] = ['machine', 'cable', 'barbell', 'dumbbell', 'bodyweight'];
+const GROUPS: EquipmentType[] = [
+  'machine',
+  'cable',
+  'barbell',
+  'dumbbell',
+  'kettlebell',
+  'band',
+  'bodyweight',
+];
+
+/** One tap setups. Exercises that need anything else are switched off. */
+const PRESETS: { label: string; hint: string; has: EquipmentType[] }[] = [
+  { label: 'Full gym', hint: 'Everything', has: GROUPS },
+  {
+    label: 'Home gym',
+    hint: 'Dumbbells, bands, kettlebell',
+    has: ['dumbbell', 'kettlebell', 'band', 'bodyweight'],
+  },
+  { label: 'No equipment', hint: 'Bodyweight and bands', has: ['bodyweight', 'band'] },
+];
 
 export const MyGymSheet: React.FC<MyGymSheetProps> = ({
   open,
@@ -29,6 +48,9 @@ export const MyGymSheet: React.FC<MyGymSheetProps> = ({
     if (next.has(id)) next.delete(id);
     else next.add(id);
     onChange(Array.from(next));
+  };
+  const applyPreset = (has: EquipmentType[]) => {
+    onChange(EXERCISES.filter((e) => !has.includes(e.equipment)).map((e) => e.id));
   };
   const setGroup = (ids: string[], available: boolean) => {
     const next = new Set(off);
@@ -54,8 +76,8 @@ export const MyGymSheet: React.FC<MyGymSheetProps> = ({
           <div>
             <h2 className="text-xl font-extrabold">My gym</h2>
             <p className="mt-1 text-xs leading-snug text-muted">
-              Switch off what your gym does not have. Those exercises are hidden from the
-              library and from swap suggestions.
+              Pick a setup, then switch off anything your gym does not have. Those exercises are
+              left out of routines, plans and swap suggestions.
             </p>
           </div>
           <button
@@ -66,6 +88,20 @@ export const MyGymSheet: React.FC<MyGymSheetProps> = ({
           >
             <X className="h-5 w-5" />
           </button>
+        </div>
+
+        <div className="mt-4 grid grid-cols-3 gap-2">
+          {PRESETS.map((p) => (
+            <button
+              key={p.label}
+              type="button"
+              onClick={() => applyPreset(p.has)}
+              className="flex min-h-16 flex-col items-center justify-center rounded-2xl border border-line bg-bg px-2 text-center active:bg-elevated"
+            >
+              <span className="text-xs font-extrabold">{p.label}</span>
+              <span className="mt-0.5 text-[10px] leading-tight text-muted">{p.hint}</span>
+            </button>
+          ))}
         </div>
 
         <div className="mt-4 space-y-5 overflow-y-auto pr-1">

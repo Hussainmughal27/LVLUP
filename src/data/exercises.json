@@ -594,5 +594,583 @@
       "Raise your torso to a straight line and squeeze your glutes."
     ],
     "media": null
+  },
+  {
+    "id": "glute_bridge",
+    "name": "Glute Bridge",
+    "muscle": "glutes",
+    "equipment": "bodyweight",
+    "cues": [
+      "Feet flat, knees bent, ribs down.",
+      "Drive through heels and squeeze your glutes hard at the top."
+    ],
+    "media": null,
+    "loadType": "bodyweight"
+  },
+  {
+    "id": "single_leg_glute_bridge",
+    "name": "Single-Leg Glute Bridge",
+    "muscle": "glutes",
+    "equipment": "bodyweight",
+    "cues": [
+      "Keep hips level, do not let one side drop.",
+      "Pause one second at the top, lower slowly."
+    ],
+    "media": null,
+    "loadType": "bodyweight"
+  },
+  {
+    "id": "donkey_kick",
+    "name": "Donkey Kick",
+    "muscle": "glutes",
+    "equipment": "bodyweight",
+    "cues": [
+      "Hands under shoulders, core tight, back flat.",
+      "Press the heel up toward the ceiling, squeeze, do not arch your back."
+    ],
+    "media": null,
+    "loadType": "bodyweight"
+  },
+  {
+    "id": "fire_hydrant",
+    "name": "Fire Hydrant",
+    "muscle": "glutes",
+    "equipment": "bodyweight",
+    "cues": [
+      "Keep hips square to the floor.",
+      "Lift the knee out to the side, slow and controlled."
+    ],
+    "media": null,
+    "loadType": "bodyweight"
+  },
+  {
+    "id": "cable_glute_kickback",
+    "name": "Cable Glute Kickback",
+    "muscle": "glutes",
+    "equipment": "cable",
+    "cues": [
+      "Strap on the ankle, hold the frame for balance.",
+      "Kick back and slightly up, squeeze, avoid swinging your torso."
+    ],
+    "media": null
+  },
+  {
+    "id": "hip_abduction_machine",
+    "name": "Hip Abduction Machine",
+    "muscle": "glutes",
+    "equipment": "machine",
+    "cues": [
+      "Sit tall, back against the pad.",
+      "Press knees out slowly, pause, return with control."
+    ],
+    "media": null
+  },
+  {
+    "id": "hip_adduction_machine",
+    "name": "Hip Adduction Machine (Inner Thigh)",
+    "muscle": "glutes",
+    "equipment": "machine",
+    "cues": [
+      "Sit tall and keep your back on the pad.",
+      "Squeeze knees together, pause, return slowly."
+    ],
+    "media": null
+  },
+  {
+    "id": "dumbbell_sumo_squat",
+    "name": "Dumbbell Sumo Squat",
+    "muscle": "glutes",
+    "equipment": "dumbbell",
+    "cues": [
+      "Wide stance, toes turned out, hold one dumbbell between your legs.",
+      "Sit down between your hips, knees track over toes."
+    ],
+    "media": null
+  },
+  {
+    "id": "sumo_deadlift",
+    "name": "Sumo Deadlift",
+    "muscle": "glutes",
+    "equipment": "barbell",
+    "cues": [
+      "Wide stance, grip inside the knees, chest up.",
+      "Push the floor away and squeeze glutes at the top."
+    ],
+    "media": null
+  },
+  {
+    "id": "dumbbell_step_up",
+    "name": "Dumbbell Step-Up",
+    "muscle": "quads",
+    "equipment": "dumbbell",
+    "cues": [
+      "Whole foot on the box, drive through the front heel.",
+      "Do not push off the back foot. Lower slowly."
+    ],
+    "media": null
+  },
+  {
+    "id": "dumbbell_reverse_lunge",
+    "name": "Dumbbell Reverse Lunge",
+    "muscle": "glutes",
+    "equipment": "dumbbell",
+    "cues": [
+      "Step back, drop the back knee toward the floor.",
+      "Push through the front heel to stand up. Keep your torso tall."
+    ],
+    "media": null
+  },
+  {
+    "id": "bodyweight_squat",
+    "name": "Bodyweight Squat",
+    "muscle": "quads",
+    "equipment": "bodyweight",
+    "cues": [
+      "Feet shoulder width, chest up.",
+      "Sit back and down until thighs are parallel, then stand tall."
+    ],
+    "media": null,
+    "loadType": "bodyweight"
+  },
+  {
+    "id": "wall_sit",
+    "name": "Wall Sit",
+    "muscle": "quads",
+    "equipment": "bodyweight",
+    "cues": [
+      "Back flat on the wall, thighs parallel to the floor.",
+      "Keep weight in your heels and breathe steadily."
+    ],
+    "media": null,
+    "loadType": "time"
+  },
+  {
+    "id": "kettlebell_swing",
+    "name": "Kettlebell Swing",
+    "muscle": "glutes",
+    "equipment": "kettlebell",
+    "cues": [
+      "Hinge at the hips, not a squat.",
+      "Snap hips forward, the bell floats up to chest height."
+    ],
+    "media": null
+  },
+  {
+    "id": "kettlebell_sumo_squat",
+    "name": "Kettlebell Sumo Squat",
+    "muscle": "glutes",
+    "equipment": "kettlebell",
+    "cues": [
+      "Hold the kettlebell by the horns in front of you.",
+      "Wide stance, chest up, squeeze glutes as you stand."
+    ],
+    "media": null
+  },
+  {
+    "id": "cable_pull_through",
+    "name": "Cable Pull-Through",
+    "muscle": "glutes",
+    "equipment": "cable",
+    "cues": [
+      "Face away from the stack, rope between your legs.",
+      "Hinge back with a flat back, then drive hips forward."
+    ],
+    "media": null
+  },
+  {
+    "id": "seated_leg_curl",
+    "name": "Seated Leg Curl",
+    "muscle": "hamstrings",
+    "equipment": "machine",
+    "cues": [
+      "Adjust the pad just above the heels.",
+      "Curl all the way, pause, return slowly."
+    ],
+    "media": null
+  },
+  {
+    "id": "dumbbell_romanian_deadlift",
+    "name": "Dumbbell Romanian Deadlift",
+    "muscle": "hamstrings",
+    "equipment": "dumbbell",
+    "cues": [
+      "Soft knees, push hips back, dumbbells close to your legs.",
+      "Feel the hamstring stretch, then squeeze glutes to stand."
+    ],
+    "media": null
+  },
+  {
+    "id": "banded_glute_bridge",
+    "name": "Banded Glute Bridge",
+    "muscle": "glutes",
+    "equipment": "band",
+    "cues": [
+      "Band above the knees, push knees out against it.",
+      "Squeeze glutes at the top, lower slowly."
+    ],
+    "media": null,
+    "loadType": "bodyweight"
+  },
+  {
+    "id": "banded_lateral_walk",
+    "name": "Banded Lateral Walk",
+    "muscle": "glutes",
+    "equipment": "band",
+    "cues": [
+      "Small steps to the side, keep tension on the band.",
+      "Stay low in a quarter squat, toes forward."
+    ],
+    "media": null,
+    "loadType": "bodyweight"
+  },
+  {
+    "id": "smith_squat",
+    "name": "Smith Machine Squat",
+    "muscle": "quads",
+    "equipment": "machine",
+    "cues": [
+      "Feet slightly forward of the bar.",
+      "Sit down and back, keep your whole foot flat."
+    ],
+    "media": null
+  },
+  {
+    "id": "leg_press_high_feet",
+    "name": "Leg Press (High Feet)",
+    "muscle": "glutes",
+    "equipment": "machine",
+    "cues": [
+      "Place feet high and wide on the platform.",
+      "Lower to a comfortable depth, press through the heels."
+    ],
+    "media": null
+  },
+  {
+    "id": "dumbbell_bench_press",
+    "name": "Dumbbell Bench Press",
+    "muscle": "chest",
+    "equipment": "dumbbell",
+    "cues": [
+      "Shoulder blades pinched, feet planted.",
+      "Lower to the sides of your chest, press up and slightly in."
+    ],
+    "media": null
+  },
+  {
+    "id": "incline_push_up",
+    "name": "Incline Push-Up",
+    "muscle": "chest",
+    "equipment": "bodyweight",
+    "cues": [
+      "Hands on a bench or box, body in one straight line.",
+      "Lower your chest to the edge, press back up."
+    ],
+    "media": null,
+    "loadType": "bodyweight"
+  },
+  {
+    "id": "knee_push_up",
+    "name": "Knee Push-Up",
+    "muscle": "chest",
+    "equipment": "bodyweight",
+    "cues": [
+      "Knees on the floor, straight line from knees to head.",
+      "Elbows about 45 degrees, chest to the floor."
+    ],
+    "media": null,
+    "loadType": "bodyweight"
+  },
+  {
+    "id": "machine_shoulder_press",
+    "name": "Machine Shoulder Press",
+    "muscle": "shoulders",
+    "equipment": "machine",
+    "cues": [
+      "Adjust the seat so handles start at shoulder height.",
+      "Press up without shrugging."
+    ],
+    "media": null
+  },
+  {
+    "id": "dumbbell_front_raise",
+    "name": "Dumbbell Front Raise",
+    "muscle": "shoulders",
+    "equipment": "dumbbell",
+    "cues": [
+      "Light weight, slight bend in the elbow.",
+      "Lift to shoulder height, lower slowly."
+    ],
+    "media": null
+  },
+  {
+    "id": "overhead_press",
+    "name": "Barbell Overhead Press",
+    "muscle": "shoulders",
+    "equipment": "barbell",
+    "cues": [
+      "Squeeze glutes and brace your core.",
+      "Press straight up, head moves through at the top."
+    ],
+    "media": null
+  },
+  {
+    "id": "triceps_kickback",
+    "name": "Dumbbell Triceps Kickback",
+    "muscle": "triceps",
+    "equipment": "dumbbell",
+    "cues": [
+      "Upper arm pinned to your side, torso hinged.",
+      "Extend the elbow fully, squeeze, return slowly."
+    ],
+    "media": null
+  },
+  {
+    "id": "bench_dip",
+    "name": "Bench Dip",
+    "muscle": "triceps",
+    "equipment": "bodyweight",
+    "cues": [
+      "Hands on the bench behind you, hips close to it.",
+      "Lower until elbows are about 90 degrees, press up."
+    ],
+    "media": null,
+    "loadType": "bodyweight"
+  },
+  {
+    "id": "deadlift",
+    "name": "Conventional Deadlift",
+    "muscle": "back",
+    "equipment": "barbell",
+    "cues": [
+      "Bar over mid-foot, back flat, chest up.",
+      "Push the floor away, lock out with glutes, not by leaning back."
+    ],
+    "media": null
+  },
+  {
+    "id": "inverted_row",
+    "name": "Inverted Row",
+    "muscle": "back",
+    "equipment": "bodyweight",
+    "cues": [
+      "Body straight like a plank, bar at waist height.",
+      "Pull your chest to the bar, squeeze shoulder blades."
+    ],
+    "media": null,
+    "loadType": "bodyweight"
+  },
+  {
+    "id": "band_pull_apart",
+    "name": "Band Pull-Apart",
+    "muscle": "shoulders",
+    "equipment": "band",
+    "cues": [
+      "Arms straight in front at shoulder height.",
+      "Pull the band apart to your chest, squeeze your upper back."
+    ],
+    "media": null,
+    "loadType": "bodyweight"
+  },
+  {
+    "id": "close_grip_pulldown",
+    "name": "Close-Grip Lat Pulldown",
+    "muscle": "back",
+    "equipment": "cable",
+    "cues": [
+      "Neutral grip, lean back slightly.",
+      "Pull elbows down to your ribs, chest up."
+    ],
+    "media": null
+  },
+  {
+    "id": "crunch",
+    "name": "Crunch",
+    "muscle": "core",
+    "equipment": "bodyweight",
+    "cues": [
+      "Lower back stays on the floor, chin off your chest.",
+      "Curl your ribs toward your hips, slow down."
+    ],
+    "media": null,
+    "loadType": "bodyweight"
+  },
+  {
+    "id": "bicycle_crunch",
+    "name": "Bicycle Crunch",
+    "muscle": "core",
+    "equipment": "bodyweight",
+    "cues": [
+      "Opposite elbow to opposite knee.",
+      "Slow and controlled, do not pull on your neck."
+    ],
+    "media": null,
+    "loadType": "bodyweight"
+  },
+  {
+    "id": "russian_twist",
+    "name": "Russian Twist",
+    "muscle": "core",
+    "equipment": "bodyweight",
+    "cues": [
+      "Lean back slightly, chest tall.",
+      "Rotate from your ribs, not just your arms."
+    ],
+    "media": null,
+    "loadType": "bodyweight"
+  },
+  {
+    "id": "reverse_crunch",
+    "name": "Reverse Crunch",
+    "muscle": "core",
+    "equipment": "bodyweight",
+    "cues": [
+      "Lift hips off the floor by curling your pelvis.",
+      "Lower slowly, do not swing."
+    ],
+    "media": null,
+    "loadType": "bodyweight"
+  },
+  {
+    "id": "lying_leg_raise",
+    "name": "Lying Leg Raise",
+    "muscle": "core",
+    "equipment": "bodyweight",
+    "cues": [
+      "Press your lower back into the floor.",
+      "Lower legs slowly without arching."
+    ],
+    "media": null,
+    "loadType": "bodyweight"
+  },
+  {
+    "id": "side_plank",
+    "name": "Side Plank",
+    "muscle": "core",
+    "equipment": "bodyweight",
+    "cues": [
+      "Elbow under shoulder, body in one line.",
+      "Lift hips high and breathe steadily."
+    ],
+    "media": null,
+    "loadType": "time"
+  },
+  {
+    "id": "dead_bug",
+    "name": "Dead Bug",
+    "muscle": "core",
+    "equipment": "bodyweight",
+    "cues": [
+      "Keep your lower back flat on the floor.",
+      "Extend opposite arm and leg slowly, return, switch."
+    ],
+    "media": null,
+    "loadType": "bodyweight"
+  },
+  {
+    "id": "cable_wood_chop",
+    "name": "Cable Wood Chop",
+    "muscle": "core",
+    "equipment": "cable",
+    "cues": [
+      "Rotate through your torso, arms stay long.",
+      "Pivot the back foot, control the return."
+    ],
+    "media": null
+  },
+  {
+    "id": "jumping_jacks",
+    "name": "Jumping Jacks",
+    "muscle": "cardio",
+    "equipment": "bodyweight",
+    "cues": [
+      "Land softly on the balls of your feet.",
+      "Keep a steady rhythm and breathe."
+    ],
+    "media": null,
+    "loadType": "time"
+  },
+  {
+    "id": "mountain_climber",
+    "name": "Mountain Climbers",
+    "muscle": "cardio",
+    "equipment": "bodyweight",
+    "cues": [
+      "Shoulders over hands, core tight.",
+      "Drive knees toward your chest at a steady pace."
+    ],
+    "media": null,
+    "loadType": "time"
+  },
+  {
+    "id": "burpee",
+    "name": "Burpee",
+    "muscle": "cardio",
+    "equipment": "bodyweight",
+    "cues": [
+      "Hands down, jump or step back, chest to the floor.",
+      "Stand and jump. Step instead of jumping if you need to go easier."
+    ],
+    "media": null,
+    "loadType": "time"
+  },
+  {
+    "id": "jump_rope",
+    "name": "Jump Rope",
+    "muscle": "cardio",
+    "equipment": "bodyweight",
+    "cues": [
+      "Small jumps, wrists turn the rope.",
+      "Stay on the balls of your feet."
+    ],
+    "media": null,
+    "loadType": "time"
+  },
+  {
+    "id": "incline_treadmill_walk",
+    "name": "Incline Treadmill Walk",
+    "muscle": "cardio",
+    "equipment": "machine",
+    "cues": [
+      "Incline 8 to 12 percent, speed 4 to 5 km/h.",
+      "Stand tall and do not hold the rails."
+    ],
+    "media": null,
+    "loadType": "time"
+  },
+  {
+    "id": "stationary_bike",
+    "name": "Stationary Bike",
+    "muscle": "cardio",
+    "equipment": "machine",
+    "cues": [
+      "Seat at hip height.",
+      "Keep a steady pace you can still talk through."
+    ],
+    "media": null,
+    "loadType": "time"
+  },
+  {
+    "id": "rowing_machine",
+    "name": "Rowing Machine",
+    "muscle": "cardio",
+    "equipment": "machine",
+    "cues": [
+      "Drive with legs first, then lean back, then pull the handle.",
+      "Reverse the order on the way back."
+    ],
+    "media": null,
+    "loadType": "time"
+  },
+  {
+    "id": "squat_jump",
+    "name": "Squat Jump",
+    "muscle": "cardio",
+    "equipment": "bodyweight",
+    "cues": [
+      "Squat down, then explode up.",
+      "Land softly with bent knees."
+    ],
+    "media": null,
+    "loadType": "time"
   }
 ]

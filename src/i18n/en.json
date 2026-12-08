@@ -219,14 +219,17 @@
     "hamstrings": "Hamstrings",
     "glutes": "Glutes",
     "calves": "Calves",
-    "core": "Core"
+    "core": "Core",
+    "cardio": "Cardio"
   },
   "equipment": {
     "dumbbell": "Dumbbell",
     "cable": "Cable",
     "machine": "Machine",
     "barbell": "Barbell",
-    "bodyweight": "Bodyweight"
+    "bodyweight": "Bodyweight",
+    "kettlebell": "Kettlebell",
+    "band": "Resistance band"
   },
   "home": {
     "greetingMorning": "Good morning",
@@ -314,7 +317,7 @@
     "next": "Next",
     "back": "Back",
     "finalTitle": "Welcome to LVLUP, {name}.",
-    "finalBody": "Your plan is ready: Push, Pull and Legs, twice a week. Show up, log your sets, and let the numbers do the talking.",
+    "finalBody": "Your first program is ready. Open the Workout tab to follow it, or pick a routine built for your goal. Show up, log your sets, and let the numbers do the talking.",
     "letsGo": "Let's go",
     "heroAlt": "LVLUP: a barbell under three rising level-up arrows"
   },
@@ -322,13 +325,15 @@
     "muscle_gain": "Build muscle",
     "fat_loss": "Lose fat",
     "strength": "Get stronger",
-    "general": "General fitness"
+    "general": "General fitness",
+    "shape": "Shape and tone"
   },
   "goalLines": {
     "muscle_gain": "Goal: build muscle and gain weight steadily.",
     "fat_loss": "Goal: lose fat while keeping your muscle.",
     "strength": "Goal: get stronger every week.",
-    "general": "Goal: stay fit and consistent."
+    "general": "Goal: stay fit and consistent.",
+    "shape": "Goal: tone up and shape your glutes, legs and waist."
   },
   "audio": {
     "play": "Listen",

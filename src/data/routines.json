@@ -112,7 +112,8 @@
           }
         ]
       }
-    ]
+    ],
+    "focus": "muscle_gain"
   },
   {
     "id": "upper_lower",
@@ -192,7 +193,8 @@
           }
         ]
       }
-    ]
+    ],
+    "focus": "strength"
   },
   {
     "id": "full_body",
@@ -267,7 +269,8 @@
           }
         ]
       }
-    ]
+    ],
+    "focus": "general"
   },
   {
     "id": "five_day",
@@ -432,7 +435,8 @@
           }
         ]
       }
-    ]
+    ],
+    "focus": "muscle_gain"
   },
   {
     "id": "bodyweight",
@@ -492,7 +496,8 @@
           }
         ]
       }
-    ]
+    ],
+    "focus": "general"
   },
   {
     "id": "glute",
@@ -584,6 +589,774 @@
             "exerciseId": "cable_crunch",
             "sets": 3,
             "reps": "12-15"
+          }
+        ]
+      }
+    ],
+    "focus": "shape"
+  },
+  {
+    "id": "fat_burn_circuit",
+    "name": "Fat Burn Circuit",
+    "level": "Beginner",
+    "daysPerWeek": "3",
+    "goal": "Fat loss",
+    "focus": "fat_loss",
+    "description": "Full body strength plus a cardio finisher. Short rests, steady effort, three days a week.",
+    "days": [
+      {
+        "name": "Full Body A",
+        "exercises": [
+          {
+            "exerciseId": "goblet_squat",
+            "sets": 3,
+            "reps": "12-15"
+          },
+          {
+            "exerciseId": "machine_chest_press",
+            "sets": 3,
+            "reps": "12-15"
+          },
+          {
+            "exerciseId": "seated_cable_row",
+            "sets": 3,
+            "reps": "12-15"
+          },
+          {
+            "exerciseId": "glute_bridge",
+            "sets": 3,
+            "reps": "15"
+          },
+          {
+            "exerciseId": "plank",
+            "sets": 3,
+            "reps": "30-45s"
+          },
+          {
+            "exerciseId": "incline_treadmill_walk",
+            "sets": 1,
+            "reps": "600s"
+          }
+        ]
+      },
+      {
+        "name": "Full Body B",
+        "exercises": [
+          {
+            "exerciseId": "walking_lunge",
+            "sets": 3,
+            "reps": "12"
+          },
+          {
+            "exerciseId": "dumbbell_shoulder_press",
+            "sets": 3,
+            "reps": "12"
+          },
+          {
+            "exerciseId": "lat_pulldown",
+            "sets": 3,
+            "reps": "12-15"
+          },
+          {
+            "exerciseId": "hip_thrust",
+            "sets": 3,
+            "reps": "12-15"
+          },
+          {
+            "exerciseId": "bicycle_crunch",
+            "sets": 3,
+            "reps": "20"
+          },
+          {
+            "exerciseId": "stationary_bike",
+            "sets": 1,
+            "reps": "600s"
+          }
+        ]
+      },
+      {
+        "name": "Legs and Cardio",
+        "exercises": [
+          {
+            "exerciseId": "leg_press",
+            "sets": 3,
+            "reps": "12-15"
+          },
+          {
+            "exerciseId": "romanian_deadlift",
+            "sets": 3,
+            "reps": "12"
+          },
+          {
+            "exerciseId": "hip_abduction_machine",
+            "sets": 3,
+            "reps": "15-20"
+          },
+          {
+            "exerciseId": "calf_raise",
+            "sets": 3,
+            "reps": "15-20"
+          },
+          {
+            "exerciseId": "mountain_climber",
+            "sets": 4,
+            "reps": "40s"
+          },
+          {
+            "exerciseId": "jumping_jacks",
+            "sets": 4,
+            "reps": "40s"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lean_and_toned",
+    "name": "Lean and Toned",
+    "level": "Beginner",
+    "daysPerWeek": "3",
+    "goal": "Shape and tone",
+    "focus": "shape",
+    "description": "Balanced full body routine with extra glute work. A good start if you are new to the gym.",
+    "days": [
+      {
+        "name": "Glutes and Legs",
+        "exercises": [
+          {
+            "exerciseId": "goblet_squat",
+            "sets": 3,
+            "reps": "12"
+          },
+          {
+            "exerciseId": "hip_thrust",
+            "sets": 4,
+            "reps": "10-12"
+          },
+          {
+            "exerciseId": "dumbbell_reverse_lunge",
+            "sets": 3,
+            "reps": "10-12"
+          },
+          {
+            "exerciseId": "seated_leg_curl",
+            "sets": 3,
+            "reps": "12-15"
+          },
+          {
+            "exerciseId": "hip_abduction_machine",
+            "sets": 3,
+            "reps": "15-20"
+          }
+        ]
+      },
+      {
+        "name": "Upper Body and Core",
+        "exercises": [
+          {
+            "exerciseId": "dumbbell_bench_press",
+            "sets": 3,
+            "reps": "10-12"
+          },
+          {
+            "exerciseId": "lat_pulldown",
+            "sets": 3,
+            "reps": "10-12"
+          },
+          {
+            "exerciseId": "dumbbell_shoulder_press",
+            "sets": 3,
+            "reps": "10-12"
+          },
+          {
+            "exerciseId": "lateral_raise",
+            "sets": 3,
+            "reps": "12-15"
+          },
+          {
+            "exerciseId": "triceps_kickback",
+            "sets": 2,
+            "reps": "12-15"
+          },
+          {
+            "exerciseId": "dead_bug",
+            "sets": 3,
+            "reps": "12"
+          }
+        ]
+      },
+      {
+        "name": "Glutes and Core",
+        "exercises": [
+          {
+            "exerciseId": "dumbbell_romanian_deadlift",
+            "sets": 3,
+            "reps": "10-12"
+          },
+          {
+            "exerciseId": "cable_glute_kickback",
+            "sets": 3,
+            "reps": "12-15"
+          },
+          {
+            "exerciseId": "dumbbell_step_up",
+            "sets": 3,
+            "reps": "10-12"
+          },
+          {
+            "exerciseId": "hip_adduction_machine",
+            "sets": 3,
+            "reps": "15"
+          },
+          {
+            "exerciseId": "reverse_crunch",
+            "sets": 3,
+            "reps": "15"
+          },
+          {
+            "exerciseId": "side_plank",
+            "sets": 3,
+            "reps": "30s"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shape_four_day",
+    "name": "Shape and Strength 4-Day",
+    "level": "Intermediate",
+    "daysPerWeek": "4",
+    "goal": "Shape and tone",
+    "focus": "shape",
+    "description": "Two glute and leg days, two upper body days. Lift heavier on the first exercise each day.",
+    "days": [
+      {
+        "name": "Glutes and Hamstrings",
+        "exercises": [
+          {
+            "exerciseId": "hip_thrust",
+            "sets": 4,
+            "reps": "8-10"
+          },
+          {
+            "exerciseId": "sumo_deadlift",
+            "sets": 4,
+            "reps": "6-8"
+          },
+          {
+            "exerciseId": "bulgarian_split_squat",
+            "sets": 3,
+            "reps": "10"
+          },
+          {
+            "exerciseId": "leg_curl",
+            "sets": 3,
+            "reps": "12"
+          },
+          {
+            "exerciseId": "hip_abduction_machine",
+            "sets": 3,
+            "reps": "15-20"
+          }
+        ]
+      },
+      {
+        "name": "Upper Body",
+        "exercises": [
+          {
+            "exerciseId": "machine_chest_press",
+            "sets": 3,
+            "reps": "10-12"
+          },
+          {
+            "exerciseId": "seated_cable_row",
+            "sets": 3,
+            "reps": "10-12"
+          },
+          {
+            "exerciseId": "arnold_press",
+            "sets": 3,
+            "reps": "10-12"
+          },
+          {
+            "exerciseId": "face_pull",
+            "sets": 3,
+            "reps": "15"
+          },
+          {
+            "exerciseId": "cable_curl",
+            "sets": 2,
+            "reps": "12-15"
+          },
+          {
+            "exerciseId": "rope_pushdown",
+            "sets": 2,
+            "reps": "12-15"
+          }
+        ]
+      },
+      {
+        "name": "Quads and Glutes",
+        "exercises": [
+          {
+            "exerciseId": "squat",
+            "sets": 4,
+            "reps": "8-10"
+          },
+          {
+            "exerciseId": "leg_press_high_feet",
+            "sets": 3,
+            "reps": "12"
+          },
+          {
+            "exerciseId": "walking_lunge",
+            "sets": 3,
+            "reps": "12"
+          },
+          {
+            "exerciseId": "cable_glute_kickback",
+            "sets": 3,
+            "reps": "12-15"
+          },
+          {
+            "exerciseId": "calf_raise",
+            "sets": 3,
+            "reps": "15"
+          }
+        ]
+      },
+      {
+        "name": "Back and Core",
+        "exercises": [
+          {
+            "exerciseId": "lat_pulldown",
+            "sets": 3,
+            "reps": "10-12"
+          },
+          {
+            "exerciseId": "chest_supported_row",
+            "sets": 3,
+            "reps": "10-12"
+          },
+          {
+            "exerciseId": "rear_delt_fly",
+            "sets": 3,
+            "reps": "15"
+          },
+          {
+            "exerciseId": "cable_crunch",
+            "sets": 3,
+            "reps": "15"
+          },
+          {
+            "exerciseId": "plank",
+            "sets": 3,
+            "reps": "40-60s"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "home_burn",
+    "name": "Home Burn (No Equipment)",
+    "level": "Beginner",
+    "daysPerWeek": "4",
+    "goal": "Fat loss",
+    "focus": "fat_loss",
+    "description": "Bodyweight only. Works in a small room with no equipment at all.",
+    "days": [
+      {
+        "name": "Lower Body",
+        "exercises": [
+          {
+            "exerciseId": "bodyweight_squat",
+            "sets": 4,
+            "reps": "15-20"
+          },
+          {
+            "exerciseId": "glute_bridge",
+            "sets": 4,
+            "reps": "15-20"
+          },
+          {
+            "exerciseId": "dumbbell_reverse_lunge",
+            "sets": 3,
+            "reps": "12"
+          },
+          {
+            "exerciseId": "wall_sit",
+            "sets": 3,
+            "reps": "30-45s"
+          },
+          {
+            "exerciseId": "squat_jump",
+            "sets": 3,
+            "reps": "30s"
+          }
+        ]
+      },
+      {
+        "name": "Upper and Core",
+        "exercises": [
+          {
+            "exerciseId": "knee_push_up",
+            "sets": 3,
+            "reps": "10-15"
+          },
+          {
+            "exerciseId": "bench_dip",
+            "sets": 3,
+            "reps": "12"
+          },
+          {
+            "exerciseId": "plank",
+            "sets": 3,
+            "reps": "30-45s"
+          },
+          {
+            "exerciseId": "bicycle_crunch",
+            "sets": 3,
+            "reps": "20"
+          },
+          {
+            "exerciseId": "mountain_climber",
+            "sets": 3,
+            "reps": "40s"
+          }
+        ]
+      },
+      {
+        "name": "Glutes and Cardio",
+        "exercises": [
+          {
+            "exerciseId": "donkey_kick",
+            "sets": 3,
+            "reps": "15"
+          },
+          {
+            "exerciseId": "fire_hydrant",
+            "sets": 3,
+            "reps": "15"
+          },
+          {
+            "exerciseId": "single_leg_glute_bridge",
+            "sets": 3,
+            "reps": "12"
+          },
+          {
+            "exerciseId": "jumping_jacks",
+            "sets": 4,
+            "reps": "40s"
+          },
+          {
+            "exerciseId": "burpee",
+            "sets": 3,
+            "reps": "30s"
+          }
+        ]
+      },
+      {
+        "name": "Core and Cardio",
+        "exercises": [
+          {
+            "exerciseId": "dead_bug",
+            "sets": 3,
+            "reps": "12"
+          },
+          {
+            "exerciseId": "reverse_crunch",
+            "sets": 3,
+            "reps": "15"
+          },
+          {
+            "exerciseId": "russian_twist",
+            "sets": 3,
+            "reps": "20"
+          },
+          {
+            "exerciseId": "side_plank",
+            "sets": 3,
+            "reps": "30s"
+          },
+          {
+            "exerciseId": "jump_rope",
+            "sets": 4,
+            "reps": "40s"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "band_glute_home",
+    "name": "Glute Builder at Home",
+    "level": "Beginner",
+    "daysPerWeek": "3",
+    "goal": "Shape and tone",
+    "focus": "shape",
+    "description": "Bands and bodyweight. Add dumbbells whenever you can.",
+    "days": [
+      {
+        "name": "Glute Focus A",
+        "exercises": [
+          {
+            "exerciseId": "banded_glute_bridge",
+            "sets": 4,
+            "reps": "15-20"
+          },
+          {
+            "exerciseId": "banded_lateral_walk",
+            "sets": 3,
+            "reps": "15"
+          },
+          {
+            "exerciseId": "donkey_kick",
+            "sets": 3,
+            "reps": "15"
+          },
+          {
+            "exerciseId": "dumbbell_sumo_squat",
+            "sets": 3,
+            "reps": "12-15"
+          },
+          {
+            "exerciseId": "fire_hydrant",
+            "sets": 3,
+            "reps": "15"
+          }
+        ]
+      },
+      {
+        "name": "Legs and Core",
+        "exercises": [
+          {
+            "exerciseId": "bodyweight_squat",
+            "sets": 3,
+            "reps": "15-20"
+          },
+          {
+            "exerciseId": "dumbbell_step_up",
+            "sets": 3,
+            "reps": "12"
+          },
+          {
+            "exerciseId": "single_leg_glute_bridge",
+            "sets": 3,
+            "reps": "12"
+          },
+          {
+            "exerciseId": "crunch",
+            "sets": 3,
+            "reps": "15-20"
+          },
+          {
+            "exerciseId": "plank",
+            "sets": 3,
+            "reps": "30-45s"
+          }
+        ]
+      },
+      {
+        "name": "Glute Focus B",
+        "exercises": [
+          {
+            "exerciseId": "dumbbell_romanian_deadlift",
+            "sets": 4,
+            "reps": "10-12"
+          },
+          {
+            "exerciseId": "glute_bridge",
+            "sets": 4,
+            "reps": "15"
+          },
+          {
+            "exerciseId": "dumbbell_reverse_lunge",
+            "sets": 3,
+            "reps": "10-12"
+          },
+          {
+            "exerciseId": "banded_lateral_walk",
+            "sets": 3,
+            "reps": "15"
+          },
+          {
+            "exerciseId": "side_plank",
+            "sets": 3,
+            "reps": "30s"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "strength_foundations",
+    "name": "Strength Foundations",
+    "level": "Beginner",
+    "daysPerWeek": "3",
+    "goal": "Get stronger",
+    "focus": "strength",
+    "description": "Simple heavy lifts with low reps. Add a little weight every week.",
+    "days": [
+      {
+        "name": "Squat Day",
+        "exercises": [
+          {
+            "exerciseId": "squat",
+            "sets": 4,
+            "reps": "5"
+          },
+          {
+            "exerciseId": "dumbbell_bench_press",
+            "sets": 3,
+            "reps": "6-8"
+          },
+          {
+            "exerciseId": "barbell_row",
+            "sets": 3,
+            "reps": "6-8"
+          },
+          {
+            "exerciseId": "plank",
+            "sets": 3,
+            "reps": "30-45s"
+          }
+        ]
+      },
+      {
+        "name": "Deadlift Day",
+        "exercises": [
+          {
+            "exerciseId": "deadlift",
+            "sets": 4,
+            "reps": "5"
+          },
+          {
+            "exerciseId": "overhead_press",
+            "sets": 3,
+            "reps": "5-8"
+          },
+          {
+            "exerciseId": "lat_pulldown",
+            "sets": 3,
+            "reps": "8-10"
+          },
+          {
+            "exerciseId": "hanging_knee_raise",
+            "sets": 3,
+            "reps": "8-12"
+          }
+        ]
+      },
+      {
+        "name": "Full Body Day",
+        "exercises": [
+          {
+            "exerciseId": "leg_press",
+            "sets": 3,
+            "reps": "8"
+          },
+          {
+            "exerciseId": "barbell_bench_press",
+            "sets": 4,
+            "reps": "5"
+          },
+          {
+            "exerciseId": "seated_cable_row",
+            "sets": 3,
+            "reps": "8-10"
+          },
+          {
+            "exerciseId": "hip_thrust",
+            "sets": 3,
+            "reps": "8"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kettlebell_burn",
+    "name": "Kettlebell Burn",
+    "level": "Intermediate",
+    "daysPerWeek": "3",
+    "goal": "Fat loss",
+    "focus": "fat_loss",
+    "description": "One kettlebell, big movements. Swings and squats keep your heart rate up.",
+    "days": [
+      {
+        "name": "Swing and Squat",
+        "exercises": [
+          {
+            "exerciseId": "kettlebell_swing",
+            "sets": 5,
+            "reps": "15"
+          },
+          {
+            "exerciseId": "kettlebell_sumo_squat",
+            "sets": 4,
+            "reps": "12"
+          },
+          {
+            "exerciseId": "dumbbell_reverse_lunge",
+            "sets": 3,
+            "reps": "10"
+          },
+          {
+            "exerciseId": "plank",
+            "sets": 3,
+            "reps": "40s"
+          }
+        ]
+      },
+      {
+        "name": "Press and Row",
+        "exercises": [
+          {
+            "exerciseId": "dumbbell_shoulder_press",
+            "sets": 3,
+            "reps": "10"
+          },
+          {
+            "exerciseId": "one_arm_dumbbell_row",
+            "sets": 3,
+            "reps": "10"
+          },
+          {
+            "exerciseId": "kettlebell_swing",
+            "sets": 4,
+            "reps": "20"
+          },
+          {
+            "exerciseId": "russian_twist",
+            "sets": 3,
+            "reps": "20"
+          }
+        ]
+      },
+      {
+        "name": "Lower and Cardio",
+        "exercises": [
+          {
+            "exerciseId": "kettlebell_sumo_squat",
+            "sets": 4,
+            "reps": "15"
+          },
+          {
+            "exerciseId": "dumbbell_romanian_deadlift",
+            "sets": 3,
+            "reps": "12"
+          },
+          {
+            "exerciseId": "burpee",
+            "sets": 3,
+            "reps": "30s"
+          },
+          {
+            "exerciseId": "mountain_climber",
+            "sets": 3,
+            "reps": "40s"
           }
         ]
       }

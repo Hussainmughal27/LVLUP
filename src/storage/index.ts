@@ -13,6 +13,7 @@ import {
   XPEvent,
   AchievementState,
   MediaAsset,
+  Routine,
 } from '../types/fitness';
 
 export interface StorageAdapter {
@@ -78,7 +79,7 @@ const SETTINGS_RECORD_KEY = 'user_settings';
 const DEFAULT_REST_SECONDS = 90;
 const TONES: Tone[] = ['clean', 'spicy', 'hype', 'off'];
 const WEIGHT_UNITS: WeightUnit[] = ['kg', 'lbs'];
-const GOALS: Goal[] = ['muscle_gain', 'fat_loss', 'strength', 'general'];
+const GOALS: Goal[] = ['muscle_gain', 'fat_loss', 'strength', 'general', 'shape'];
 
 function numberOrNull(v: unknown): number | null {
   return typeof v === 'number' && Number.isFinite(v) ? v : null;
@@ -111,7 +112,45 @@ export function normalizeSettings(raw?: Partial<UserSettings>): UserSettings {
     unavailableExercises: Array.isArray(raw?.unavailableExercises)
       ? (raw?.unavailableExercises ?? []).filter((d): d is string => typeof d === 'string')
       : [],
+    customRoutines: sanitizeRoutines(raw?.customRoutines),
   };
+}
+
+/** Saved routines come from storage or a backup file, so keep only well formed ones. */
+function sanitizeRoutines(value: unknown): Routine[] {
+  if (!Array.isArray(value)) return [];
+  const out: Routine[] = [];
+  for (const r of value) {
+    if (!r || typeof r !== 'object') continue;
+    const rec = r as Partial<Routine>;
+    if (typeof rec.id !== 'string' || typeof rec.name !== 'string' || !Array.isArray(rec.days)) continue;
+    const days = rec.days
+      .filter((d) => d && typeof d.name === 'string' && Array.isArray(d.exercises))
+      .map((d) => ({
+        name: d.name.slice(0, 60),
+        exercises: d.exercises
+          .filter(
+            (e) =>
+              e &&
+              typeof e.exerciseId === 'string' &&
+              typeof e.sets === 'number' &&
+              typeof e.reps === 'string'
+          )
+          .map((e) => ({ exerciseId: e.exerciseId, sets: Math.min(10, Math.max(1, Math.round(e.sets))), reps: e.reps.slice(0, 12) })),
+      }))
+      .filter((d) => d.exercises.length > 0);
+    if (days.length === 0) continue;
+    out.push({
+      id: rec.id,
+      name: rec.name.slice(0, 60),
+      level: rec.level === 'Intermediate' || rec.level === 'Advanced' ? rec.level : 'Beginner',
+      daysPerWeek: typeof rec.daysPerWeek === 'string' ? rec.daysPerWeek : String(days.length),
+      goal: typeof rec.goal === 'string' ? rec.goal : 'My routine',
+      description: typeof rec.description === 'string' ? rec.description : '',
+      days,
+    });
+  }
+  return out;
 }
 
 export function generateId(): string {

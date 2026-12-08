@@ -56,7 +56,7 @@ interface ProfileProps {
 }
 
 const REST_OPTIONS = [30, 45, 60, 90, 120, 180];
-const GOALS: Goal[] = ['muscle_gain', 'fat_loss', 'strength', 'general'];
+const GOALS: Goal[] = ['shape', 'fat_loss', 'muscle_gain', 'strength', 'general'];
 const TONES: Tone[] = ['clean', 'spicy', 'hype', 'off'];
 const WEIGHT_UNITS: WeightUnit[] = ['kg', 'lbs'];
 
@@ -319,7 +319,7 @@ export const Profile: React.FC<ProfileProps> = ({
                 key={g}
                 type="button"
                 onClick={() => onUpdateProfile({ goal: g })}
-                className={`min-h-12 rounded-2xl border px-2 text-xs font-extrabold ${settings.goal === g
+                className={`min-h-12 rounded-2xl border px-2 text-xs font-extrabold ${g === 'general' ? 'col-span-2' : ''} ${settings.goal === g
                   ? 'border-accent bg-accent text-accent-ink'
                   : 'border-line bg-bg text-ink active:bg-elevated'
                   }`}

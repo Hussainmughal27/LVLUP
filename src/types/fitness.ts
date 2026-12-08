@@ -43,6 +43,8 @@ export interface TrainingBlock {
   weeks: [number, number];
   // Sessions of this block. Blocks without their own days use the default plan days.
   days?: Record<string, PlannedExercise[]>;
+  // Short description. Generated programs carry their own text.
+  focus?: string;
 }
 
 export type WeekdayKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
@@ -61,6 +63,28 @@ export interface TrainingPlan {
 
 export type Tone = 'clean' | 'spicy' | 'hype' | 'off';
 export type WeightUnit = 'kg' | 'lbs';
+
+export type Sex = 'female' | 'male' | 'other';
+export type Experience = 'beginner' | 'intermediate' | 'advanced';
+
+/** The person's own weekly program, built from onboarding or a routine they chose. */
+export interface Program {
+  id: string;
+  name: string;
+  goal: Goal;
+  days: { name: string; exercises: PlannedExercise[] }[];
+  // Monday to Sunday: index into days, or null for a rest day.
+  schedule: (number | null)[];
+}
+
+export interface Meal {
+  id: string;
+  name: string;
+  kcal: number;
+  proteinG: number;
+  // Added at this time (ms), so the day list stays in the order eaten.
+  at: number;
+}
 
 export type SetType = 'working' | 'warmup' | 'drop' | 'failure';
 
@@ -86,6 +110,14 @@ export interface UserSettings {
   unavailableExercises: string[];
   // Routines the user built or saved themselves.
   customRoutines: Routine[];
+  sex: Sex | null;
+  experience: Experience;
+  // Days a week the person wants to train (2 to 5).
+  trainingDays: number;
+  // null = the original built-in program (kept for people who started before programs existed).
+  program: Program | null;
+  // Food log by local date (YYYY-MM-DD). Old days are dropped after about four months.
+  mealLog: Record<string, Meal[]>;
 }
 
 export interface SetLog {

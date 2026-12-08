@@ -9,6 +9,20 @@ import { sessionName } from '../utils/sessionName';
 import { LevelCard } from '../components/LevelCard';
 import { LevelInfo } from '../utils/level';
 import { Card, SectionTitle } from '../components/ui/Card';
+import {
+  BarbellIcon,
+  CalendarIcon,
+  ChartIcon,
+  FoodIcon,
+  GymIcon,
+  HeroArt,
+  RoutinesIcon,
+} from '../components/ui/Icons';
+import { APP_CONFIG } from '../config/app';
+import { navigate } from '../router';
+import { setProfileView } from './Profile';
+import { setTrainSegment, Segment } from './Train';
+import { dailyTargets, dayTotals } from '../utils/nutrition';
 import { getLocalDateISO } from '../storage';
 import { downloadBackup } from '../utils/backup';
 import { computeStreak } from '../utils/streak';
@@ -27,7 +41,9 @@ import {
   isDeloadWeek,
   getTodayWeekdayKey,
   getWeekDates,
+  EXERCISES,
   PLAN,
+  sessionLabel,
   toDisplayWeight,
 } from '../utils/planHelpers';
 
@@ -47,6 +63,35 @@ function greetingKey(hour: number): string {
   if (hour < 17) return 'home.greetingAfternoon';
   return 'home.greetingEvening';
 }
+
+/** The big card at the top of Home: the original rings and barbell artwork behind today's workout. */
+const Hero: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <section className="relative overflow-hidden rounded-3xl border border-line bg-surface p-5">
+    <HeroArt className="pointer-events-none absolute -top-10 -right-12 h-56 w-56 text-accent opacity-60" />
+    <div className="relative z-10 space-y-4">{children}</div>
+  </section>
+);
+
+const Shortcut: React.FC<{
+  label: string;
+  sub: string;
+  Icon: React.FC<{ className?: string }>;
+  onClick: () => void;
+}> = ({ label, sub, Icon, onClick }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className="flex min-h-[92px] flex-col items-start justify-between rounded-2xl border border-line bg-surface p-3 text-left transition-transform active:scale-[0.97] active:bg-elevated"
+  >
+    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/15 text-accent">
+      <Icon className="h-5 w-5" />
+    </span>
+    <span className="min-w-0 max-w-full">
+      <span className="block truncate text-sm font-extrabold">{label}</span>
+      <span className="block truncate text-[11px] font-medium text-muted">{sub}</span>
+    </span>
+  </button>
+);
 
 export const Home: React.FC<HomeProps> = ({
   settings,
@@ -122,29 +167,202 @@ export const Home: React.FC<HomeProps> = ({
     ? Math.round((inProgressCounts.done / Math.max(1, inProgressCounts.total)) * 100)
     : 0;
 
+  const targets = dailyTargets(settings);
+  const eatenToday = dayTotals(settings.mealLog[getLocalDateISO(now)] ?? []).kcal;
+  const go = (segment: Segment) => {
+    setTrainSegment(segment);
+    navigate('/train');
+  };
+
   const restTips = tArray('today.restTips');
   const tip = restTips[now.getDate() % Math.max(restTips.length, 1)] ?? '';
 
   return (
     <div className="space-y-4 px-4 pt-5 pb-28">
-      {/* Greeting */}
-      <header className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-black">
-            {settings.displayName.trim()
-              ? t(`${greetingKey(now.getHours())}Named`, {
-                  name: settings.displayName.trim(),
-                })
-              : t(greetingKey(now.getHours()))}
-          </h1>
+      {/* Brand, greeting and where you are in the program */}
+      <header className="space-y-1.5">
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-sm font-black tracking-[0.2em] text-accent">{APP_CONFIG.name}</span>
+          <span className="shrink-0 rounded-full bg-accent/15 px-3 py-1 text-xs font-bold text-accent">
+            {isPreStart
+              ? t('home.preStart', { date: formatShortDate(settings.startDate) })
+              : t('home.weekChip', { week: weekNumber, block: currentBlock.name }) +
+                (deload ? ` · ${t('home.deload')}` : '')}
+          </span>
         </div>
-        <span className="mt-1 shrink-0 rounded-full bg-accent/15 px-3 py-1 text-xs font-bold text-accent">
-          {isPreStart
-            ? t('home.preStart', { date: formatShortDate(settings.startDate) })
-            : t('home.weekChip', { week: weekNumber, block: currentBlock.name }) +
-              (deload ? ` · ${t('home.deload')}` : '')}
-        </span>
+        <h1 className="text-3xl leading-tight font-black">
+          {settings.displayName.trim()
+            ? t(`${greetingKey(now.getHours())}Named`, {
+                name: settings.displayName.trim(),
+              })
+            : t(greetingKey(now.getHours()))}
+        </h1>
       </header>
+
+      {/* Today hero */}
+      {inProgressSession && inProgressCounts ? (
+        <Hero>
+          <div>
+            <SectionTitle>{t('home.todayLabel')}</SectionTitle>
+            <h2 className="mt-1 text-2xl font-black">
+              {sessionName(inProgressSession)}
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              {t('home.setsProgress', {
+                done: inProgressCounts.done,
+                total: inProgressCounts.total,
+              })}
+            </p>
+          </div>
+          <div className="h-2 overflow-hidden rounded-full bg-bg">
+            <div
+              className="h-full rounded-full bg-accent transition-all duration-500"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+          <Button size="lg" full onClick={() => onStartWorkout()}>
+            <Play className="h-4 w-4 fill-current" />
+            {t('home.resume')}
+          </Button>
+        </Hero>
+      ) : isRestDay && !completedToday ? (
+        <Hero>
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent/15 text-accent">
+              <Moon className="h-5 w-5" />
+            </span>
+            <div>
+              <h2 className="text-xl font-black">{t('home.restTitle')}</h2>
+              <p className="text-sm text-muted">{t('home.restBody')}</p>
+            </div>
+          </div>
+          <p className="rounded-2xl bg-bg p-3.5 text-sm leading-relaxed">{tip}</p>
+          <Button variant="secondary" full onClick={() => setPickerOpen(true)}>
+            {t('home.trainAnyway')}
+          </Button>
+        </Hero>
+      ) : completedToday ? (
+        <Hero>
+          <div className="anim-pop flex items-center gap-2">
+            <CheckCircle2 className="h-5 w-5 text-accent" />
+            <h2 className="text-lg font-black">{t('home.completeTitle')}</h2>
+          </div>
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="rounded-2xl bg-bg p-2.5">
+              <p className="text-[11px] text-muted">{t('home.statSets')}</p>
+              <p className="mt-0.5 font-mono text-sm font-extrabold">
+                {countDoneSets(completedToday).done}
+              </p>
+            </div>
+            <div className="rounded-2xl bg-bg p-2.5">
+              <p className="text-[11px] text-muted">{t('home.statVolume')}</p>
+              <p className="mt-0.5 font-mono text-sm font-extrabold text-accent">
+                {formatVolume(computeSessionVolumeKg(completedToday), settings.weightUnit)}
+              </p>
+            </div>
+            <div className="rounded-2xl bg-bg p-2.5">
+              <p className="text-[11px] text-muted">{t('summary.duration')}</p>
+              <p className="mt-0.5 font-mono text-sm font-extrabold">
+                {formatDurationMinutes(
+                  completedToday.startedAt,
+                  completedToday.finishedAt
+                )}
+              </p>
+            </div>
+          </div>
+          <Button variant="secondary" full onClick={() => setPickerOpen(true)}>
+            {t('home.startAnother')}
+          </Button>
+        </Hero>
+      ) : (
+        <Hero>
+          <div>
+            <SectionTitle>{t('home.todayLabel')}</SectionTitle>
+            <h2 className="mt-1 text-2xl font-black">
+              {sessionLabel(todaySessionKey)}
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              {t('home.meta', {
+                exercises: planned.length,
+                sets: totalSets,
+                minutes,
+              })}
+            </p>
+            {deload && (
+              <p className="mt-1 text-xs font-semibold text-accent">
+                {t('home.deloadNote')}
+              </p>
+            )}
+          </div>
+
+          <ul className="space-y-1.5">
+            {planned.slice(0, PREVIEW_COUNT).map((item, idx) => (
+              <li
+                key={`${item.exerciseId}-${idx}`}
+                className="flex items-center justify-between gap-3 text-sm"
+              >
+                <span className="truncate">
+                  {getExerciseById(item.exerciseId)?.name ?? item.exerciseId}
+                </span>
+                <span className="shrink-0 font-mono text-xs text-muted">
+                  {item.sets} × {item.reps}
+                </span>
+              </li>
+            ))}
+            {planned.length > PREVIEW_COUNT && (
+              <li className="text-xs font-semibold text-muted">
+                {t('home.moreExercises', { count: planned.length - PREVIEW_COUNT })}
+              </li>
+            )}
+          </ul>
+
+          <div className="space-y-2">
+            <Button size="lg" full onClick={() => onStartWorkout()}>
+              <Play className="h-4 w-4 fill-current" />
+              {t('home.start')}
+            </Button>
+            <Button variant="ghost" full onClick={() => setPickerOpen(true)}>
+              {t('home.chooseAnother')}
+            </Button>
+          </div>
+        </Hero>
+      )}
+
+      {/* Shortcuts */}
+      <section className="grid grid-cols-3 gap-2.5" aria-label="Shortcuts">
+        <Shortcut
+          label="Program"
+          sub={settings.program ? settings.program.name : 'Built-in'}
+          Icon={CalendarIcon}
+          onClick={() => go('program')}
+        />
+        <Shortcut label="Routines" sub="Ready made" Icon={RoutinesIcon} onClick={() => go('explore')} />
+        <Shortcut
+          label="Calories"
+          sub={targets ? `${eatenToday} / ${targets.kcal} kcal` : 'Log food'}
+          Icon={FoodIcon}
+          onClick={() => navigate('/nutrition')}
+        />
+        <Shortcut label="Exercises" sub={`${EXERCISES.length} moves`} Icon={BarbellIcon} onClick={() => go('exercises')} />
+        <Shortcut
+          label="Progress"
+          sub={`${completed.length} workouts`}
+          Icon={ChartIcon}
+          onClick={() => {
+            setProfileView('overview');
+            navigate('/profile');
+          }}
+        />
+        <Shortcut
+          label="My gym"
+          sub={`${EXERCISES.length - settings.unavailableExercises.length} available`}
+          Icon={GymIcon}
+          onClick={() => {
+            setProfileView('settings');
+            navigate('/profile');
+          }}
+        />
+      </section>
 
       {/* Week strip */}
       <Card compact>
@@ -196,135 +414,6 @@ export const Home: React.FC<HomeProps> = ({
           onUndoSick={undoSick}
         />
       </div>
-
-      {/* Today hero */}
-      {inProgressSession && inProgressCounts ? (
-        <Card highlight className="space-y-4">
-          <div>
-            <SectionTitle>{t('home.todayLabel')}</SectionTitle>
-            <h2 className="mt-1 text-2xl font-black">
-              {sessionName(inProgressSession)}
-            </h2>
-            <p className="mt-1 text-sm text-muted">
-              {t('home.setsProgress', {
-                done: inProgressCounts.done,
-                total: inProgressCounts.total,
-              })}
-            </p>
-          </div>
-          <div className="h-2 overflow-hidden rounded-full bg-bg">
-            <div
-              className="h-full rounded-full bg-accent transition-all duration-500"
-              style={{ width: `${progressPct}%` }}
-            />
-          </div>
-          <Button size="lg" full onClick={() => onStartWorkout()}>
-            <Play className="h-4 w-4 fill-current" />
-            {t('home.resume')}
-          </Button>
-        </Card>
-      ) : isRestDay && !completedToday ? (
-        <Card className="space-y-4">
-          <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent/15 text-accent">
-              <Moon className="h-5 w-5" />
-            </span>
-            <div>
-              <h2 className="text-xl font-black">{t('home.restTitle')}</h2>
-              <p className="text-sm text-muted">{t('home.restBody')}</p>
-            </div>
-          </div>
-          <p className="rounded-2xl bg-bg p-3.5 text-sm leading-relaxed">{tip}</p>
-          <Button variant="secondary" full onClick={() => setPickerOpen(true)}>
-            {t('home.trainAnyway')}
-          </Button>
-        </Card>
-      ) : completedToday ? (
-        <Card highlight className="space-y-4">
-          <div className="anim-pop flex items-center gap-2">
-            <CheckCircle2 className="h-5 w-5 text-accent" />
-            <h2 className="text-lg font-black">{t('home.completeTitle')}</h2>
-          </div>
-          <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="rounded-2xl bg-bg p-2.5">
-              <p className="text-[11px] text-muted">{t('home.statSets')}</p>
-              <p className="mt-0.5 font-mono text-sm font-extrabold">
-                {countDoneSets(completedToday).done}
-              </p>
-            </div>
-            <div className="rounded-2xl bg-bg p-2.5">
-              <p className="text-[11px] text-muted">{t('home.statVolume')}</p>
-              <p className="mt-0.5 font-mono text-sm font-extrabold text-accent">
-                {formatVolume(computeSessionVolumeKg(completedToday), settings.weightUnit)}
-              </p>
-            </div>
-            <div className="rounded-2xl bg-bg p-2.5">
-              <p className="text-[11px] text-muted">{t('summary.duration')}</p>
-              <p className="mt-0.5 font-mono text-sm font-extrabold">
-                {formatDurationMinutes(
-                  completedToday.startedAt,
-                  completedToday.finishedAt
-                )}
-              </p>
-            </div>
-          </div>
-          <Button variant="secondary" full onClick={() => setPickerOpen(true)}>
-            {t('home.startAnother')}
-          </Button>
-        </Card>
-      ) : (
-        <Card className="space-y-4">
-          <div>
-            <SectionTitle>{t('home.todayLabel')}</SectionTitle>
-            <h2 className="mt-1 text-2xl font-black">
-              {t(`sessions.${todaySessionKey}`)}
-            </h2>
-            <p className="mt-1 text-sm text-muted">
-              {t('home.meta', {
-                exercises: planned.length,
-                sets: totalSets,
-                minutes,
-              })}
-            </p>
-            {deload && (
-              <p className="mt-1 text-xs font-semibold text-accent">
-                {t('home.deloadNote')}
-              </p>
-            )}
-          </div>
-
-          <ul className="space-y-1.5">
-            {planned.slice(0, PREVIEW_COUNT).map((item, idx) => (
-              <li
-                key={`${item.exerciseId}-${idx}`}
-                className="flex items-center justify-between gap-3 text-sm"
-              >
-                <span className="truncate">
-                  {getExerciseById(item.exerciseId)?.name ?? item.exerciseId}
-                </span>
-                <span className="shrink-0 font-mono text-xs text-muted">
-                  {item.sets} × {item.reps}
-                </span>
-              </li>
-            ))}
-            {planned.length > PREVIEW_COUNT && (
-              <li className="text-xs font-semibold text-muted">
-                {t('home.moreExercises', { count: planned.length - PREVIEW_COUNT })}
-              </li>
-            )}
-          </ul>
-
-          <div className="space-y-2">
-            <Button size="lg" full onClick={() => onStartWorkout()}>
-              <Play className="h-4 w-4 fill-current" />
-              {t('home.start')}
-            </Button>
-            <Button variant="ghost" full onClick={() => setPickerOpen(true)}>
-              {t('home.chooseAnother')}
-            </Button>
-          </div>
-        </Card>
-      )}
 
       {/* This week */}
       <Card className="space-y-3">

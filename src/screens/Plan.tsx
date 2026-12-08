@@ -3,13 +3,15 @@ import { DayCard } from '../components/DayCard';
 import { ExerciseCard } from '../components/ExerciseCard';
 import { Card, SectionTitle } from '../components/ui/Card';
 import { t } from '../i18n';
-import { Exercise, MuscleGroup, UserSettings, WeekdayKey } from '../types/fitness';
+import { RoutineBuilder } from '../components/RoutineBuilder';
+import { Exercise, MuscleGroup, Program, UserSettings, WeekdayKey } from '../types/fitness';
 import {
   getBlockDays,
   getExerciseById,
   getProgramProgress,
   getTodayWeekdayKey,
   PLAN,
+  sessionLabel,
   WEEKDAY_ORDER,
 } from '../utils/planHelpers';
 
@@ -18,6 +20,10 @@ interface PlanProps {
   onSelectExercise: (exercise: Exercise) => void;
   /** Inside the Workout tab: no page title or outer padding. */
   embedded?: boolean;
+  /** Saves an edited program. */
+  onUpdateProgram?: (program: Program) => void;
+  /** Opens the place where a new program can be built. */
+  onChangeProgram?: () => void;
 }
 
 const MUSCLES: MuscleGroup[] = [
@@ -34,7 +40,14 @@ const MUSCLES: MuscleGroup[] = [
 ];
 const BAR_MAX = 25; // a full bar = 25 sets a week
 
-export const Plan: React.FC<PlanProps> = ({ settings, onSelectExercise, embedded = false }) => {
+export const Plan: React.FC<PlanProps> = ({
+  settings,
+  onSelectExercise,
+  embedded = false,
+  onUpdateProgram,
+  onChangeProgram,
+}) => {
+  const [editing, setEditing] = useState(false);
   const todayKey = getTodayWeekdayKey();
   const { currentBlock, weekNumber, isPreStart } = getProgramProgress(settings.startDate);
   const [blockId, setBlockId] = useState(currentBlock.id);
@@ -64,6 +77,25 @@ export const Plan: React.FC<PlanProps> = ({ settings, onSelectExercise, embedded
           <p className="text-xs font-medium text-muted">{t('plan.subtitle')}</p>
         </div>
       )}
+
+      {/* Which program this is */}
+      <Card className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[11px] font-bold tracking-wider text-muted uppercase">My program</p>
+          <p className="truncate text-base font-black">
+            {settings.program ? settings.program.name : 'Built-in program'}
+          </p>
+        </div>
+        {onChangeProgram && (
+          <button
+            type="button"
+            onClick={onChangeProgram}
+            className="min-h-10 shrink-0 rounded-xl border border-line bg-bg px-3 text-xs font-extrabold active:bg-elevated"
+          >
+            Change
+          </button>
+        )}
+      </Card>
 
       {/* Blocks */}
       <section className="space-y-2.5">
@@ -98,7 +130,7 @@ export const Plan: React.FC<PlanProps> = ({ settings, onSelectExercise, embedded
           })}
         </div>
         <Card className="space-y-2">
-          <p className="text-sm leading-relaxed">{t(`plan.focus.${block.id}`)}</p>
+          <p className="text-sm leading-relaxed">{block.focus ?? t(`plan.focus.${block.id}`)}</p>
           <p className="text-xs leading-relaxed text-muted">
             {t('plan.deloadNote', { week: block.weeks[1] })}
           </p>
@@ -139,7 +171,7 @@ export const Plan: React.FC<PlanProps> = ({ settings, onSelectExercise, embedded
       <Card className="space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-extrabold">
-            {t(`days.${selectedDay}`)} — {t(`sessions.${selectedSession}`)}
+            {t(`days.${selectedDay}`)} — {selectedSession === 'rest' ? t('sessions.rest') : sessionLabel(selectedSession)}
           </h3>
           {selectedItems.length > 0 && (
             <span className="text-xs font-semibold text-accent">
@@ -147,6 +179,15 @@ export const Plan: React.FC<PlanProps> = ({ settings, onSelectExercise, embedded
             </span>
           )}
         </div>
+        {settings.program && selectedSession !== 'rest' && onUpdateProgram && (
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            className="min-h-10 w-full rounded-xl border border-line bg-bg text-xs font-extrabold active:bg-elevated"
+          >
+            Edit this workout: add, remove or change exercises
+          </button>
+        )}
         {selectedSession === 'rest' ? (
           <p className="rounded-2xl bg-bg p-3.5 text-sm text-muted">{t('plan.restSummary')}</p>
         ) : (
@@ -188,6 +229,39 @@ export const Plan: React.FC<PlanProps> = ({ settings, onSelectExercise, embedded
           })}
         </Card>
       </section>
+
+      {editing && settings.program && onUpdateProgram && (() => {
+        const program = settings.program;
+        const dayIndex = Number(selectedSession.replace('day', '')) - 1;
+        const day = program.days[dayIndex];
+        if (!day) return null;
+        return (
+          <RoutineBuilder
+            initial={{
+              id: 'edit-day',
+              name: day.name,
+              level: 'Beginner',
+              daysPerWeek: '1',
+              goal: program.name,
+              description: '',
+              days: [{ name: 'Workout', exercises: day.exercises }],
+            }}
+            title="Edit workout"
+            saveLabel="Save changes"
+            hideStart
+            unavailable={settings.unavailableExercises}
+            onSave={(routine) => {
+              const days = program.days.map((d, i) =>
+                i === dayIndex ? { name: routine.name, exercises: routine.days[0].exercises } : d
+              );
+              onUpdateProgram({ ...program, days });
+              setEditing(false);
+            }}
+            onStartNow={() => setEditing(false)}
+            onClose={() => setEditing(false)}
+          />
+        );
+      })()}
     </div>
   );
 };

@@ -308,7 +308,7 @@
     "nameHint": "This is how LVLUP will greet you.",
     "namePlaceholder": "Your name",
     "bodyTitle": "A bit about you",
-    "bodyHint": "Used to set your nutrition targets later. You can change this any time.",
+    "bodyHint": "Used for your calorie target and your plan. You can change this any time.",
     "age": "Age",
     "height": "Height (cm)",
     "weight": "Weight (kg)",
@@ -317,13 +317,13 @@
     "next": "Next",
     "back": "Back",
     "finalTitle": "Welcome to LVLUP, {name}.",
-    "finalBody": "Your first program is ready. Open the Workout tab to follow it, or pick a routine built for your goal. Show up, log your sets, and let the numbers do the talking.",
+    "finalBody": "Built from your goal, level and gym. You can edit any workout, swap exercises or build your own at any time.",
     "letsGo": "Let's go",
     "heroAlt": "LVLUP: a barbell under three rising level-up arrows"
   },
   "goals": {
     "muscle_gain": "Build muscle",
-    "fat_loss": "Lose fat",
+    "fat_loss": "Lose weight",
     "strength": "Get stronger",
     "general": "General fitness",
     "shape": "Shape and tone"

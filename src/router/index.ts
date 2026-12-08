@@ -7,6 +7,7 @@ export type RoutePath =
   | '/'
   | '/train'
   | '/profile'
+  | '/nutrition'
   | '/workout'
   | '/summary'
   | '/welcome';
@@ -15,6 +16,7 @@ export const KNOWN_PATHS: RoutePath[] = [
   '/',
   '/train',
   '/profile',
+  '/nutrition',
   '/workout',
   '/summary',
   '/welcome',

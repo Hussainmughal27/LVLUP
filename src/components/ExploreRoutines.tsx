@@ -3,8 +3,8 @@ import { ChevronRight } from 'lucide-react';
 import { RoutineSheet } from './RoutineSheet';
 import { RoutineBuilder } from './RoutineBuilder';
 import routineData from '../data/routines.json';
-import { Goal, Routine } from '../types/fitness';
-import { GOAL_LABELS, PLAN_DAYS_OPTIONS, generatePlan } from '../utils/planGenerator';
+import { Experience, Goal, Routine, Sex } from '../types/fitness';
+import { PLAN_DAYS_OPTIONS, generatePlan, goalLabel } from '../utils/planGenerator';
 
 const ROUTINES = routineData as unknown as Routine[];
 
@@ -25,6 +25,9 @@ interface ExploreRoutinesProps {
   customRoutines: Routine[];
   onStart: (routine: Routine, dayIndex: number) => void;
   onChangeCustom: (list: Routine[]) => void;
+  onUseAsProgram: (routine: Routine) => void;
+  sex: Sex | null;
+  experience: Experience;
 }
 
 const Chip: React.FC<{ active: boolean; onClick: () => void; children: React.ReactNode }> = ({
@@ -76,6 +79,9 @@ export const ExploreRoutines: React.FC<ExploreRoutinesProps> = ({
   customRoutines,
   onStart,
   onChangeCustom,
+  onUseAsProgram,
+  sex,
+  experience,
 }) => {
   const [opened, setOpened] = useState<Opened | null>(null);
   const [building, setBuilding] = useState<{ initial?: Routine } | null>(null);
@@ -91,7 +97,7 @@ export const ExploreRoutines: React.FC<ExploreRoutinesProps> = ({
   }, [filter, goal]);
 
   const createPlan = () => {
-    const plan = generatePlan({ goal: planGoal, daysPerWeek: planDays, unavailable });
+    const plan = generatePlan({ goal: planGoal, daysPerWeek: planDays, unavailable, sex, experience });
     if (plan.days.length === 0) {
       setPlanError(true);
       return;
@@ -119,7 +125,7 @@ export const ExploreRoutines: React.FC<ExploreRoutinesProps> = ({
         <div className="flex gap-2 overflow-x-auto pb-1">
           {GOAL_ORDER.map((g) => (
             <Chip key={g} active={planGoal === g} onClick={() => setPlanGoal(g)}>
-              {GOAL_LABELS[g]}
+              {goalLabel(g, sex)}
             </Chip>
           ))}
         </div>
@@ -169,7 +175,7 @@ export const ExploreRoutines: React.FC<ExploreRoutinesProps> = ({
           </Chip>
           {GOAL_ORDER.map((g) => (
             <Chip key={g} active={filter === g} onClick={() => setFilter(g)}>
-              {GOAL_LABELS[g]}
+              {goalLabel(g, sex)}
             </Chip>
           ))}
         </div>
@@ -191,6 +197,10 @@ export const ExploreRoutines: React.FC<ExploreRoutinesProps> = ({
             onStart(routine, dayIndex);
           }}
           onClose={() => setOpened(null)}
+          onUseAsProgram={(routine) => {
+            setOpened(null);
+            onUseAsProgram(routine);
+          }}
           onSave={
             opened.kind === 'generated'
               ? (routine) => {

@@ -2,6 +2,7 @@ import React from 'react';
 import { ChevronRight, Moon } from 'lucide-react';
 import { t } from '../i18n';
 import { WeekdayKey } from '../types/fitness';
+import { sessionLabel } from '../utils/planHelpers';
 
 interface DayCardProps {
     dayKey: WeekdayKey;
@@ -44,7 +45,7 @@ export const DayCard: React.FC<DayCardProps> = ({
                 <div>
                     <div className="flex items-center gap-2">
                         <span className="text-[15px] font-bold text-ink">
-                            {t(`sessions.${sessionKey}`)}
+                            {sessionKey === 'rest' ? t('sessions.rest') : sessionLabel(sessionKey)}
                         </span>
                         {isToday && (
                             <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent">

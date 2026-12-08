@@ -15,6 +15,8 @@ interface RoutineSheetProps {
   /** Shown for the person's own routines. */
   onEdit?: (routine: Routine) => void;
   onDelete?: (routine: Routine) => void;
+  /** Makes this routine the weekly program shown on Home and in the Program tab. */
+  onUseAsProgram?: (routine: Routine) => void;
 }
 
 /** One routine: each training day with its exercises (pictures, sets and reps) and a Start button. */
@@ -27,6 +29,7 @@ export const RoutineSheet: React.FC<RoutineSheetProps> = ({
   onSave,
   onEdit,
   onDelete,
+  onUseAsProgram,
 }) => (
   <Portal>
     <div
@@ -56,6 +59,17 @@ export const RoutineSheet: React.FC<RoutineSheetProps> = ({
         </div>
         {routine.description && (
           <p className="shrink-0 px-5 pt-3 text-sm leading-snug text-muted">{routine.description}</p>
+        )}
+        {onUseAsProgram && (
+          <div className="shrink-0 px-5 pt-3">
+            <button
+              type="button"
+              onClick={() => onUseAsProgram(routine)}
+              className="min-h-11 w-full rounded-2xl bg-accent text-sm font-black text-accent-ink active:opacity-90"
+            >
+              Use as my program
+            </button>
+          </div>
         )}
         {(onSave || onEdit || onDelete) && (
           <div className="flex shrink-0 gap-2 px-5 pt-3">

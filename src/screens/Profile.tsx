@@ -11,6 +11,7 @@ import { Progress } from './Progress';
 import { ACHIEVEMENTS, getAchievement } from '../utils/achievements';
 import { LevelCard } from '../components/LevelCard';
 import { ClipStorageCard } from '../components/creator/ClipStorageCard';
+import { goalLabel } from '../utils/planGenerator';
 import { MyGymSheet } from '../components/MyGymSheet';
 import { EXERCISES } from '../utils/planHelpers';
 import { LevelInfo } from '../utils/level';
@@ -47,6 +48,9 @@ interface ProfileProps {
         | 'lastBackupAt'
         | 'unavailableExercises'
         | 'weightUnit'
+        | 'sex'
+        | 'experience'
+        | 'trainingDays'
       >
     >
   ) => void;
@@ -62,6 +66,14 @@ const WEIGHT_UNITS: WeightUnit[] = ['kg', 'lbs'];
 
 const fieldClass =
   'mt-1.5 min-h-12 w-full rounded-2xl border border-line bg-bg px-4 text-sm text-ink focus:border-accent focus:outline-none';
+
+export type ProfileView = 'overview' | 'settings';
+let lastProfileView: ProfileView = 'overview';
+
+/** Lets a Home shortcut open Profile on Overview or Settings. */
+export function setProfileView(v: ProfileView): void {
+  lastProfileView = v;
+}
 
 export const Profile: React.FC<ProfileProps> = ({
   settings,
@@ -80,7 +92,11 @@ export const Profile: React.FC<ProfileProps> = ({
   const [confirmReset, setConfirmReset] = useState(false);
   const [gymOpen, setGymOpen] = useState(false);
   const [achOpen, setAchOpen] = useState(false);
-  const [view, setView] = useState<'overview' | 'settings'>('overview');
+  const [view, setViewState] = useState<ProfileView>(lastProfileView);
+  const setView = (v: ProfileView) => {
+    lastProfileView = v;
+    setViewState(v);
+  };
   const recentAchievements = [...achievements]
     .sort((a, b) => b.unlockedAt - a.unlockedAt)
     .map((a) => getAchievement(a.id))
@@ -324,10 +340,67 @@ export const Profile: React.FC<ProfileProps> = ({
                   : 'border-line bg-bg text-ink active:bg-elevated'
                   }`}
               >
-                {t(`goals.${g}`)}
+                {goalLabel(g, settings.sex)}
               </button>
             ))}
           </div>
+        </div>
+        <div>
+          <span className="text-sm font-bold">I am</span>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            {(['female', 'male', 'other'] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                onClick={() => onUpdateProfile({ sex: v })}
+                className={`min-h-12 rounded-2xl border px-2 text-xs font-extrabold ${settings.sex === v
+                  ? 'border-accent bg-accent text-accent-ink'
+                  : 'border-line bg-bg text-ink active:bg-elevated'
+                  }`}
+              >
+                {v === 'female' ? 'Woman' : v === 'male' ? 'Man' : 'Other'}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <span className="text-sm font-bold">Experience</span>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            {(['beginner', 'intermediate', 'advanced'] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                onClick={() => onUpdateProfile({ experience: v })}
+                className={`min-h-12 rounded-2xl border px-2 text-xs font-extrabold capitalize ${settings.experience === v
+                  ? 'border-accent bg-accent text-accent-ink'
+                  : 'border-line bg-bg text-ink active:bg-elevated'
+                  }`}
+              >
+                {v}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <span className="text-sm font-bold">Training days a week</span>
+          <div className="mt-2 grid grid-cols-4 gap-2">
+            {[2, 3, 4, 5].map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => onUpdateProfile({ trainingDays: d })}
+                className={`min-h-12 rounded-2xl border px-2 text-sm font-extrabold ${settings.trainingDays === d
+                  ? 'border-accent bg-accent text-accent-ink'
+                  : 'border-line bg-bg text-ink active:bg-elevated'
+                  }`}
+              >
+                {d}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-[11px] leading-snug text-muted">
+            These shape new plans and your calorie target. To rebuild your program, open Workout, Explore, Build my plan.
+          </p>
         </div>
       </Card>
 

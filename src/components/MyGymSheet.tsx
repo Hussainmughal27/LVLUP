@@ -4,6 +4,7 @@ import { t } from '../i18n';
 import { Portal } from './ui/Portal';
 import { EquipmentType } from '../types/fitness';
 import { EXERCISES } from '../utils/planHelpers';
+import { ALL_EQUIPMENT, GYM_PRESETS } from '../utils/gym';
 
 interface MyGymSheetProps {
   open: boolean;
@@ -13,26 +14,8 @@ interface MyGymSheetProps {
   onClose: () => void;
 }
 
-const GROUPS: EquipmentType[] = [
-  'machine',
-  'cable',
-  'barbell',
-  'dumbbell',
-  'kettlebell',
-  'band',
-  'bodyweight',
-];
-
-/** One tap setups. Exercises that need anything else are switched off. */
-const PRESETS: { label: string; hint: string; has: EquipmentType[] }[] = [
-  { label: 'Full gym', hint: 'Everything', has: GROUPS },
-  {
-    label: 'Home gym',
-    hint: 'Dumbbells, bands, kettlebell',
-    has: ['dumbbell', 'kettlebell', 'band', 'bodyweight'],
-  },
-  { label: 'No equipment', hint: 'Bodyweight and bands', has: ['bodyweight', 'band'] },
-];
+const GROUPS = ALL_EQUIPMENT;
+const PRESETS = GYM_PRESETS;
 
 export const MyGymSheet: React.FC<MyGymSheetProps> = ({
   open,

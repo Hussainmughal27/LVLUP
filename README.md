@@ -88,3 +88,12 @@ GitHub Pages serves the app under `/lvlup/`; the workflow sets `GITHUB_PAGES=tru
 - **My gym** has one tap setups (Full gym, Home gym, No equipment) plus per exercise switches. Equipment types: machine, cable, barbell, dumbbell, kettlebell, band, bodyweight.
 - The library has 99 exercises, including glute, inner thigh, home and cardio work. Cardio counts in seconds and is not a muscle group for the "all muscles" achievement.
 - New exercises have no pictures yet. On a computer with internet run `npm run media`, check `public/media/exercises/`, fix any UNMATCHED entry in `scripts/media-map.json`, then commit the new images. Re-check image rights before a public release.
+
+## Onboarding, your program and calories
+
+- First launch asks: name, Woman/Man/Other, age, height, weight, goal, experience, days a week and where you train. It then builds your weekly program (`generatePlan` then `programFromRoutine`, stored in `settings.program`). People who started earlier keep the built-in program until they choose "Use as my program".
+- The same goal gives a different week by sex: women who want muscle get the glute and leg led split, men who want shape get the upper body led split (shown as "Athletic look").
+- `src/utils/planHelpers.ts` exposes the active plan (`PLAN`, `sessionLabel`) and `setActivePlan`, which `App.tsx` calls from `settings.program`. Every fourth week is a deload week.
+- Workout > Program shows the plan and lets you edit any day (add, remove, change sets and reps).
+- Home: hero with today's workout, shortcuts (Program, Routines, Calories, Exercises, Progress, My gym), week strip, level and streak.
+- Calories (`#/nutrition`): daily calorie and protein target from age, height, weight, sex, goal and training days (Mifflin St Jeor, with a safe floor), plus a manual food log in `settings.mealLog` (kept about 4 months, included in the backup). There is no food database on purpose: nutrition databases need a paid licence. The target is an estimate, not medical advice.

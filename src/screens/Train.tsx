@@ -4,7 +4,7 @@ import { Exercises } from './Exercises';
 import { Plan } from './Plan';
 import { Exercise, Routine, UserSettings } from '../types/fitness';
 
-type Segment = 'program' | 'explore' | 'exercises';
+export type Segment = 'program' | 'explore' | 'exercises';
 
 const SEGMENTS: { id: Segment; label: string }[] = [
   { id: 'program', label: 'Program' },
@@ -15,11 +15,17 @@ const SEGMENTS: { id: Segment; label: string }[] = [
 // Remembered while the app is open, so coming back lands where you left.
 let lastSegment: Segment = 'program';
 
+/** Lets a Home shortcut open the Workout tab on a given segment. */
+export function setTrainSegment(s: Segment): void {
+  lastSegment = s;
+}
+
 interface TrainProps {
   settings: UserSettings;
   onSelectExercise: (exercise: Exercise) => void;
   onStartRoutine: (routine: Routine, dayIndex: number) => void;
   onUpdateSettings: (patch: Partial<UserSettings>) => void;
+  onUseAsProgram: (routine: Routine) => void;
 }
 
 /** The Workout tab: your program, ready made routines, and the exercise library. */
@@ -28,6 +34,7 @@ export const Train: React.FC<TrainProps> = ({
   onSelectExercise,
   onStartRoutine,
   onUpdateSettings,
+  onUseAsProgram,
 }) => {
   const [segment, setSegment] = useState<Segment>(lastSegment);
   const pick = (s: Segment) => {
@@ -58,13 +65,22 @@ export const Train: React.FC<TrainProps> = ({
 
       <div key={segment} className="anim-page">
         {segment === 'program' && (
-          <Plan settings={settings} onSelectExercise={onSelectExercise} embedded />
+          <Plan
+            settings={settings}
+            onSelectExercise={onSelectExercise}
+            onUpdateProgram={(program) => onUpdateSettings({ program })}
+            onChangeProgram={() => pick('explore')}
+            embedded
+          />
         )}
         {segment === 'explore' && (
           <ExploreRoutines
             goal={settings.goal}
             customRoutines={settings.customRoutines}
             onChangeCustom={(list) => onUpdateSettings({ customRoutines: list })}
+            onUseAsProgram={onUseAsProgram}
+            sex={settings.sex}
+            experience={settings.experience}
             restSeconds={settings.restSeconds}
             unavailable={settings.unavailableExercises}
             onStart={onStartRoutine}

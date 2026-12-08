@@ -1,13 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ExerciseDetailSheet } from './components/ExerciseDetailSheet';
 import { TAB_PATHS, TabBar } from './components/TabBar';
 import { t } from './i18n';
 import { navigate, useRoute } from './router';
 import { FinishSummary } from './screens/FinishSummary';
 import { Home } from './screens/Home';
+import { Nutrition } from './screens/Nutrition';
 import { ProfileInput, Welcome } from './screens/Welcome';
 import { Profile } from './screens/Profile';
-import { Train } from './screens/Train';
+import { Train, setTrainSegment } from './screens/Train';
 import { WorkoutPlayer } from './screens/WorkoutPlayer';
 import {
   generateId,
@@ -27,6 +28,8 @@ import {
   XPEvent,
 } from './types/fitness';
 import { levelFromXP } from './utils/level';
+import { generatePlan } from './utils/planGenerator';
+import { programFromRoutine, programToPlan } from './utils/program';
 import { AwardResult, awardForSession, backfillProgression } from './utils/progression';
 import { totalXP } from './utils/xp';
 import {
@@ -39,6 +42,9 @@ import {
   getTodayWeekdayKey,
   parseRepTarget,
   PLAN,
+  sessionLabel,
+  setActivePlan,
+  getWeekDates,
 } from './utils/planHelpers';
 
 export function App() {
@@ -69,6 +75,14 @@ export function App() {
   const prevPathRef = useRef(path);
 
   const handleStorageError = useCallback(() => setStorageError(true), []);
+
+  // Every screen reads the plan from planHelpers. Point it at the person's own program
+  // (or the built-in one) before anything below renders.
+  const programPlan = useMemo(
+    () => (settings.program ? programToPlan(settings.program) : null),
+    [settings.program]
+  );
+  setActivePlan(programPlan?.plan ?? null, programPlan?.labels);
 
   const refreshState = useCallback(async () => {
     try {
@@ -149,9 +163,37 @@ export function App() {
     }
   };
 
+  // The program counts weeks from the Monday of this week, so today is already part of week 1.
+  const thisMondayISO = () => getWeekDates(new Date())[0].iso;
+
   const handleOnboardingComplete = async (profile: ProfileInput) => {
-    await saveSettings({ ...settings, ...profile, onboarded: true });
+    const routine = generatePlan({
+      goal: profile.goal,
+      daysPerWeek: profile.trainingDays,
+      unavailable: profile.unavailableExercises,
+      sex: profile.sex,
+      experience: profile.experience,
+    });
+    const program = routine.days.length > 0 ? programFromRoutine(routine, profile.goal) : null;
+    await saveSettings({
+      ...settings,
+      ...profile,
+      program,
+      startDate: thisMondayISO(),
+      onboarded: true,
+    });
     navigate('/', { replace: true });
+  };
+
+  // "Use as my program" on a routine or a generated plan
+  const handleUseAsProgram = (routine: Routine) => {
+    void saveSettings({
+      ...settings,
+      program: programFromRoutine(routine, settings.goal),
+      startDate: thisMondayISO(),
+    });
+    setTrainSegment('program');
+    navigate('/train');
   };
 
   const handleResetAll = async () => {
@@ -183,6 +225,8 @@ export function App() {
 
     const { weekNumber } = getProgramProgress(settings.startDate, today);
     await beginSession(sessionKey, getSessionPlan(sessionKey, weekNumber), {
+      // A program of your own names its sessions itself, so the name is kept with the workout
+      ...(settings.program ? { title: sessionLabel(sessionKey) } : {}),
       deload: isDeloadWeek(weekNumber),
     });
   };
@@ -337,6 +381,13 @@ export function App() {
                 settings={settings}
                 onSelectExercise={setSelectedExercise}
                 onStartRoutine={(routine, dayIndex) => void handleStartRoutine(routine, dayIndex)}
+                onUpdateSettings={(patch) => void saveSettings({ ...settings, ...patch })}
+                onUseAsProgram={handleUseAsProgram}
+              />
+            )}
+            {path === '/nutrition' && (
+              <Nutrition
+                settings={settings}
                 onUpdateSettings={(patch) => void saveSettings({ ...settings, ...patch })}
               />
             )}

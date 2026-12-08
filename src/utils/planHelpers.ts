@@ -2,6 +2,7 @@ import exercisesData from '../data/exercises.json';
 import mediaData from '../data/exercise-media.json';
 import planData from '../data/plan.json';
 import { assetUrl } from './assetUrl';
+import { t } from '../i18n';
 import {
   Exercise,
   ExerciseBest,
@@ -34,7 +35,24 @@ export const EXERCISES: Exercise[] = (
     instructions: entry?.instructions?.length ? entry.instructions : undefined,
   };
 });
-export const PLAN = planData as unknown as TrainingPlan;
+const DEFAULT_PLAN = planData as unknown as TrainingPlan;
+
+/**
+ * The plan the app is following. It is the built-in program until the person has their own,
+ * so every screen reads it from here. Set it with setActivePlan.
+ */
+export let PLAN: TrainingPlan = DEFAULT_PLAN;
+let sessionLabels: Record<string, string> = {};
+
+export function setActivePlan(plan: TrainingPlan | null, labels: Record<string, string> = {}): void {
+  PLAN = plan ?? DEFAULT_PLAN;
+  sessionLabels = plan ? labels : {};
+}
+
+/** Name of a session in the active plan, for example "Push A" or "Glutes and Hamstrings". */
+export function sessionLabel(sessionKey: string): string {
+  return sessionLabels[sessionKey] ?? t(`sessions.${sessionKey}`);
+}
 
 const exerciseMap = new Map<string, Exercise>(
   EXERCISES.map((ex) => [ex.id, ex])

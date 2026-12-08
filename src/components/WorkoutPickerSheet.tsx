@@ -6,6 +6,7 @@ import {
   estimateSessionMinutes,
   getSessionKeys,
   getSessionPlan,
+  sessionLabel,
 } from '../utils/planHelpers';
 
 interface WorkoutPickerSheetProps {
@@ -57,7 +58,7 @@ export const WorkoutPickerSheet: React.FC<WorkoutPickerSheetProps> = ({
                 className="flex min-h-[64px] w-full items-center justify-between gap-3 rounded-2xl border border-line bg-bg px-4 py-3 text-left active:bg-elevated"
               >
                 <div>
-                  <p className="text-[15px] font-bold">{t(`sessions.${key}`)}</p>
+                  <p className="text-[15px] font-bold">{sessionLabel(key)}</p>
                   <p className="mt-0.5 text-xs text-muted">
                     {t('home.pickerMeta', {
                       exercises: getSessionPlan(key, week).length,

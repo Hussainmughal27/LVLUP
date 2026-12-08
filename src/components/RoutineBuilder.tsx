@@ -16,6 +16,11 @@ interface RoutineBuilderProps {
   onSave: (routine: Routine) => void;
   onStartNow: (routine: Routine) => void;
   onClose: () => void;
+  /** Heading, for example when editing one day of the program. */
+  title?: string;
+  /** Hide the Start now button (editing the program does not start a workout). */
+  hideStart?: boolean;
+  saveLabel?: string;
 }
 
 const defaultReps = (ex: Exercise) =>
@@ -28,6 +33,9 @@ export const RoutineBuilder: React.FC<RoutineBuilderProps> = ({
   onSave,
   onStartNow,
   onClose,
+  title,
+  hideStart = false,
+  saveLabel = 'Save routine',
 }) => {
   const [name, setName] = useState(initial?.name ?? '');
   const [items, setItems] = useState<Item[]>(initial?.days[0]?.exercises ?? []);
@@ -71,7 +79,7 @@ export const RoutineBuilder: React.FC<RoutineBuilderProps> = ({
           <div className="mx-auto mb-4 h-1.5 w-12 shrink-0 rounded-full bg-line" />
           <div className="flex shrink-0 items-start justify-between gap-3 px-5">
             <div>
-              <h2 className="text-xl font-extrabold">{initial ? 'Edit routine' : 'Build your workout'}</h2>
+              <h2 className="text-xl font-extrabold">{title ?? (initial ? 'Edit routine' : 'Build your workout')}</h2>
               <p className="mt-1 text-xs text-muted">Choose exercises, set sets and reps.</p>
             </div>
             <button
@@ -165,23 +173,31 @@ export const RoutineBuilder: React.FC<RoutineBuilderProps> = ({
             </button>
           </div>
 
-          <div className="grid shrink-0 grid-cols-2 gap-2 px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+          <div
+            className={`grid shrink-0 gap-2 px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] ${
+              hideStart ? 'grid-cols-1' : 'grid-cols-2'
+            }`}
+          >
             <button
               type="button"
               disabled={!ready}
               onClick={() => onSave(build())}
-              className="min-h-12 rounded-2xl border border-line bg-bg text-sm font-extrabold disabled:opacity-40"
+              className={`min-h-12 rounded-2xl text-sm font-extrabold disabled:opacity-40 ${
+                hideStart ? 'bg-accent text-accent-ink' : 'border border-line bg-bg'
+              }`}
             >
-              Save routine
+              {saveLabel}
             </button>
-            <button
-              type="button"
-              disabled={!ready}
-              onClick={() => onStartNow(build())}
-              className="min-h-12 rounded-2xl bg-accent text-sm font-extrabold text-accent-ink disabled:opacity-40"
-            >
-              Start now
-            </button>
+            {!hideStart && (
+              <button
+                type="button"
+                disabled={!ready}
+                onClick={() => onStartNow(build())}
+                className="min-h-12 rounded-2xl bg-accent text-sm font-extrabold text-accent-ink disabled:opacity-40"
+              >
+                Start now
+              </button>
+            )}
           </div>
         </div>
       </div>

@@ -4,8 +4,12 @@ import {
   BackupPayload,
   ExerciseBest,
   ExerciseHistoryEntry,
+  Experience,
   Goal,
+  Meal,
+  Program,
   SetLog,
+  Sex,
   Tone,
   UserSettings,
   WeightUnit,
@@ -79,6 +83,8 @@ const SETTINGS_RECORD_KEY = 'user_settings';
 const DEFAULT_REST_SECONDS = 90;
 const TONES: Tone[] = ['clean', 'spicy', 'hype', 'off'];
 const WEIGHT_UNITS: WeightUnit[] = ['kg', 'lbs'];
+const SEXES: Sex[] = ['female', 'male', 'other'];
+const EXPERIENCES: Experience[] = ['beginner', 'intermediate', 'advanced'];
 const GOALS: Goal[] = ['muscle_gain', 'fat_loss', 'strength', 'general', 'shape'];
 
 function numberOrNull(v: unknown): number | null {
@@ -113,7 +119,87 @@ export function normalizeSettings(raw?: Partial<UserSettings>): UserSettings {
       ? (raw?.unavailableExercises ?? []).filter((d): d is string => typeof d === 'string')
       : [],
     customRoutines: sanitizeRoutines(raw?.customRoutines),
+    sex: SEXES.includes(raw?.sex as Sex) ? (raw?.sex as Sex) : null,
+    experience: EXPERIENCES.includes(raw?.experience as Experience)
+      ? (raw?.experience as Experience)
+      : 'beginner',
+    trainingDays:
+      typeof raw?.trainingDays === 'number' && raw.trainingDays >= 2 && raw.trainingDays <= 5
+        ? Math.round(raw.trainingDays)
+        : 4,
+    program: sanitizeProgram(raw?.program),
+    mealLog: sanitizeMealLog(raw?.mealLog),
   };
+}
+
+function sanitizeProgram(value: unknown): Program | null {
+  if (!value || typeof value !== 'object') return null;
+  const p = value as Partial<Program>;
+  if (typeof p.id !== 'string' || typeof p.name !== 'string' || !Array.isArray(p.days)) return null;
+  const days = p.days
+    .filter((d) => d && typeof d.name === 'string' && Array.isArray(d.exercises))
+    .map((d) => ({
+      name: d.name.slice(0, 60),
+      exercises: d.exercises
+        .filter(
+          (e) =>
+            e &&
+            typeof e.exerciseId === 'string' &&
+            typeof e.sets === 'number' &&
+            typeof e.reps === 'string'
+        )
+        .map((e) => ({
+          exerciseId: e.exerciseId,
+          sets: Math.min(10, Math.max(1, Math.round(e.sets))),
+          reps: e.reps.slice(0, 12),
+        })),
+    }));
+  if (days.length === 0) return null;
+  const schedule: (number | null)[] = Array.from({ length: 7 }, (_, i) => {
+    const v = Array.isArray(p.schedule) ? p.schedule[i] : null;
+    return typeof v === 'number' && v >= 0 && v < days.length ? v : null;
+  });
+  if (schedule.every((v) => v === null)) return null;
+  return {
+    id: p.id,
+    name: p.name.slice(0, 60),
+    goal: GOALS.includes(p.goal as Goal) ? (p.goal as Goal) : 'general',
+    days,
+    schedule,
+  };
+}
+
+const MEAL_DAYS_KEPT = 120;
+
+function sanitizeMealLog(value: unknown): Record<string, Meal[]> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const out: Record<string, Meal[]> = {};
+  const dates = Object.keys(value as Record<string, unknown>)
+    .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
+    .sort()
+    .slice(-MEAL_DAYS_KEPT);
+  for (const date of dates) {
+    const list = (value as Record<string, unknown>)[date];
+    if (!Array.isArray(list)) continue;
+    const meals = list
+      .filter(
+        (m): m is Meal =>
+          !!m &&
+          typeof m.id === 'string' &&
+          typeof m.name === 'string' &&
+          typeof m.kcal === 'number' &&
+          Number.isFinite(m.kcal)
+      )
+      .map((m) => ({
+        id: m.id,
+        name: m.name.slice(0, 60),
+        kcal: Math.min(10000, Math.max(0, Math.round(m.kcal))),
+        proteinG: typeof m.proteinG === 'number' && Number.isFinite(m.proteinG) ? Math.min(500, Math.max(0, Math.round(m.proteinG))) : 0,
+        at: typeof m.at === 'number' ? m.at : 0,
+      }));
+    if (meals.length > 0) out[date] = meals;
+  }
+  return out;
 }
 
 /** Saved routines come from storage or a backup file, so keep only well formed ones. */

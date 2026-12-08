@@ -1,4 +1,4 @@
-import { Goal, Routine } from '../types/fitness';
+import { Experience, Goal, Routine, Sex } from '../types/fitness';
 import { getExerciseById, getExerciseLoadType } from './planHelpers';
 
 /**
@@ -121,7 +121,7 @@ const SPLITS: Record<Goal, Record<number, string[]>> = {
 
 const GOAL_TEXT: Record<Goal, { label: string; blurb: string }> = {
   shape: { label: 'Shape and tone', blurb: 'Glute and leg focus with upper body for balance. Moderate reps, steady progress.' },
-  fat_loss: { label: 'Fat loss', blurb: 'Full body strength with cardio finishers. Keep rests short and stay consistent.' },
+  fat_loss: { label: 'Lose weight', blurb: 'Full body strength with cardio finishers. Keep rests short and stay consistent.' },
   muscle_gain: { label: 'Build muscle', blurb: 'Classic hypertrophy training. Add weight or reps whenever you can.' },
   strength: { label: 'Get stronger', blurb: 'Heavy compound lifts for low reps. Rest fully between sets.' },
   general: { label: 'General fitness', blurb: 'A balanced week of strength work and core.' },
@@ -134,6 +134,50 @@ export interface PlanOptions {
   daysPerWeek: number;
   /** Exercise ids the gym does not have. */
   unavailable: string[];
+  sex?: Sex | null;
+  experience?: Experience;
+}
+
+/**
+ * The same goal means a different week for different people. Women who want muscle get the
+ * glute and leg led split, men who want a good physique get the upper body led one.
+ */
+function splitGoal(goal: Goal, sex?: Sex | null): Goal {
+  if (sex === 'female' && goal === 'muscle_gain') return 'shape';
+  if (sex === 'male' && goal === 'shape') return 'muscle_gain';
+  return goal;
+}
+
+/** Beginners start a set lighter on big lifts, advanced people add one on the first two lifts. */
+function setsFor(base: number, index: number, experience?: Experience): number {
+  if (experience === 'beginner' && base >= 4) return base - 1;
+  if (experience === 'advanced' && index < 2 && base >= 3) return base + 1;
+  return base;
+}
+
+/** One line under each goal when choosing it. */
+export function goalHint(goal: Goal, sex?: Sex | null): string {
+  switch (goal) {
+    case 'shape':
+      return sex === 'male'
+        ? 'Broad shoulders, a strong chest and back, lean waist'
+        : 'Tone up and shape glutes, legs and waist';
+    case 'fat_loss':
+      return 'Burn fat and keep your muscle';
+    case 'muscle_gain':
+      return sex === 'female' ? 'Build lean muscle with glute and leg focus' : 'Add size and strength steadily';
+    case 'strength':
+      return 'Lift heavier every few weeks';
+    default:
+      return 'Stay fit, healthy and consistent';
+  }
+}
+
+/** Goal names as the person sees them. */
+export function goalLabel(goal: Goal, sex?: Sex | null): string {
+  if (goal === 'shape') return sex === 'male' ? 'Athletic look' : 'Shape and tone';
+  if (goal === 'fat_loss') return 'Lose weight';
+  return GOAL_TEXT[goal].label;
 }
 
 /**
@@ -155,11 +199,11 @@ function targetFor(id: string, slot: Slot): { sets: number; reps: string } {
   return { sets: slot.sets, reps: slot.reps };
 }
 
-export function generatePlan({ goal, daysPerWeek, unavailable }: PlanOptions): Routine {
+export function generatePlan({ goal, daysPerWeek, unavailable, sex, experience }: PlanOptions): Routine {
   const days = Math.min(5, Math.max(2, Math.round(daysPerWeek)));
   const off = new Set(unavailable);
-  const keys = SPLITS[goal][days];
-  const text = GOAL_TEXT[goal];
+  const keys = SPLITS[splitGoal(goal, sex)][days];
+  const text = { ...GOAL_TEXT[goal], label: goalLabel(goal, sex) };
 
   const built: Routine['days'] = [];
   const week = new Set<string>();
@@ -167,12 +211,12 @@ export function generatePlan({ goal, daysPerWeek, unavailable }: PlanOptions): R
     const tpl = DAYS[key];
     const used = new Set<string>();
     const exercises: Routine['days'][number]['exercises'] = [];
-    for (const slot of tpl.slots) {
+    for (const [slotIndex, slot] of tpl.slots.entries()) {
       const id = pick(slot.pattern, used, week, off);
       if (!id) continue;
       used.add(id);
       week.add(id);
-      exercises.push({ exerciseId: id, ...targetFor(id, slot) });
+      exercises.push({ exerciseId: id, ...targetFor(id, { ...slot, sets: setsFor(slot.sets, slotIndex, experience) }) });
     }
     if (exercises.length > 0) built.push({ name: tpl.name, exercises });
   }
@@ -188,7 +232,7 @@ export function generatePlan({ goal, daysPerWeek, unavailable }: PlanOptions): R
   return {
     id: `plan-${goal}-${days}-${Date.now().toString(36)}`,
     name: `${text.label} plan`,
-    level: days <= 3 ? 'Beginner' : 'Intermediate',
+    level: experience === 'advanced' ? 'Advanced' : experience === 'intermediate' || days >= 4 ? 'Intermediate' : 'Beginner',
     daysPerWeek: String(days),
     goal: text.label,
     focus: goal,
@@ -204,7 +248,7 @@ export function allPoolIds(): string[] {
 
 export const GOAL_LABELS: Record<Goal, string> = {
   shape: GOAL_TEXT.shape.label,
-  fat_loss: GOAL_TEXT.fat_loss.label,
+  fat_loss: 'Lose weight',
   muscle_gain: GOAL_TEXT.muscle_gain.label,
   strength: GOAL_TEXT.strength.label,
   general: GOAL_TEXT.general.label,

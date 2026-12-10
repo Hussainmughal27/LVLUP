@@ -1,4 +1,4 @@
-# React + TypeScript + Vite
+# ATROVA
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
@@ -97,3 +97,11 @@ GitHub Pages serves the app under `/lvlup/`; the workflow sets `GITHUB_PAGES=tru
 - Workout > Program shows the plan and lets you edit any day (add, remove, change sets and reps).
 - Home: hero with today's workout, shortcuts (Program, Routines, Calories, Exercises, Progress, My gym), week strip, level and streak.
 - Calories (`#/nutrition`): daily calorie and protein target from age, height, weight, sex, goal and training days (Mifflin St Jeor, with a safe floor), plus a manual food log in `settings.mealLog` (kept about 4 months, included in the backup). There is no food database on purpose: nutrition databases need a paid licence. The target is an estimate, not medical advice.
+
+## Atrova brand
+
+- Name: ATROVA (was LVLUP). Storage names (IndexedDB `lvlup-personal-db`, `lvlup-theme`, backups) keep the old spelling on purpose so nobody loses data.
+- Mark: an A with a V cut into it. Source `public/icon.svg`; PNG icons (`icon-192`, `icon-512`, `apple-touch-icon`, `icon-maskable-512`) were rendered from it. In the app it is `AtrovaMark` in `src/components/ui/Icons.tsx`; the intro uses `BrandHero`.
+- Dark theme is near black (`#0A0A0B`) with white text and a lime, green or blue accent; light theme is unchanged.
+- Home hero shows a photo (`public/images/hero-row.webp`) for people who chose Man; everyone else sees the mark artwork until imagery for them exists. `public/images/hero-torso.webp` is saved for later use.
+- The logo and photos are AI generated. Before a public launch, get the logo checked for lookalikes and trademark rights.

@@ -15,10 +15,12 @@ import {
   ChartIcon,
   FoodIcon,
   GymIcon,
+  AtrovaMark,
   HeroArt,
   RoutinesIcon,
 } from '../components/ui/Icons';
 import { APP_CONFIG } from '../config/app';
+import { assetUrl } from '../utils/assetUrl';
 import { navigate } from '../router';
 import { setProfileView } from './Profile';
 import { setTrainSegment, Segment } from './Train';
@@ -64,11 +66,37 @@ function greetingKey(hour: number): string {
   return 'home.greetingEvening';
 }
 
+// Over the photo the card is always dark, so it uses the dark colours even in the light theme.
+const PHOTO_TOKENS = {
+  '--color-ink': '#f5f5f3',
+  '--color-muted': '#c4c4cc',
+  '--color-bg': '#0a0a0b',
+  '--color-surface': '#131316',
+  '--color-elevated': '#1b1b20',
+  '--color-line': '#3a3a43',
+  '--color-accent': '#c6ff3d',
+  '--color-accent-ink': '#0a0a0b',
+} as React.CSSProperties;
+
 /** The big card at the top of Home: the original rings and barbell artwork behind today's workout. */
-const Hero: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+const Hero: React.FC<{ children: React.ReactNode; photo?: string }> = ({ children, photo }) => (
   <section className="relative overflow-hidden rounded-3xl border border-line bg-surface p-5">
-    <HeroArt className="pointer-events-none absolute -top-10 -right-12 h-56 w-56 text-accent opacity-60" />
-    <div className="relative z-10 space-y-4">{children}</div>
+    {photo ? (
+      <>
+        <img
+          src={photo}
+          alt=""
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[70%_30%]"
+        />
+        {/* keeps the text readable over the photo, in both themes */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/90 via-black/65 to-black/20" />
+      </>
+    ) : (
+      <HeroArt className="pointer-events-none absolute -top-10 -right-12 h-56 w-56 text-accent opacity-60" />
+    )}
+    <div className="relative z-10 space-y-4" style={photo ? PHOTO_TOKENS : undefined}>
+      {children}
+    </div>
   </section>
 );
 
@@ -167,6 +195,8 @@ export const Home: React.FC<HomeProps> = ({
     ? Math.round((inProgressCounts.done / Math.max(1, inProgressCounts.total)) * 100)
     : 0;
 
+  // The photo hero is a man training. Everyone else gets the Atrova artwork until there is imagery for them.
+  const heroPhoto = settings.sex === 'male' ? assetUrl('images/hero-row.webp') : undefined;
   const targets = dailyTargets(settings);
   const eatenToday = dayTotals(settings.mealLog[getLocalDateISO(now)] ?? []).kcal;
   const go = (segment: Segment) => {
@@ -182,7 +212,10 @@ export const Home: React.FC<HomeProps> = ({
       {/* Brand, greeting and where you are in the program */}
       <header className="space-y-1.5">
         <div className="flex items-center justify-between gap-3">
-          <span className="text-sm font-black tracking-[0.2em] text-accent">{APP_CONFIG.name}</span>
+          <span className="flex items-center gap-2 text-sm font-black tracking-[0.2em]">
+            <AtrovaMark className="h-5 w-5 text-ink" />
+            {APP_CONFIG.name}
+          </span>
           <span className="shrink-0 rounded-full bg-accent/15 px-3 py-1 text-xs font-bold text-accent">
             {isPreStart
               ? t('home.preStart', { date: formatShortDate(settings.startDate) })
@@ -201,7 +234,7 @@ export const Home: React.FC<HomeProps> = ({
 
       {/* Today hero */}
       {inProgressSession && inProgressCounts ? (
-        <Hero>
+        <Hero photo={heroPhoto}>
           <div>
             <SectionTitle>{t('home.todayLabel')}</SectionTitle>
             <h2 className="mt-1 text-2xl font-black">
@@ -226,7 +259,7 @@ export const Home: React.FC<HomeProps> = ({
           </Button>
         </Hero>
       ) : isRestDay && !completedToday ? (
-        <Hero>
+        <Hero photo={heroPhoto}>
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent/15 text-accent">
               <Moon className="h-5 w-5" />
@@ -242,7 +275,7 @@ export const Home: React.FC<HomeProps> = ({
           </Button>
         </Hero>
       ) : completedToday ? (
-        <Hero>
+        <Hero photo={heroPhoto}>
           <div className="anim-pop flex items-center gap-2">
             <CheckCircle2 className="h-5 w-5 text-accent" />
             <h2 className="text-lg font-black">{t('home.completeTitle')}</h2>
@@ -275,7 +308,7 @@ export const Home: React.FC<HomeProps> = ({
           </Button>
         </Hero>
       ) : (
-        <Hero>
+        <Hero photo={heroPhoto}>
           <div>
             <SectionTitle>{t('home.todayLabel')}</SectionTitle>
             <h2 className="mt-1 text-2xl font-black">

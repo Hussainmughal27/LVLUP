@@ -16,7 +16,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon-192.png', 'icon-512.png'],
+      includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon-maskable-512.png'],
       workbox: {
         // Cache the app shell AND the exercise photos so everything works in a
         // gym with no signal.
@@ -43,11 +43,11 @@ export default defineConfig({
         scope: BASE,
         orientation: 'portrait',
         categories: ['health', 'fitness', 'sports'],
-        name: 'LVLUP',
-        short_name: 'LVLUP',
-        description: 'Lock in. Level up.',
-        theme_color: '#0B0B0F',
-        background_color: '#0B0B0F',
+        name: 'Atrova',
+        short_name: 'Atrova',
+        description: 'Train sharp. Rise. Your plan, your gym, your progress.',
+        theme_color: '#0A0A0B',
+        background_color: '#0A0A0B',
         display: 'standalone',
         icons: [
           {
@@ -61,6 +61,12 @@ export default defineConfig({
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any',
+          },
+          {
+            src: `${BASE}icon-maskable-512.png`,
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
           },
         ],
       },

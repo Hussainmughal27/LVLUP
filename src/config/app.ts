@@ -1,17 +1,18 @@
 export const APP_CONFIG = {
-  name: 'LVLUP',
-  tagline: 'Lock in. Level up.',
+  name: 'ATROVA',
+  tagline: 'Train sharp. Rise.',
+  // Storage names keep the old LVLUP spelling on purpose, so nobody loses their data.
   dbName: 'lvlup-personal-db',
   defaultLocale: 'en' as const,
   theme: {
-    background: '#0B0B0F',
+    background: '#0A0A0B',
     surface: '#16161D',
     surfaceElevated: '#1E1E28',
     border: '#272733',
     accent: '#C6FF3D',
     accentText: '#0B0B0F',
     text: '#F2F2F5',
-    textMuted: '#8E8E9E',
+    textMuted: '#8A8A93',
   },
   layout: {
     maxWidthPx: 390,

@@ -172,7 +172,7 @@
     "title": "Progress",
     "phase4Note": "Charts and streaks: Phase 4",
     "recentWorkoutsTitle": "Recent Workouts",
-    "noWorkouts": "No completed workouts yet. Lock in your first session from Today.",
+    "noWorkouts": "No completed workouts yet. Start your first session from Today.",
     "setsLabel": "{count} sets",
     "restTimerTitle": "Rest Timer Default",
     "secondsOption": "{sec}s",
@@ -305,7 +305,7 @@
     "getStarted": "Get started",
     "stepLabel": "Step {current} of {total}",
     "nameTitle": "What should we call you?",
-    "nameHint": "This is how LVLUP will greet you.",
+    "nameHint": "This is how Atrova will greet you.",
     "namePlaceholder": "Your name",
     "bodyTitle": "A bit about you",
     "bodyHint": "Used for your calorie target and your plan. You can change this any time.",
@@ -316,10 +316,10 @@
     "goalTitle": "What's your main goal?",
     "next": "Next",
     "back": "Back",
-    "finalTitle": "Welcome to LVLUP, {name}.",
+    "finalTitle": "Welcome to Atrova, {name}.",
     "finalBody": "Built from your goal, level and gym. You can edit any workout, swap exercises or build your own at any time.",
     "letsGo": "Let's go",
-    "heroAlt": "LVLUP: a barbell under three rising level-up arrows"
+    "heroAlt": "Atrova: an A with a V cut into it"
   },
   "goals": {
     "muscle_gain": "Build muscle",

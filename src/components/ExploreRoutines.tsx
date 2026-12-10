@@ -129,7 +129,7 @@ export const ExploreRoutines: React.FC<ExploreRoutinesProps> = ({
             </Chip>
           ))}
         </div>
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-3 gap-2">
           {PLAN_DAYS_OPTIONS.map((d) => (
             <Chip key={d} active={planDays === d} onClick={() => setPlanDays(d)}>
               {d} days

@@ -2,7 +2,7 @@ import { Goal, Program, Routine, TrainingPlan, WeekdayKey } from '../types/fitne
 
 const WEEKDAYS: WeekdayKey[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
-// Weekdays used for 1 to 6 workouts a week (0 = Monday). Rest days are spread out.
+// Weekdays used for 1 to 7 workouts a week (0 = Monday). Rest days are spread out.
 const TRAINING_WEEKDAYS: Record<number, number[]> = {
   1: [0],
   2: [0, 3],
@@ -10,11 +10,12 @@ const TRAINING_WEEKDAYS: Record<number, number[]> = {
   4: [0, 1, 3, 4],
   5: [0, 1, 2, 4, 5],
   6: [0, 1, 2, 3, 4, 5],
+  7: [0, 1, 2, 3, 4, 5, 6],
 };
 
 /** Turns a routine into the person's weekly program, spreading its days over the week. */
 export function programFromRoutine(routine: Routine, goal: Goal): Program {
-  const count = Math.min(6, Math.max(1, routine.days.length));
+  const count = Math.min(7, Math.max(1, routine.days.length));
   const slots = TRAINING_WEEKDAYS[count];
   const schedule: (number | null)[] = Array.from({ length: 7 }, () => null);
   slots.forEach((weekday, dayIndex) => {

@@ -80,14 +80,15 @@ const PHOTO_TOKENS = {
 } as React.CSSProperties;
 
 /** The big card at the top of Home: the original rings and barbell artwork behind today's workout. */
-const Hero: React.FC<{ children: React.ReactNode; photo?: string }> = ({ children, photo }) => (
+const Hero: React.FC<{ children: React.ReactNode; photo?: string; focus?: string }> = ({ children, photo, focus = '70% 30%' }) => (
   <section className="relative overflow-hidden rounded-3xl border border-line bg-surface p-5">
     {photo ? (
       <>
         <img
           src={photo}
           alt=""
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[70%_30%]"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+          style={{ objectPosition: focus }}
         />
         {/* keeps the text readable over the photo, in both themes */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/90 via-black/65 to-black/20" />
@@ -197,7 +198,13 @@ export const Home: React.FC<HomeProps> = ({
     : 0;
 
   // The photo hero is a man training. Everyone else gets the Atrova artwork until there is imagery for them.
-  const heroPhoto = settings.sex === 'male' ? assetUrl('images/hero-row.webp') : undefined;
+  const heroPhoto =
+    settings.sex === 'male'
+      ? assetUrl('images/hero-row.webp')
+      : settings.sex === 'female'
+        ? assetUrl('images/hero-squat.webp')
+        : undefined;
+  const heroFocus = settings.sex === 'female' ? '78% 35%' : '70% 30%';
   const targets = dailyTargets(settings);
   const eatenToday = dayTotals(settings.mealLog[getLocalDateISO(now)] ?? []).kcal;
   const go = (segment: Segment) => {
@@ -235,7 +242,7 @@ export const Home: React.FC<HomeProps> = ({
 
       {/* Today hero */}
       {inProgressSession && inProgressCounts ? (
-        <Hero photo={heroPhoto}>
+        <Hero photo={heroPhoto} focus={heroFocus}>
           <div>
             <SectionTitle>{t('home.todayLabel')}</SectionTitle>
             <h2 className="mt-1 text-2xl font-black">
@@ -260,7 +267,7 @@ export const Home: React.FC<HomeProps> = ({
           </Button>
         </Hero>
       ) : isRestDay && !completedToday ? (
-        <Hero photo={heroPhoto}>
+        <Hero photo={heroPhoto} focus={heroFocus}>
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent/15 text-accent">
               <Moon className="h-5 w-5" />
@@ -276,7 +283,7 @@ export const Home: React.FC<HomeProps> = ({
           </Button>
         </Hero>
       ) : completedToday ? (
-        <Hero photo={heroPhoto}>
+        <Hero photo={heroPhoto} focus={heroFocus}>
           <div className="anim-pop flex items-center gap-2">
             <CheckCircle2 className="h-5 w-5 text-accent" />
             <h2 className="text-lg font-black">{t('home.completeTitle')}</h2>
@@ -309,7 +316,7 @@ export const Home: React.FC<HomeProps> = ({
           </Button>
         </Hero>
       ) : (
-        <Hero photo={heroPhoto}>
+        <Hero photo={heroPhoto} focus={heroFocus}>
           <div>
             <SectionTitle>{t('home.todayLabel')}</SectionTitle>
             <h2 className="mt-1 text-2xl font-black">

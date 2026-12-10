@@ -92,30 +92,40 @@ const SPLITS: Record<Goal, Record<number, string[]>> = {
     3: ['glutesA', 'upperTone', 'glutesB'],
     4: ['glutesA', 'upperTone', 'glutesB', 'fullTone'],
     5: ['glutesA', 'upperTone', 'glutesB', 'fullTone', 'glutesA'],
+    6: ['glutesA', 'upperTone', 'glutesB', 'fullTone', 'glutesA', 'cardioCore'],
+    7: ['glutesA', 'upperTone', 'glutesB', 'fullTone', 'glutesA', 'upperTone', 'cardioCore'],
   },
   fat_loss: {
     2: ['burnA', 'burnB'],
     3: ['burnA', 'burnB', 'burnC'],
     4: ['burnA', 'burnB', 'burnC', 'cardioCore'],
     5: ['burnA', 'burnB', 'burnC', 'cardioCore', 'burnA'],
+    6: ['burnA', 'burnB', 'burnC', 'cardioCore', 'burnA', 'burnB'],
+    7: ['burnA', 'burnB', 'burnC', 'cardioCore', 'burnA', 'burnB', 'cardioCore'],
   },
   muscle_gain: {
     2: ['fullA', 'fullB'],
     3: ['push', 'pull', 'legs'],
     4: ['upper', 'lower', 'upper', 'lower'],
     5: ['push', 'pull', 'legs', 'upper', 'lower'],
+    6: ['push', 'pull', 'legs', 'push', 'pull', 'legs'],
+    7: ['push', 'pull', 'legs', 'push', 'pull', 'legs', 'cardioCore'],
   },
   strength: {
     2: ['strSquat', 'strPress'],
     3: ['strSquat', 'strPress', 'strPull'],
     4: ['strSquat', 'strPress', 'strPull', 'lower'],
     5: ['strSquat', 'strPress', 'strPull', 'upper', 'lower'],
+    6: ['strSquat', 'strPress', 'strPull', 'upper', 'lower', 'cardioCore'],
+    7: ['strSquat', 'strPress', 'strPull', 'upper', 'lower', 'cardioCore', 'fullTone'],
   },
   general: {
     2: ['fullA', 'fullB'],
     3: ['fullA', 'fullB', 'fullTone'],
     4: ['upper', 'lower', 'fullA', 'fullB'],
     5: ['upper', 'lower', 'fullA', 'fullB', 'cardioCore'],
+    6: ['upper', 'lower', 'fullA', 'fullB', 'fullTone', 'cardioCore'],
+    7: ['upper', 'lower', 'fullA', 'fullB', 'fullTone', 'cardioCore', 'fullA'],
   },
 };
 
@@ -127,7 +137,7 @@ const GOAL_TEXT: Record<Goal, { label: string; blurb: string }> = {
   general: { label: 'General fitness', blurb: 'A balanced week of strength work and core.' },
 };
 
-export const PLAN_DAYS_OPTIONS = [2, 3, 4, 5] as const;
+export const PLAN_DAYS_OPTIONS = [2, 3, 4, 5, 6, 7] as const;
 
 export interface PlanOptions {
   goal: Goal;
@@ -200,7 +210,7 @@ function targetFor(id: string, slot: Slot): { sets: number; reps: string } {
 }
 
 export function generatePlan({ goal, daysPerWeek, unavailable, sex, experience }: PlanOptions): Routine {
-  const days = Math.min(5, Math.max(2, Math.round(daysPerWeek)));
+  const days = Math.min(7, Math.max(2, Math.round(daysPerWeek)));
   const off = new Set(unavailable);
   const keys = SPLITS[splitGoal(goal, sex)][days];
   const text = { ...GOAL_TEXT[goal], label: goalLabel(goal, sex) };

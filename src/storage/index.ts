@@ -124,7 +124,7 @@ export function normalizeSettings(raw?: Partial<UserSettings>): UserSettings {
       ? (raw?.experience as Experience)
       : 'beginner',
     trainingDays:
-      typeof raw?.trainingDays === 'number' && raw.trainingDays >= 2 && raw.trainingDays <= 5
+      typeof raw?.trainingDays === 'number' && raw.trainingDays >= 2 && raw.trainingDays <= 7
         ? Math.round(raw.trainingDays)
         : 4,
     program: sanitizeProgram(raw?.program),

@@ -383,8 +383,8 @@ export const Profile: React.FC<ProfileProps> = ({
         </div>
         <div>
           <span className="text-sm font-bold">Training days a week</span>
-          <div className="mt-2 grid grid-cols-4 gap-2">
-            {[2, 3, 4, 5].map((d) => (
+          <div className="mt-2 grid grid-cols-6 gap-1.5">
+            {[2, 3, 4, 5, 6, 7].map((d) => (
               <button
                 key={d}
                 type="button"

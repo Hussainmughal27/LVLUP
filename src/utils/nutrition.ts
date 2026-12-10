@@ -8,7 +8,7 @@ export interface DailyTargets {
 }
 
 // How active a week is, from the training days. Mostly sitting plus training.
-const ACTIVITY: Record<number, number> = { 2: 1.375, 3: 1.45, 4: 1.5, 5: 1.55 };
+const ACTIVITY: Record<number, number> = { 2: 1.375, 3: 1.45, 4: 1.5, 5: 1.55, 6: 1.6, 7: 1.65 };
 
 // Share of maintenance calories eaten for each goal.
 const GOAL_FACTOR: Record<Goal, number> = {
@@ -46,7 +46,7 @@ export function dailyTargets(
   if (s.ageYears === null || s.heightCm === null || s.weightKg === null) return null;
   const maintenance =
     restingKcal(s.sex, s.weightKg, s.heightCm, s.ageYears) *
-    (ACTIVITY[Math.min(5, Math.max(2, s.trainingDays))] ?? 1.45);
+    (ACTIVITY[Math.min(7, Math.max(2, s.trainingDays))] ?? 1.45);
   // Never plan below a basic safe amount, even for fat loss
   const floor = s.sex === 'male' ? 1500 : 1200;
   const kcal = Math.max(floor, Math.round((maintenance * GOAL_FACTOR[s.goal]) / 10) * 10);

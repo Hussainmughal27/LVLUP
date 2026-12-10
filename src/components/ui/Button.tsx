@@ -10,7 +10,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-accent text-accent-ink active:opacity-90',
-  secondary: 'border border-line bg-surface text-ink active:bg-elevated',
+  secondary: 'btn-glass text-ink',
   ghost: 'text-muted active:text-ink',
 };
 

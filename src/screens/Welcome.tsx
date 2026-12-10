@@ -42,7 +42,7 @@ const EXPERIENCE_OPTIONS: { id: Experience; label: string; hint: string }[] = [
   { id: 'intermediate', label: 'Intermediate', hint: '6 months to 2 years' },
   { id: 'advanced', label: 'Advanced', hint: 'More than 2 years' },
 ];
-const DAY_OPTIONS = [2, 3, 4, 5];
+const DAY_OPTIONS = [2, 3, 4, 5, 6, 7];
 const INPUT_STEPS = 5;
 const FINAL_STEP = 6;
 
@@ -311,7 +311,7 @@ export const Welcome: React.FC<WelcomeProps> = ({ initial, onComplete }) => {
               ))}
             </div>
             <p className="mt-6 text-sm font-bold">Days a week you can train</p>
-            <div className="mt-2 grid grid-cols-4 gap-2">
+            <div className="mt-2 grid grid-cols-6 gap-1.5">
               {DAY_OPTIONS.map((d) => (
                 <button
                   key={d}
@@ -327,6 +327,13 @@ export const Welcome: React.FC<WelcomeProps> = ({ initial, onComplete }) => {
                 </button>
               ))}
             </div>
+            {days >= 6 && (
+              <p className="mt-2 text-xs font-medium text-muted">
+                {days === 7
+                  ? 'Seven days leaves no full rest day. The last workout is light cardio and core, and every 4th week is an easier deload week.'
+                  : 'Six days leaves one rest day. Sleep well and keep every 4th week as the easier deload week.'}
+              </p>
+            )}
           </>
         )}
 

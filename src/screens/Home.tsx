@@ -68,6 +68,7 @@ function greetingKey(hour: number): string {
 
 // Over the photo the card is always dark, so it uses the dark colours even in the light theme.
 const PHOTO_TOKENS = {
+  color: '#f5f5f3',
   '--color-ink': '#f5f5f3',
   '--color-muted': '#c4c4cc',
   '--color-bg': '#0a0a0b',
@@ -92,7 +93,7 @@ const Hero: React.FC<{ children: React.ReactNode; photo?: string }> = ({ childre
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/90 via-black/65 to-black/20" />
       </>
     ) : (
-      <HeroArt className="pointer-events-none absolute -top-10 -right-12 h-56 w-56 text-accent opacity-60" />
+      <HeroArt className="pointer-events-none absolute -top-8 -right-14 h-52 w-52 text-accent opacity-30 [mask-image:linear-gradient(to_left,black_30%,transparent_85%)]" />
     )}
     <div className="relative z-10 space-y-4" style={photo ? PHOTO_TOKENS : undefined}>
       {children}

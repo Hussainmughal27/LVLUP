@@ -11,3 +11,14 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <App />
   </React.StrictMode>
 );
+
+// Fade the launch splash out once the first screen has painted.
+const splash = document.getElementById('splash');
+if (splash) {
+  requestAnimationFrame(() =>
+    setTimeout(() => {
+      splash.classList.add('hide');
+      setTimeout(() => splash.remove(), 400);
+    }, 250)
+  );
+}

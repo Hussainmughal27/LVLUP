@@ -15,39 +15,53 @@ const TABS: {
 
 export const TAB_PATHS = TABS.map((tab) => tab.path);
 
-export const TabBar: React.FC<{ current: RoutePath }> = ({ current }) => (
-  <nav
-    aria-label="Primary"
-    className="fixed bottom-0 left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
-  >
-    <div className="grid grid-cols-3 px-1 pt-1.5 pb-1">
-      {TABS.map(({ path, labelKey, Icon }) => {
-        const active = current === path;
-        return (
-          <button
-            key={path}
-            type="button"
-            aria-current={active ? 'page' : undefined}
-            onClick={() => navigate(path)}
-            className="flex min-h-[56px] flex-col items-center justify-center gap-0.5"
-          >
-            <span
-              className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
-                active ? 'bg-accent/15 text-accent' : 'text-muted'
-              }`}
+/**
+ * Floating glass bar. A highlight pill slides under the active tab, and
+ * every colour comes from the theme tokens, so it follows light/dark and the accent.
+ */
+export const TabBar: React.FC<{ current: RoutePath }> = ({ current }) => {
+  const index = Math.max(0, TAB_PATHS.indexOf(current));
+  return (
+    <nav
+      aria-label="Primary"
+      className="pointer-events-none fixed bottom-0 left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 px-4 pb-[calc(env(safe-area-inset-bottom)+10px)]"
+    >
+      <div className="glass-bar pointer-events-auto relative grid grid-cols-3 rounded-[28px] p-1.5">
+        {/* sliding highlight */}
+        <span
+          aria-hidden="true"
+          className="tab-pill absolute top-1.5 bottom-1.5 left-1.5 rounded-[22px]"
+          style={{
+            width: 'calc((100% - 12px) / 3)',
+            transform: `translateX(${index * 100}%)`,
+          }}
+        />
+        {TABS.map(({ path, labelKey, Icon }) => {
+          const active = current === path;
+          return (
+            <button
+              key={path}
+              type="button"
+              aria-current={active ? 'page' : undefined}
+              onClick={() => navigate(path)}
+              className="relative z-10 flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-[22px]"
             >
-              <Icon className="h-5 w-5" />
-            </span>
-            <span
-              className={`text-[10px] font-bold ${
-                active ? 'text-accent' : 'text-muted'
-              }`}
-            >
-              {t(labelKey)}
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  </nav>
-);
+              <Icon
+                className={`h-[26px] w-[26px] transition-all duration-300 ease-out ${
+                  active ? 'scale-110 text-accent' : 'scale-100 text-muted'
+                }`}
+              />
+              <span
+                className={`text-[12px] leading-none font-bold transition-colors duration-300 ${
+                  active ? 'text-accent' : 'text-muted'
+                }`}
+              >
+                {t(labelKey)}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </nav>
+  );
+};

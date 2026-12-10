@@ -23,10 +23,23 @@
       if (m && s.mode === "light") m.setAttribute("content", "#F4F5F8");
     } catch (e) {}
   </script>
+  <style>
+    body { background: #0a0a0b; }
+    #splash { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; background: #0a0a0b; color: #f5f5f3; }
+    #splash svg { width: 96px; height: 96px; }
+  </style>
   <title>Atrova — Train sharp. Rise.</title>
 </head>
 
 <body class="bg-bg text-ink antialiased selection:bg-accent selection:text-accent-ink">
+  <div id="splash" aria-hidden="true">
+    <svg viewBox="200 240 624 540" fill="currentColor">
+      <path d="M512 263 L605 425 L567 487 L512 395 L457 487 L419 425 Z" />
+      <path d="M279 365 L382 408 L512 628 L641 408 L745 365 L512 762 Z" />
+      <path d="M353 540 L390 603 L347 680 L245 722 Z" />
+      <path d="M671 540 L633 603 L677 680 L779 722 Z" />
+    </svg>
+  </div>
   <div id="root"></div>
   <script type="module" src="/src/main.tsx"></script>
 </body>

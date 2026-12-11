@@ -3,6 +3,8 @@ export const APP_CONFIG = {
   tagline: 'Train sharp. Rise.',
   // Storage names keep the old LVLUP spelling on purpose, so nobody loses their data.
   dbName: 'lvlup-personal-db',
+  // Shown on the Privacy page. Add the address people should write to before a public launch.
+  contactEmail: '',
   defaultLocale: 'en' as const,
   theme: {
     background: '#0A0A0B',

@@ -8,6 +8,7 @@ import { AchievementIcon } from '../components/AchievementIcon';
 import { AchievementsSheet } from '../components/AchievementsSheet';
 import { ThemeCard } from '../components/ThemeCard';
 import { BodyCard } from '../components/BodyCard';
+import { LegalPage } from '../components/LegalPage';
 import { getTheme } from '../utils/theme';
 import { Progress } from './Progress';
 import { ACHIEVEMENTS, getAchievement } from '../utils/achievements';
@@ -122,11 +123,13 @@ export const Profile: React.FC<ProfileProps> = ({
   };
   const [achOpen, setAchOpen] = useState(false);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
+  const [legalOpen, setLegalOpen] = useState(false);
   const [view, setViewState] = useState<ProfileView>(lastProfileView);
   const setView = (v: ProfileView) => {
     lastProfileView = v;
     setViewState(v);
     setAppearanceOpen(false);
+    setLegalOpen(false);
   };
   const recentAchievements = [...achievements]
     .sort((a, b) => b.unlockedAt - a.unlockedAt)
@@ -297,7 +300,22 @@ export const Profile: React.FC<ProfileProps> = ({
         </div>
       )}
 
-      {view === 'settings' && !appearanceOpen && (
+      {view === 'settings' && legalOpen && (
+        <div className="anim-page space-y-4">
+          <button
+            type="button"
+            onClick={() => setLegalOpen(false)}
+            className="flex min-h-11 items-center gap-2 text-sm font-bold text-muted"
+          >
+            <ArrowLeft className="h-5 w-5" />
+            Settings
+          </button>
+          <h2 className="text-xl font-black">Privacy, terms and health</h2>
+          <LegalPage />
+        </div>
+      )}
+
+      {view === 'settings' && !appearanceOpen && !legalOpen && (
         <div className="anim-page space-y-5">
       <button
         type="button"
@@ -313,6 +331,17 @@ export const Profile: React.FC<ProfileProps> = ({
               return `${th.mode === 'dark' ? 'Dark' : 'Light'} · ${colors[th.accent]} · ${th.surface[0].toUpperCase()}${th.surface.slice(1)}`;
             })()}
           </span>
+        </span>
+        <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
+      </button>
+      <button
+        type="button"
+        onClick={() => setLegalOpen(true)}
+        className="flex w-full items-center justify-between gap-3 rounded-3xl border border-line bg-surface p-4 text-left"
+      >
+        <span className="min-w-0">
+          <span className="block text-base font-extrabold">Privacy, terms and health</span>
+          <span className="block truncate text-xs font-medium text-muted">Your data stays on this phone</span>
         </span>
         <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
       </button>

@@ -10,6 +10,8 @@ import { generatePlan, goalHint, goalLabel } from '../utils/planGenerator';
 import { bmi, bmiLabel, cleanName, LIMITS, OPTIONAL_LIMITS, parseBounded } from '../utils/profile';
 import { defaultWeekdays } from '../utils/program';
 import { WeekdayPicker } from '../components/WeekdayPicker';
+import { LegalPage } from '../components/LegalPage';
+import { Portal } from '../components/ui/Portal';
 
 export type ProfileInput = Pick<
   UserSettings,
@@ -69,6 +71,7 @@ export const Welcome: React.FC<WelcomeProps> = ({ initial, onComplete }) => {
     initial.trainWeekdays ?? defaultWeekdays(initial.trainingDays)
   );
   const days = weekdays.length;
+  const [legalOpen, setLegalOpen] = useState(false);
   const [gym, setGym] = useState<(typeof GYM_PRESETS)[number]['id']>('full');
 
   const cleanedName = cleanName(name);
@@ -138,9 +141,36 @@ export const Welcome: React.FC<WelcomeProps> = ({ initial, onComplete }) => {
           </p>
         </div>
         <BrandHero className="anim-pop mx-auto w-full max-w-[300px]" />
-        <Button size="lg" full onClick={next}>
-          {t('welcome.getStarted')}
-        </Button>
+        <div className="space-y-3">
+          <Button size="lg" full onClick={next}>
+            {t('welcome.getStarted')}
+          </Button>
+          <p className="text-center text-xs leading-snug text-muted">
+            By continuing you accept the{' '}
+            <button type="button" onClick={() => setLegalOpen(true)} className="font-bold text-accent underline">
+              Terms, Privacy and health notice
+            </button>
+            . Your data stays on this phone.
+          </p>
+        </div>
+        {legalOpen && (
+          <Portal>
+            <div className="anim-fade fixed inset-0 z-50 overflow-y-auto bg-bg px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-10">
+              <div className="mx-auto max-w-[480px] space-y-4">
+                <button
+                  type="button"
+                  onClick={() => setLegalOpen(false)}
+                  className="flex min-h-11 items-center gap-2 text-sm font-bold text-muted"
+                >
+                  <ArrowLeft className="h-5 w-5" />
+                  Back
+                </button>
+                <h2 className="text-xl font-black">Privacy, terms and health</h2>
+                <LegalPage />
+              </div>
+            </div>
+          </Portal>
+        )}
       </div>
     );
   }

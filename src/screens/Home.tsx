@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Check, CheckCircle2, Moon, Play } from 'lucide-react';
+import { Check, CheckCircle2, HeartPulse, Moon, Play } from 'lucide-react';
 import { WorkoutPickerSheet } from '../components/WorkoutPickerSheet';
 import { Button } from '../components/ui/Button';
 import { BackupReminder } from '../components/BackupReminder';
 import { SickSheet } from '../components/SickSheet';
-import { StreakCard } from '../components/StreakCard';
+import { StreakSheet } from '../components/StreakSheet';
+import { Flame } from '../components/Flame';
 import { sessionName } from '../utils/sessionName';
 import { LevelCard } from '../components/LevelCard';
 import { LevelInfo } from '../utils/level';
@@ -27,7 +28,7 @@ import { setTrainSegment, Segment } from './Train';
 import { dailyTargets, dayTotals } from '../utils/nutrition';
 import { getLocalDateISO } from '../storage';
 import { downloadBackup } from '../utils/backup';
-import { computeStreak } from '../utils/streak';
+import { computeStreak, flameTier } from '../utils/streak';
 import { t, tArray } from '../i18n';
 import { UserSettings, WorkoutSession } from '../types/fitness';
 import {
@@ -133,6 +134,14 @@ export const Home: React.FC<HomeProps> = ({
 }) => {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [sickOpen, setSickOpen] = useState(false);
+  const [streakOpen, setStreakOpen] = useState(false);
+  const [dismissedSick, setDismissedSick] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem('lvlup_sick_prompt_dismissed');
+    } catch {
+      return null;
+    }
+  });
 
   const streakToday = getLocalDateISO();
   const streak = computeStreak({
@@ -177,6 +186,31 @@ export const Home: React.FC<HomeProps> = ({
   const todayISO = week.find((d) => d.date.toDateString() === now.toDateString())?.iso;
   const completed = sessions.filter((s) => s.status === 'completed');
   const doneDates = new Set(completed.map((s) => s.date));
+
+  // Yesterday was a training day with no workout: offer to count it as a sick day
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yesterdayISO = getLocalDateISO(yesterday);
+  const missedYesterday =
+    !isPreStart &&
+    PLAN.week_template[getTodayWeekdayKey(yesterday)] !== 'rest' &&
+    yesterdayISO >= settings.startDate &&
+    !doneDates.has(yesterdayISO) &&
+    !settings.sickDays.includes(yesterdayISO);
+  const showSickPrompt = missedYesterday && dismissedSick !== yesterdayISO;
+  const dismissSickPrompt = () => {
+    setDismissedSick(yesterdayISO);
+    try {
+      localStorage.setItem('lvlup_sick_prompt_dismissed', yesterdayISO);
+    } catch {
+      /* the card just shows again next time */
+    }
+  };
+  const markYesterdaySick = () => {
+    onUpdateSettings({ sickDays: [...settings.sickDays, yesterdayISO] });
+    dismissSickPrompt();
+  };
+  const streakLit = streak.current > 0 && streak.status !== 'broken';
   const weekISO = new Set(week.map((d) => d.iso));
   const doneThisWeek = completed.filter((s) => weekISO.has(s.date));
   const plannedThisWeek = week.filter(
@@ -224,12 +258,15 @@ export const Home: React.FC<HomeProps> = ({
             <AtrovaMark className="h-5 w-5 text-ink" />
             {APP_CONFIG.name}
           </span>
-          <span className="shrink-0 rounded-full bg-accent/15 px-3 py-1 text-xs font-bold text-accent">
-            {isPreStart
-              ? t('home.preStart', { date: formatShortDate(settings.startDate) })
-              : t('home.weekChip', { week: weekNumber, block: currentBlock.name }) +
-                (deload ? ` · ${t('home.deload')}` : '')}
-          </span>
+          <button
+            type="button"
+            onClick={() => setStreakOpen(true)}
+            aria-label={`Streak: ${streak.current} days`}
+            className="flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface py-1 pr-3 pl-2"
+          >
+            <Flame tier={flameTier(streak.current, streakLit)} className="h-5 w-5" />
+            <span className="font-mono text-sm font-black">{streak.current}</span>
+          </button>
         </div>
         <h1 className="text-3xl leading-tight font-black">
           {settings.displayName.trim()
@@ -238,7 +275,34 @@ export const Home: React.FC<HomeProps> = ({
               })
             : t(greetingKey(now.getHours()))}
         </h1>
+        <p className="text-sm font-semibold text-muted">
+          {isPreStart
+            ? t('home.preStart', { date: formatShortDate(settings.startDate) })
+            : `Week ${weekNumber} of 24${deload ? ' · Easy week' : ''}`}
+        </p>
       </header>
+
+      {showSickPrompt && !inProgressSession && (
+        <Card className="flex items-start gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-accent/15 text-accent">
+            <HeartPulse className="h-5 w-5" />
+          </span>
+          <div className="min-w-0 flex-1 space-y-3">
+            <div>
+              <p className="text-sm font-extrabold">You missed yesterday's workout</p>
+              <p className="text-xs text-muted">Were you sick? Sick days keep your streak safe.</p>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <Button onClick={markYesterdaySick} className="min-h-11 px-3">
+                Yes, I was sick
+              </Button>
+              <Button variant="secondary" onClick={dismissSickPrompt} className="min-h-11 px-3">
+                No
+              </Button>
+            </div>
+          </div>
+        </Card>
+      )}
 
       {/* Today hero */}
       {inProgressSession && inProgressCounts ? (
@@ -446,15 +510,7 @@ export const Home: React.FC<HomeProps> = ({
         </div>
       </Card>
 
-      {/* Level and streak: two equal cards */}
-      <div className="grid grid-cols-2 gap-3">
-        <LevelCard info={levelInfo} compact />
-        <StreakCard
-          streak={streak}
-          onSick={() => setSickOpen(true)}
-          onUndoSick={undoSick}
-        />
-      </div>
+      <LevelCard info={levelInfo} />
 
       {/* This week */}
       <Card className="space-y-3">
@@ -486,6 +542,14 @@ export const Home: React.FC<HomeProps> = ({
         lastBackupAt={settings.lastBackupAt}
         completedCount={completed.length}
         onBackup={() => void backupNow()}
+      />
+
+      <StreakSheet
+        open={streakOpen}
+        streak={streak}
+        onSick={() => setSickOpen(true)}
+        onUndoSick={undoSick}
+        onClose={() => setStreakOpen(false)}
       />
 
       <SickSheet

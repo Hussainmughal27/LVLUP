@@ -112,8 +112,13 @@ export interface UserSettings {
   customRoutines: Routine[];
   sex: Sex | null;
   experience: Experience;
-  // Days a week the person wants to train (2 to 5).
+  // Days a week the person wants to train (2 to 7).
   trainingDays: number;
+  // Weekdays the person trains, 0 = Monday ... 6 = Sunday. null = spread automatically (Sunday off).
+  trainWeekdays: number[] | null;
+  // Optional body details from onboarding.
+  goalWeightKg: number | null;
+  waistCm: number | null;
   // null = the original built-in program (kept for people who started before programs existed).
   program: Program | null;
   // Food log by local date (YYYY-MM-DD). Old days are dropped after about four months.

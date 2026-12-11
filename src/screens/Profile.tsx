@@ -12,6 +12,8 @@ import { ACHIEVEMENTS, getAchievement } from '../utils/achievements';
 import { LevelCard } from '../components/LevelCard';
 import { ClipStorageCard } from '../components/creator/ClipStorageCard';
 import { goalLabel } from '../utils/planGenerator';
+import { defaultWeekdays, rescheduleProgram } from '../utils/program';
+import { WeekdayPicker } from '../components/WeekdayPicker';
 import { MyGymSheet } from '../components/MyGymSheet';
 import { EXERCISES } from '../utils/planHelpers';
 import { LevelInfo } from '../utils/level';
@@ -51,6 +53,8 @@ interface ProfileProps {
         | 'sex'
         | 'experience'
         | 'trainingDays'
+        | 'trainWeekdays'
+        | 'program'
       >
     >
   ) => void;
@@ -91,6 +95,26 @@ export const Profile: React.FC<ProfileProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [gymOpen, setGymOpen] = useState(false);
+  const program = settings.program;
+  const neededDays = program ? program.days.length : null;
+  const [pickDays, setPickDays] = useState<number[]>(
+    () =>
+      settings.trainWeekdays ??
+      (program
+        ? program.schedule.flatMap((d, i) => (d === null ? [] : [i]))
+        : defaultWeekdays(settings.trainingDays))
+  );
+  const changeTrainDays = (next: number[]) => {
+    setPickDays(next);
+    // Saved as soon as the number of days fits the program
+    if (next.length >= 2 && (neededDays === null || next.length === neededDays)) {
+      onUpdateProfile({
+        trainWeekdays: next,
+        trainingDays: next.length,
+        ...(program ? { program: rescheduleProgram(program, next) } : {}),
+      });
+    }
+  };
   const [achOpen, setAchOpen] = useState(false);
   const [view, setViewState] = useState<ProfileView>(lastProfileView);
   const setView = (v: ProfileView) => {
@@ -382,24 +406,17 @@ export const Profile: React.FC<ProfileProps> = ({
           </div>
         </div>
         <div>
-          <span className="text-sm font-bold">Training days a week</span>
-          <div className="mt-2 grid grid-cols-6 gap-1.5">
-            {[2, 3, 4, 5, 6, 7].map((d) => (
-              <button
-                key={d}
-                type="button"
-                onClick={() => onUpdateProfile({ trainingDays: d })}
-                className={`min-h-12 rounded-2xl border px-2 text-sm font-extrabold ${settings.trainingDays === d
-                  ? 'border-accent bg-accent text-accent-ink'
-                  : 'border-line bg-bg text-ink active:bg-elevated'
-                  }`}
-              >
-                {d}
-              </button>
-            ))}
+          <span className="text-sm font-bold">Training and rest days</span>
+          <div className="mt-2">
+            <WeekdayPicker selected={pickDays} onChange={changeTrainDays} />
           </div>
+          {neededDays !== null && pickDays.length !== neededDays && (
+            <p className="mt-2 text-xs font-semibold text-accent">
+              Your program has {neededDays} workouts. Pick exactly {neededDays} days ({pickDays.length} picked).
+            </p>
+          )}
           <p className="mt-2 text-[11px] leading-snug text-muted">
-            These shape new plans and your calorie target. To rebuild your program, open Workout, Explore, Build my plan.
+            Tap a day to switch it between training and rest. To change how many workouts you have, open Workout, Explore, Build my plan.
           </p>
         </div>
       </Card>

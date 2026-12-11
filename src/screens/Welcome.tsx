@@ -7,7 +7,9 @@ import { t } from '../i18n';
 import { Experience, Goal, Sex, UserSettings } from '../types/fitness';
 import { GYM_PRESETS, unavailableFor } from '../utils/gym';
 import { generatePlan, goalHint, goalLabel } from '../utils/planGenerator';
-import { cleanName, LIMITS, parseBounded } from '../utils/profile';
+import { bmi, bmiLabel, cleanName, LIMITS, OPTIONAL_LIMITS, parseBounded } from '../utils/profile';
+import { defaultWeekdays } from '../utils/program';
+import { WeekdayPicker } from '../components/WeekdayPicker';
 
 export type ProfileInput = Pick<
   UserSettings,
@@ -19,6 +21,9 @@ export type ProfileInput = Pick<
   | 'sex'
   | 'experience'
   | 'trainingDays'
+  | 'trainWeekdays'
+  | 'goalWeightKg'
+  | 'waistCm'
   | 'unavailableExercises'
 >;
 
@@ -42,15 +47,14 @@ const EXPERIENCE_OPTIONS: { id: Experience; label: string; hint: string }[] = [
   { id: 'intermediate', label: 'Intermediate', hint: '6 months to 2 years' },
   { id: 'advanced', label: 'Advanced', hint: 'More than 2 years' },
 ];
-const DAY_OPTIONS = [2, 3, 4, 5, 6, 7];
-const INPUT_STEPS = 5;
-const FINAL_STEP = 6;
+const INPUT_STEPS = 6;
+const FINAL_STEP = 7;
 
 const inputClass =
   'mt-2 min-h-14 w-full rounded-2xl border border-line bg-surface px-4 text-base text-ink placeholder:text-muted focus:border-accent focus:outline-none';
 
 export const Welcome: React.FC<WelcomeProps> = ({ initial, onComplete }) => {
-  // 0 intro, 1 name, 2 about you, 3 goal, 4 level and days, 5 gym, 6 your plan
+  // 0 intro, 1 name, 2 about you, 3 your body, 4 goal, 5 level and days, 6 gym, 7 your plan
   const [step, setStep] = useState(0);
   const [name, setName] = useState(initial.displayName);
   const [age, setAge] = useState(initial.ageYears?.toString() ?? '');
@@ -59,7 +63,12 @@ export const Welcome: React.FC<WelcomeProps> = ({ initial, onComplete }) => {
   const [sex, setSex] = useState<Sex | null>(initial.sex);
   const [goal, setGoal] = useState<Goal>(initial.goal);
   const [experience, setExperience] = useState<Experience>(initial.experience);
-  const [days, setDays] = useState<number>(initial.trainingDays);
+  const [goalWeight, setGoalWeight] = useState(initial.goalWeightKg?.toString() ?? '');
+  const [waist, setWaist] = useState(initial.waistCm?.toString() ?? '');
+  const [weekdays, setWeekdays] = useState<number[]>(
+    initial.trainWeekdays ?? defaultWeekdays(initial.trainingDays)
+  );
+  const days = weekdays.length;
   const [gym, setGym] = useState<(typeof GYM_PRESETS)[number]['id']>('full');
 
   const cleanedName = cleanName(name);
@@ -67,11 +76,28 @@ export const Welcome: React.FC<WelcomeProps> = ({ initial, onComplete }) => {
   const heightNum = parseBounded(height, LIMITS.height);
   const weightNum = parseBounded(weight, LIMITS.weight);
 
-  const bodyTouched = age !== '' || height !== '' || weight !== '';
-  const bodyValid = ageNum !== null && heightNum !== null && weightNum !== null;
+  const goalWeightNum = parseBounded(goalWeight, OPTIONAL_LIMITS.goalWeight);
+  const waistNum = parseBounded(waist, OPTIONAL_LIMITS.waist);
+
+  const aboutTouched = age !== '';
+  const aboutValid = ageNum !== null && sex !== null;
+  const bodyTouched = height !== '' || weight !== '';
+  const bodyRequiredValid = heightNum !== null && weightNum !== null;
+  // Optional fields may stay empty, but if filled they must make sense
+  const optionalValid =
+    (goalWeight === '' || goalWeightNum !== null) && (waist === '' || waistNum !== null);
+  const bmiValue = bodyRequiredValid ? bmi(weightNum, heightNum) : null;
 
   const canNext =
-    step === 1 ? cleanedName.length > 0 : step === 2 ? bodyValid && sex !== null : true;
+    step === 1
+      ? cleanedName.length > 0
+      : step === 2
+        ? aboutValid
+        : step === 3
+          ? bodyRequiredValid && optionalValid
+          : step === 5
+            ? weekdays.length >= 2
+            : true;
 
   const next = () => {
     if (canNext) setStep((s) => Math.min(FINAL_STEP, s + 1));
@@ -94,6 +120,9 @@ export const Welcome: React.FC<WelcomeProps> = ({ initial, onComplete }) => {
       sex,
       experience,
       trainingDays: days,
+      trainWeekdays: [...weekdays].sort((a, b) => a - b),
+      goalWeightKg: goalWeightNum,
+      waistCm: waistNum,
       unavailableExercises: unavailable,
     });
 
@@ -208,8 +237,10 @@ export const Welcome: React.FC<WelcomeProps> = ({ initial, onComplete }) => {
 
         {step === 2 && (
           <>
-            <h1 className="text-3xl font-black">{t('welcome.bodyTitle')}</h1>
-            <p className="mt-2 text-sm text-muted">{t('welcome.bodyHint')}</p>
+            <h1 className="text-3xl font-black">About you</h1>
+            <p className="mt-2 text-sm text-muted">
+              This helps us pick exercises and calorie targets that fit you.
+            </p>
             <div className="mt-5 grid grid-cols-3 gap-2" role="radiogroup" aria-label="I am">
               {SEX_OPTIONS.map((o) => (
                 <button
@@ -219,7 +250,7 @@ export const Welcome: React.FC<WelcomeProps> = ({ initial, onComplete }) => {
                   aria-checked={sex === o.id}
                   onClick={() => {
                     setSex(o.id);
-                    // A sensible first goal, still changeable on the next step
+                    // A sensible first goal, still changeable on the next steps
                     setGoal(o.id === 'male' ? 'muscle_gain' : 'shape');
                   }}
                   className={`min-h-14 rounded-2xl border text-base font-bold ${
@@ -232,35 +263,68 @@ export const Welcome: React.FC<WelcomeProps> = ({ initial, onComplete }) => {
                 </button>
               ))}
             </div>
-            <div className="mt-2 space-y-4">
-              {(
-                [
-                  ['welcome.age', age, setAge, 'numeric'],
-                  ['welcome.height', height, setHeight, 'numeric'],
-                  ['welcome.weight', weight, setWeight, 'decimal'],
-                ] as const
-              ).map(([labelKey, value, setter, mode]) => (
-                <label key={labelKey} className="block pt-2">
-                  <span className="text-sm font-bold">{t(labelKey)}</span>
-                  <input
-                    type="text"
-                    inputMode={mode}
-                    value={value}
-                    onChange={(e) => setter(e.target.value)}
-                    className={inputClass}
-                  />
-                </label>
-              ))}
-            </div>
-            {bodyTouched && !bodyValid && (
-              <p className="mt-3 text-xs font-semibold text-danger">
-                {t('welcome.invalid')}
-              </p>
+            <label className="mt-6 block">
+              <span className="text-sm font-bold">{t('welcome.age')}</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={age}
+                onChange={(e) => setAge(e.target.value)}
+                className={inputClass}
+              />
+            </label>
+            {aboutTouched && ageNum === null && (
+              <p className="mt-3 text-xs font-semibold text-danger">{t('welcome.invalid')}</p>
             )}
           </>
         )}
 
         {step === 3 && (
+          <>
+            <h1 className="text-3xl font-black">Your body</h1>
+            <p className="mt-2 text-sm text-muted">Height and weight are needed. The rest is optional.</p>
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <label className="block">
+                <span className="text-sm font-bold">Height (cm)</span>
+                <input type="text" inputMode="numeric" value={height} onChange={(e) => setHeight(e.target.value)} className={inputClass} />
+              </label>
+              <label className="block">
+                <span className="text-sm font-bold">Weight (kg)</span>
+                <input type="text" inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} className={inputClass} />
+              </label>
+            </div>
+            {bodyTouched && !bodyRequiredValid && (
+              <p className="mt-3 text-xs font-semibold text-danger">{t('welcome.invalid')}</p>
+            )}
+            {bmiValue !== null && (
+              <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4">
+                <div>
+                  <p className="text-xs font-bold tracking-wider text-muted uppercase">BMI</p>
+                  <p className="font-mono text-2xl font-black text-accent">{bmiValue}</p>
+                </div>
+                <p className="max-w-[60%] text-right text-xs leading-snug text-muted">
+                  Your BMI is {bmiLabel(bmiValue)}. It is only a rough guide and does not show muscle or body shape.
+                </p>
+              </div>
+            )}
+            <p className="mt-6 text-sm font-bold">Optional</p>
+            <div className="mt-1 grid grid-cols-2 gap-3">
+              <label className="block">
+                <span className="text-xs font-semibold text-muted">Goal weight (kg)</span>
+                <input type="text" inputMode="decimal" value={goalWeight} onChange={(e) => setGoalWeight(e.target.value)} className={inputClass} />
+              </label>
+              <label className="block">
+                <span className="text-xs font-semibold text-muted">Waist (cm)</span>
+                <input type="text" inputMode="decimal" value={waist} onChange={(e) => setWaist(e.target.value)} className={inputClass} />
+              </label>
+            </div>
+            {!optionalValid && (
+              <p className="mt-3 text-xs font-semibold text-danger">{t('welcome.invalid')}</p>
+            )}
+          </>
+        )}
+
+        {step === 4 && (
           <>
             <h1 className="text-3xl font-black">{t('welcome.goalTitle')}</h1>
             <div className="mt-6 space-y-2.5">
@@ -286,7 +350,7 @@ export const Welcome: React.FC<WelcomeProps> = ({ initial, onComplete }) => {
           </>
         )}
 
-        {step === 4 && (
+        {step === 5 && (
           <>
             <h1 className="text-3xl font-black">Your training</h1>
             <p className="mt-2 text-sm text-muted">This sets how hard the plan starts and how many days it has.</p>
@@ -310,25 +374,18 @@ export const Welcome: React.FC<WelcomeProps> = ({ initial, onComplete }) => {
                 </button>
               ))}
             </div>
-            <p className="mt-6 text-sm font-bold">Days a week you can train</p>
-            <div className="mt-2 grid grid-cols-6 gap-1.5">
-              {DAY_OPTIONS.map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  onClick={() => setDays(d)}
-                  className={`min-h-14 rounded-2xl border text-lg font-black ${
-                    days === d
-                      ? 'border-accent bg-accent/10 text-accent'
-                      : 'border-line bg-surface text-ink active:bg-elevated'
-                  }`}
-                >
-                  {d}
-                </button>
-              ))}
+            <p className="mt-6 text-sm font-bold">Which days do you train?</p>
+            <p className="mt-1 text-xs text-muted">Tap a day to train on it. The other days are rest days.</p>
+            <div className="mt-3">
+              <WeekdayPicker selected={weekdays} onChange={setWeekdays} />
             </div>
+            <p className="mt-3 text-sm font-semibold">
+              {weekdays.length < 2
+                ? 'Pick at least 2 days.'
+                : `${weekdays.length} workouts a week, ${7 - weekdays.length} rest ${7 - weekdays.length === 1 ? 'day' : 'days'}.`}
+            </p>
             {days >= 6 && (
-              <p className="mt-2 text-xs font-medium text-muted">
+              <p className="mt-1 text-xs font-medium text-muted">
                 {days === 7
                   ? 'Seven days leaves no full rest day. The last workout is light cardio and core, and every 4th week is an easier deload week.'
                   : 'Six days leaves one rest day. Sleep well and keep every 4th week as the easier deload week.'}
@@ -337,7 +394,7 @@ export const Welcome: React.FC<WelcomeProps> = ({ initial, onComplete }) => {
           </>
         )}
 
-        {step === 5 && (
+        {step === 6 && (
           <>
             <h1 className="text-3xl font-black">Where do you train?</h1>
             <p className="mt-2 text-sm text-muted">

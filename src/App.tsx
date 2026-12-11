@@ -174,7 +174,8 @@ export function App() {
       sex: profile.sex,
       experience: profile.experience,
     });
-    const program = routine.days.length > 0 ? programFromRoutine(routine, profile.goal) : null;
+    const program =
+      routine.days.length > 0 ? programFromRoutine(routine, profile.goal, profile.trainWeekdays) : null;
     await saveSettings({
       ...settings,
       ...profile,
@@ -189,7 +190,7 @@ export function App() {
   const handleUseAsProgram = (routine: Routine) => {
     void saveSettings({
       ...settings,
-      program: programFromRoutine(routine, settings.goal),
+      program: programFromRoutine(routine, settings.goal, settings.trainWeekdays),
       startDate: thisMondayISO(),
     });
     setTrainSegment('program');

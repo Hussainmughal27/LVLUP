@@ -13,10 +13,26 @@ const TRAINING_WEEKDAYS: Record<number, number[]> = {
   7: [0, 1, 2, 3, 4, 5, 6],
 };
 
+/** The usual weekdays for a number of workouts (Sunday off unless it is 7). */
+export function defaultWeekdays(count: number): number[] {
+  return [...(TRAINING_WEEKDAYS[Math.min(7, Math.max(1, count))] ?? TRAINING_WEEKDAYS[3])];
+}
+
+/** Moves a program's workouts onto the chosen weekdays (needs one weekday per workout). */
+export function rescheduleProgram(program: Program, weekdays: number[]): Program {
+  if (weekdays.length !== program.days.length) return program;
+  const schedule: (number | null)[] = Array.from({ length: 7 }, () => null);
+  [...weekdays].sort((a, b) => a - b).forEach((weekday, dayIndex) => {
+    schedule[weekday] = dayIndex;
+  });
+  return { ...program, schedule };
+}
+
 /** Turns a routine into the person's weekly program, spreading its days over the week. */
-export function programFromRoutine(routine: Routine, goal: Goal): Program {
+export function programFromRoutine(routine: Routine, goal: Goal, weekdays?: number[] | null): Program {
   const count = Math.min(7, Math.max(1, routine.days.length));
-  const slots = TRAINING_WEEKDAYS[count];
+  const slots =
+    weekdays && weekdays.length === count ? [...weekdays].sort((a, b) => a - b) : TRAINING_WEEKDAYS[count];
   const schedule: (number | null)[] = Array.from({ length: 7 }, () => null);
   slots.forEach((weekday, dayIndex) => {
     schedule[weekday] = dayIndex;

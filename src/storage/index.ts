@@ -127,9 +127,20 @@ export function normalizeSettings(raw?: Partial<UserSettings>): UserSettings {
       typeof raw?.trainingDays === 'number' && raw.trainingDays >= 2 && raw.trainingDays <= 7
         ? Math.round(raw.trainingDays)
         : 4,
+    trainWeekdays: sanitizeWeekdays(raw?.trainWeekdays),
+    goalWeightKg: numberOrNull(raw?.goalWeightKg),
+    waistCm: numberOrNull(raw?.waistCm),
     program: sanitizeProgram(raw?.program),
     mealLog: sanitizeMealLog(raw?.mealLog),
   };
+}
+
+function sanitizeWeekdays(value: unknown): number[] | null {
+  if (!Array.isArray(value)) return null;
+  const days = Array.from(
+    new Set(value.filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6))
+  ).sort((a, b) => a - b);
+  return days.length >= 2 ? days : null;
 }
 
 function sanitizeProgram(value: unknown): Program | null {

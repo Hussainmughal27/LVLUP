@@ -19,6 +19,9 @@ interface RestViewProps {
 }
 
 const GO_VISIBLE_MS = 3000;
+const URGENT_MS = 10000;
+const SWIPE_PX = 90;
+const WARN = '#fbbf24';
 const RADIUS = 100;
 const CIRC = 2 * Math.PI * RADIUS;
 
@@ -35,6 +38,8 @@ export const RestView: React.FC<RestViewProps> = ({
 }) => {
   const [remainingMs, setRemainingMs] = useState(() => Math.max(0, endAt - Date.now()));
   const continueRef = useRef(onContinue);
+  const touchY = useRef<number | null>(null);
+  const lastBuzz = useRef<number | null>(null);
   useEffect(() => {
     continueRef.current = onContinue;
   });
@@ -66,8 +71,20 @@ export const RestView: React.FC<RestViewProps> = ({
       }
     };
 
+    // A light tick for each of the last three seconds
+    const buzz = () => {
+      const left = Math.ceil((endAt - Date.now()) / 1000);
+      if (left >= 1 && left <= 3 && lastBuzz.current !== left) {
+        lastBuzz.current = left;
+        navigator.vibrate?.(12);
+      }
+    };
+
     tick();
-    const interval = window.setInterval(tick, 250);
+    const interval = window.setInterval(() => {
+      tick();
+      buzz();
+    }, 250);
     const onVisible = () => tick();
     document.addEventListener('visibilitychange', onVisible);
     return () => {
@@ -81,49 +98,77 @@ export const RestView: React.FC<RestViewProps> = ({
   const mm = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
   const ss = String(totalSeconds % 60).padStart(2, '0');
   const fraction = totalMs > 0 ? Math.min(1, remainingMs / totalMs) : 0;
+  const urgent = remainingMs > 0 && remainingMs <= URGENT_MS;
+  const ringColor = urgent ? WARN : 'var(--color-accent)';
 
   return (
     <>
-      <div className="anim-page flex flex-col items-center px-4 pt-6 pb-40">
+      <div
+        className="anim-page flex flex-col items-center px-4 pt-6 pb-40"
+        onTouchStart={(e) => {
+          touchY.current = e.touches[0]?.clientY ?? null;
+        }}
+        onTouchEnd={(e) => {
+          const start = touchY.current;
+          touchY.current = null;
+          const end = e.changedTouches[0]?.clientY;
+          if (start !== null && end !== undefined && start - end > SWIPE_PX) onContinue();
+        }}
+      >
         <p className="text-xs font-bold tracking-wider text-muted uppercase">
           {t('player.restTitle')} · {exerciseName}
         </p>
 
-        <div className="relative mt-6 h-[240px] w-[240px]">
-          <svg viewBox="0 0 240 240" className="h-full w-full -rotate-90">
+        <div className="rest-ring-in relative mt-6 h-[260px] w-[260px]">
+          <svg
+            viewBox="0 0 240 240"
+            className={`h-full w-full -rotate-90 ${finishedNow ? 'rest-snap' : ''}`}
+            style={{ filter: `drop-shadow(0 0 ${urgent || finishedNow ? 14 : 8}px ${ringColor})` }}
+          >
+            <circle cx="120" cy="120" r={RADIUS} className="fill-none stroke-elevated" strokeWidth="12" />
             <circle
               cx="120"
               cy="120"
               r={RADIUS}
-              className="fill-none stroke-elevated"
-              strokeWidth="12"
-            />
-            <circle
-              cx="120"
-              cy="120"
-              r={RADIUS}
-              className="fill-none stroke-accent"
+              className="fill-none"
+              stroke={ringColor}
               strokeWidth="12"
               strokeLinecap="round"
               strokeDasharray={CIRC}
-              strokeDashoffset={CIRC * (1 - fraction)}
-              style={{ transition: 'stroke-dashoffset 250ms linear' }}
+              strokeDashoffset={CIRC * (1 - (finishedNow ? 1 : fraction))}
+              style={{ transition: 'stroke-dashoffset 260ms linear, stroke 400ms ease' }}
             />
           </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
             {finishedNow ? (
-              <span className="anim-pop font-mono text-5xl font-black text-accent">
-                {t('timer.go')}
-              </span>
+              <span className="anim-pop font-mono text-6xl font-black text-accent">{t('timer.go')}</span>
             ) : (
-              <span className="font-mono text-5xl font-black">
+              <span
+                key={totalSeconds}
+                className={`rest-digit font-mono text-6xl font-black tabular-nums ${urgent ? 'rest-pulse' : ''}`}
+                style={urgent ? { color: WARN } : undefined}
+                aria-live="off"
+              >
                 {mm}:{ss}
               </span>
             )}
           </div>
         </div>
 
-        <div className="mt-6 grid w-full grid-cols-2 gap-3">
+        <div className="mt-6 flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-3">
+          {frames.length > 0 && (
+            <div className="h-14 w-14 shrink-0">
+              <ExerciseAnimation variant="thumb" frames={frames} alt={exerciseName} />
+            </div>
+          )}
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold tracking-wider text-muted uppercase">{t('player.nextUp')}</p>
+            <p className="truncate text-base font-extrabold">{nextTitle}</p>
+            <p className="font-mono text-sm font-semibold text-accent">{nextDetail}</p>
+          </div>
+        </div>
+
+        <div className="mt-4 grid w-full grid-cols-2 gap-3">
           <Button variant="secondary" onClick={() => onAdjust(-15)}>
             {t('timer.minus15')}
           </Button>
@@ -139,25 +184,12 @@ export const RestView: React.FC<RestViewProps> = ({
           />
         )}
 
-        <div className="mt-5 flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-3">
-          {frames.length > 0 && (
-            <div className="h-14 w-14 shrink-0">
-              <ExerciseAnimation variant="thumb" frames={frames} alt={exerciseName} />
-            </div>
-          )}
-          <div className="min-w-0">
-            <p className="text-[11px] font-bold tracking-wider text-muted uppercase">
-              {t('player.nextUp')}
-            </p>
-            <p className="truncate text-sm font-extrabold">{nextTitle}</p>
-            <p className="font-mono text-xs text-muted">{nextDetail}</p>
-          </div>
-        </div>
+        {!finishedNow && <p className="mt-5 text-[11px] font-semibold text-muted">Swipe up to skip the rest</p>}
       </div>
 
       <PlayerFooter>
         <Button size="lg" full onClick={onContinue}>
-          {t('player.startNextSet')}
+          {finishedNow ? t('player.startNextSet') : 'Skip rest'}
         </Button>
       </PlayerFooter>
     </>

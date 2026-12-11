@@ -698,6 +698,7 @@ export const WorkoutPlayer: React.FC<WorkoutPlayerProps> = ({
           onEditAll={() => setShowEdit(true)}
           clipCount={clips.filter((c) => c.exerciseId === current.exerciseId).length}
           onViewClips={() => setClipsOpen(true)}
+          restSeconds={exerciseRest}
         />
       )}
 

@@ -169,7 +169,7 @@ export const Home: React.FC<HomeProps> = ({
   };
 
   const now = new Date();
-  const { weekNumber, isPreStart, currentBlock } = getProgramProgress(
+  const { weekNumber, isPreStart } = getProgramProgress(
     settings.startDate,
     now
   );

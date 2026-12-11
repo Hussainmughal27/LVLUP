@@ -204,7 +204,7 @@
     "search": "single leg glute bridge"
   },
   "donkey_kick": {
-    "dbId": null,
+    "dbId": "Glute_Kickback",
     "search": "donkey kicks"
   },
   "fire_hydrant": {
@@ -336,7 +336,7 @@
     "search": "crunches"
   },
   "bicycle_crunch": {
-    "dbId": null,
+    "dbId": "Air_Bike",
     "search": "bicycle crunch"
   },
   "russian_twist": {
@@ -384,7 +384,7 @@
     "search": "treadmill"
   },
   "stationary_bike": {
-    "dbId": null,
+    "dbId": "Recumbent_Bike",
     "search": "stationary bike"
   },
   "rowing_machine": {

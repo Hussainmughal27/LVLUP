@@ -3,8 +3,16 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
 import { applyTheme, getTheme } from './utils/theme';
+import { showWallpaperLayer } from './utils/wallpaper';
 
-applyTheme(getTheme());
+const theme = getTheme();
+applyTheme(theme);
+if (theme.wallpaper === 'custom') {
+  void showWallpaperLayer(true).then((ok) => {
+    // The photo is gone (data cleared): fall back to no wallpaper
+    if (!ok) applyTheme({ ...theme, wallpaper: 'none' });
+  });
+}
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

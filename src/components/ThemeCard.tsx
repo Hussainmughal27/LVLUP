@@ -1,30 +1,125 @@
-import React, { useState } from 'react';
-import { Check, Moon } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Check, Moon, Plus, X } from 'lucide-react';
 import { Card, SectionTitle } from './ui/Card';
-import { ThemeAccent, ThemeMode, getTheme, saveTheme } from '../utils/theme';
+import {
+  PRESET_IDS,
+  ThemeAccent,
+  ThemeChoice,
+  ThemeMode,
+  ThemeSurface,
+  WallpaperChoice,
+  WallpaperPreset,
+  applyTheme,
+  getTheme,
+  saveTheme,
+} from '../utils/theme';
+import {
+  clearCustomWallpaper,
+  loadCustomWallpaper,
+  saveCustomWallpaper,
+  showWallpaperLayer,
+} from '../utils/wallpaper';
 
-const ACCENTS: { id: ThemeAccent; label: string; dark: string; light: string }[] = [
-  { id: 'lime', label: 'Lime', dark: '#c6ff3d', light: '#4f7d00' },
-  { id: 'green', label: 'Green', dark: '#2ee59d', light: '#0a8f5e' },
-  { id: 'blue', label: 'Blue', dark: '#4da3ff', light: '#1d6fe8' },
+const ACCENTS: { id: ThemeAccent; label: string; dark: string; light: string; ink: string }[] = [
+  { id: 'lime', label: 'Lime', dark: '#c6ff3d', light: '#4f7d00', ink: '#0a0a0b' },
+  { id: 'green', label: 'Green', dark: '#2ee59d', light: '#0a8f5e', ink: '#04130c' },
+  { id: 'blue', label: 'Blue', dark: '#4da3ff', light: '#1d6fe8', ink: '#04121f' },
+  { id: 'red', label: 'Red', dark: '#ff4d4d', light: '#d92f2f', ink: '#1a0505' },
+  { id: 'mono', label: 'B & W', dark: '#f5f5f5', light: '#111111', ink: '#808080' },
 ];
 
-/** Profile card: dark or light, and the accent color. Applies instantly. */
-export const ThemeCard: React.FC = () => {
-  const [theme, setTheme] = useState(getTheme);
+const SURFACES: { id: ThemeSurface; label: string; hint: string }[] = [
+  { id: 'solid', label: 'Solid', hint: 'Plain cards' },
+  { id: 'glass', label: 'Glass', hint: 'Frosted bar and buttons' },
+  { id: 'liquid', label: 'Liquid', hint: 'Everything is glass' },
+];
 
-  const update = (next: Partial<{ mode: ThemeMode; accent: ThemeAccent }>) => {
+const PRESETS: Record<WallpaperPreset, { label: string; css: string }> = {
+  aurora: { label: 'Aurora', css: 'linear-gradient(135deg,#2ee59d,#4da3ff 55%,#7c3aed)' },
+  ember: { label: 'Ember', css: 'linear-gradient(135deg,#ff7a1a,#d11f2f 55%,#7a0f2a)' },
+  ocean: { label: 'Ocean', css: 'linear-gradient(135deg,#22d3ee,#2563eb 55%,#0e7490)' },
+  forest: { label: 'Forest', css: 'linear-gradient(135deg,#a3e635,#16a34a 55%,#14532d)' },
+  dusk: { label: 'Dusk', css: 'linear-gradient(135deg,#f472b6,#8b5cf6 55%,#fb923c)' },
+  graphite: { label: 'Graphite', css: 'linear-gradient(135deg,#71717a,#3f3f46 55%,#18181b)' },
+};
+
+const tile = (on: boolean) =>
+  `flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-2xl border text-[11px] font-bold ${
+    on ? 'border-accent bg-accent/10 text-ink' : 'border-line bg-bg text-muted'
+  }`;
+
+/** Profile card: dark or light, accent color, surface style and wallpaper. Applies instantly. */
+export const ThemeCard: React.FC = () => {
+  const [theme, setTheme] = useState<ThemeChoice>(getTheme);
+  const [thumb, setThumb] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  // Small preview of the saved photo
+  useEffect(() => {
+    let url: string | null = null;
+    let alive = true;
+    void loadCustomWallpaper().then((blob) => {
+      if (!alive || !blob) return;
+      url = URL.createObjectURL(blob);
+      setThumb(url);
+    });
+    return () => {
+      alive = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, []);
+
+  const update = (next: Partial<ThemeChoice>) => {
     const merged = { ...theme, ...next };
     setTheme(merged);
     saveTheme(merged);
   };
 
+  const chooseWallpaper = async (w: WallpaperChoice) => {
+    setError(null);
+    if (w === 'custom') {
+      if (!thumb) {
+        fileRef.current?.click();
+        return;
+      }
+      await showWallpaperLayer(true);
+    } else {
+      await showWallpaperLayer(false);
+    }
+    update({ wallpaper: w });
+  };
+
+  const onFile = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      await saveCustomWallpaper(file);
+      const blob = await loadCustomWallpaper();
+      if (blob) setThumb(URL.createObjectURL(blob));
+      await showWallpaperLayer(true);
+      update({ wallpaper: 'custom' });
+    } catch {
+      setError('Could not use that picture. Try a different photo.');
+    }
+    if (fileRef.current) fileRef.current.value = '';
+  };
+
+  const removePhoto = async () => {
+    await clearCustomWallpaper();
+    await showWallpaperLayer(false);
+    setThumb(null);
+    const next = { ...theme, wallpaper: 'none' as WallpaperChoice };
+    setTheme(next);
+    saveTheme(next);
+    applyTheme(next);
+  };
+
   return (
-    <Card className="space-y-4">
+    <Card className="space-y-5">
       <SectionTitle>Appearance</SectionTitle>
 
       <div className="grid grid-cols-2 gap-2">
-        {(['dark', 'light'] as const).map((m) => (
+        {(['dark', 'light'] as ThemeMode[]).map((m) => (
           <button
             key={m}
             type="button"
@@ -42,29 +137,128 @@ export const ThemeCard: React.FC = () => {
         ))}
       </div>
 
-      <div className="grid grid-cols-3 gap-2">
-        {ACCENTS.map((a) => {
-          const on = theme.accent === a.id;
-          return (
+      <div>
+        <p className="mb-2 text-sm font-bold">Color</p>
+        <div className="grid grid-cols-5 gap-1.5">
+          {ACCENTS.map((a) => {
+            const on = theme.accent === a.id;
+            return (
+              <button
+                key={a.id}
+                type="button"
+                onClick={() => update({ accent: a.id })}
+                aria-pressed={on}
+                className={tile(on)}
+              >
+                <span
+                  className="flex h-6 w-6 items-center justify-center rounded-full border border-line"
+                  style={{
+                    backgroundColor: theme.mode === 'light' ? a.light : a.dark,
+                    color: a.id === 'mono' ? (theme.mode === 'light' ? '#fff' : '#000') : a.ink,
+                  }}
+                >
+                  {on && <Check className="h-3.5 w-3.5 stroke-[3]" />}
+                </span>
+                {a.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div>
+        <p className="mb-2 text-sm font-bold">Style</p>
+        <div className="grid grid-cols-3 gap-2">
+          {SURFACES.map((s) => (
             <button
-              key={a.id}
+              key={s.id}
               type="button"
-              onClick={() => update({ accent: a.id })}
-              aria-pressed={on}
-              className={`flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-2xl border text-xs font-bold ${
-                on ? 'border-accent bg-accent/10 text-ink' : 'border-line bg-bg text-muted'
-              }`}
+              onClick={() => update({ surface: s.id })}
+              aria-pressed={theme.surface === s.id}
+              className={`${tile(theme.surface === s.id)} px-1 text-center`}
+            >
+              <span className="text-sm font-extrabold text-ink">{s.label}</span>
+              <span className="font-medium text-muted">{s.hint}</span>
+            </button>
+          ))}
+        </div>
+        {theme.surface === 'liquid' && (
+          <p className="mt-2 text-[11px] leading-snug text-muted">
+            Liquid needs a recent phone. If scrolling feels slow, switch to Glass.
+          </p>
+        )}
+      </div>
+
+      <div>
+        <p className="mb-2 text-sm font-bold">Wallpaper</p>
+        <div className="grid grid-cols-4 gap-2">
+          <button
+            type="button"
+            onClick={() => void chooseWallpaper('none')}
+            aria-pressed={theme.wallpaper === 'none'}
+            className={tile(theme.wallpaper === 'none')}
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface">
+              <X className="h-4 w-4" />
+            </span>
+            None
+          </button>
+          {PRESET_IDS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => void chooseWallpaper(id)}
+              aria-pressed={theme.wallpaper === id}
+              className={tile(theme.wallpaper === id)}
             >
               <span
-                className="flex h-6 w-6 items-center justify-center rounded-full text-white"
-                style={{ backgroundColor: theme.mode === 'light' ? a.light : a.dark }}
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-white"
+                style={{ background: PRESETS[id].css }}
               >
-                {on && <Check className="h-3.5 w-3.5 stroke-[3]" />}
+                {theme.wallpaper === id && <Check className="h-4 w-4 stroke-[3]" />}
               </span>
-              {a.label}
+              {PRESETS[id].label}
             </button>
-          );
-        })}
+          ))}
+          <button
+            type="button"
+            onClick={() => void chooseWallpaper('custom')}
+            aria-pressed={theme.wallpaper === 'custom'}
+            className={tile(theme.wallpaper === 'custom')}
+          >
+            <span
+              className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border border-line bg-surface bg-cover bg-center"
+              style={thumb ? { backgroundImage: `url("${thumb}")` } : undefined}
+            >
+              {!thumb && <Plus className="h-4 w-4" />}
+              {thumb && theme.wallpaper === 'custom' && (
+                <Check className="h-4 w-4 stroke-[3] text-white drop-shadow" />
+              )}
+            </span>
+            My photo
+          </button>
+        </div>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => void onFile(e.target.files?.[0])}
+        />
+        {thumb && (
+          <div className="mt-2 flex gap-4 text-xs font-bold">
+            <button type="button" onClick={() => fileRef.current?.click()} className="text-accent">
+              Change photo
+            </button>
+            <button type="button" onClick={() => void removePhoto()} className="text-muted">
+              Remove photo
+            </button>
+          </div>
+        )}
+        {error && <p className="mt-2 text-xs font-semibold text-danger">{error}</p>}
+        <p className="mt-2 text-[11px] leading-snug text-muted">
+          Your photo stays on this phone. Pick a darker or calmer picture so text stays easy to read.
+        </p>
       </div>
     </Card>
   );

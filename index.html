@@ -18,9 +18,14 @@
       var s = JSON.parse(localStorage.getItem("lvlup-theme") || "{}");
       var r = document.documentElement;
       r.setAttribute("data-theme", s.mode === "light" ? "light" : "dark");
-      r.setAttribute("data-accent", s.accent === "green" || s.accent === "blue" ? s.accent : "lime");
+      var acc = ["lime", "green", "blue", "red", "mono"];
+      r.setAttribute("data-accent", acc.indexOf(s.accent) >= 0 ? s.accent : "lime");
+      r.setAttribute("data-surface", s.surface === "solid" || s.surface === "liquid" ? s.surface : "glass");
+      var wp = ["aurora", "ember", "ocean", "forest", "dusk", "graphite", "custom"];
+      r.setAttribute("data-wallpaper", wp.indexOf(s.wallpaper) >= 0 ? s.wallpaper : "none");
       var m = document.querySelector('meta[name="theme-color"]');
-      if (m && s.mode === "light") m.setAttribute("content", "#F4F5F8");
+      if (m && s.mode === "light") m.setAttribute("content", s.accent === "mono" ? "#F3F3F3" : "#F4F5F8");
+      if (m && s.mode !== "light" && s.accent === "mono") m.setAttribute("content", "#000000");
     } catch (e) {}
   </script>
   <style>
@@ -32,6 +37,7 @@
 </head>
 
 <body class="bg-bg text-ink antialiased selection:bg-accent selection:text-accent-ink">
+  <div id="wallpaper" aria-hidden="true"></div>
   <div id="splash" aria-hidden="true">
     <svg viewBox="200 240 624 540" fill="currentColor">
       <path d="M512 263 L605 425 L567 487 L512 395 L457 487 L419 425 Z" />

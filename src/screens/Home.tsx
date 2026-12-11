@@ -4,7 +4,7 @@ import { WorkoutPickerSheet } from '../components/WorkoutPickerSheet';
 import { Button } from '../components/ui/Button';
 import { BackupReminder } from '../components/BackupReminder';
 import { SickSheet } from '../components/SickSheet';
-import { StreakSheet } from '../components/StreakSheet';
+import { StreakSheet, DayState } from '../components/StreakSheet';
 import { Flame } from '../components/Flame';
 import { sessionName } from '../utils/sessionName';
 import { LevelCard } from '../components/LevelCard';
@@ -211,6 +211,21 @@ export const Home: React.FC<HomeProps> = ({
     dismissSickPrompt();
   };
   const streakLit = streak.current > 0 && streak.status !== 'broken';
+  const streakWeek: { key: string; label: string; state: DayState }[] = week.map((d) => ({
+    key: d.key,
+    label: t(`days.${d.key}`),
+    state: doneDates.has(d.iso)
+      ? 'done'
+      : settings.sickDays.includes(d.iso)
+        ? 'sick'
+        : PLAN.week_template[d.key] === 'rest'
+          ? 'rest'
+          : d.iso === todayISO
+            ? 'today'
+            : d.iso < (todayISO ?? '')
+              ? 'missed'
+              : 'upcoming',
+  }));
   const weekISO = new Set(week.map((d) => d.iso));
   const doneThisWeek = completed.filter((s) => weekISO.has(s.date));
   const plannedThisWeek = week.filter(
@@ -262,10 +277,10 @@ export const Home: React.FC<HomeProps> = ({
             type="button"
             onClick={() => setStreakOpen(true)}
             aria-label={`Streak: ${streak.current} days`}
-            className="flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface py-1 pr-3 pl-2"
+            className="btn-glass flex shrink-0 items-center gap-1.5 rounded-full py-1.5 pr-4 pl-2.5"
           >
-            <Flame tier={flameTier(streak.current, streakLit)} className="h-5 w-5" />
-            <span className="font-mono text-sm font-black">{streak.current}</span>
+            <Flame tier={flameTier(streak.current, streakLit)} className="h-9 w-8" />
+            <span className="font-mono text-2xl leading-none font-black">{streak.current}</span>
           </button>
         </div>
         <h1 className="text-3xl leading-tight font-black">
@@ -547,6 +562,7 @@ export const Home: React.FC<HomeProps> = ({
       <StreakSheet
         open={streakOpen}
         streak={streak}
+        week={streakWeek}
         onSick={() => setSickOpen(true)}
         onUndoSick={undoSick}
         onClose={() => setStreakOpen(false)}

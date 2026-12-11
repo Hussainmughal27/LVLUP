@@ -105,3 +105,10 @@ GitHub Pages serves the app under `/lvlup/`; the workflow sets `GITHUB_PAGES=tru
 - Dark theme is near black (`#0A0A0B`) with white text and a lime, green or blue accent; light theme is unchanged.
 - Home hero shows a photo (`public/images/hero-row.webp`) for people who chose Man; everyone else sees the mark artwork until imagery for them exists. `public/images/hero-torso.webp` is saved for later use.
 - The logo and photos are AI generated. Before a public launch, get the logo checked for lookalikes and trademark rights.
+
+
+## Appearance (Profile, Settings)
+- Dark or light, five colors (Lime, Green, Blue, Red, Black and White).
+- Style: Solid (plain), Glass (frosted bar and buttons, the default) or Liquid (every card and sheet is frosted glass over the wallpaper).
+- Wallpaper: none, six built-in gradients, or the person's own photo. The photo is shrunk and stored in its own IndexedDB (`atrova-wallpaper`), so it stays out of the JSON backup.
+- The streak pill on Home opens a half-height sheet with the layered flame (blue, orange or red by streak length), a counting number and this week.

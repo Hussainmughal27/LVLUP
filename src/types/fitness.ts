@@ -125,6 +125,8 @@ export interface UserSettings {
   // Optional body details from onboarding.
   goalWeightKg: number | null;
   waistCm: number | null;
+  // Daily workout reminder time "HH:MM", or null when not set up.
+  reminderTime: string | null;
   // Weight (and optional waist) entries, one per day, oldest first.
   bodyLog: BodyEntry[];
   // null = the original built-in program (kept for people who started before programs existed).

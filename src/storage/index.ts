@@ -131,6 +131,10 @@ export function normalizeSettings(raw?: Partial<UserSettings>): UserSettings {
     trainWeekdays: sanitizeWeekdays(raw?.trainWeekdays),
     goalWeightKg: numberOrNull(raw?.goalWeightKg),
     waistCm: numberOrNull(raw?.waistCm),
+    reminderTime:
+      typeof raw?.reminderTime === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(raw.reminderTime)
+        ? raw.reminderTime
+        : null,
     bodyLog: sanitizeBodyLog(raw?.bodyLog),
     program: sanitizeProgram(raw?.program),
     mealLog: sanitizeMealLog(raw?.mealLog),

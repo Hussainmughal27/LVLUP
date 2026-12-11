@@ -8,6 +8,7 @@ import { AchievementIcon } from '../components/AchievementIcon';
 import { AchievementsSheet } from '../components/AchievementsSheet';
 import { ThemeCard } from '../components/ThemeCard';
 import { BodyCard } from '../components/BodyCard';
+import { ReminderCard } from '../components/ReminderCard';
 import { LegalPage } from '../components/LegalPage';
 import { getTheme } from '../utils/theme';
 import { Progress } from './Progress';
@@ -59,6 +60,7 @@ interface ProfileProps {
         | 'trainWeekdays'
         | 'program'
         | 'bodyLog'
+        | 'reminderTime'
         | 'goalWeightKg'
         | 'waistCm'
       >
@@ -282,7 +284,7 @@ export const Profile: React.FC<ProfileProps> = ({
 
       {achOpen && <AchievementsSheet unlocked={achievements} onClose={() => setAchOpen(false)} />}
 
-      <Progress weightUnit={settings.weightUnit} onStorageError={onStorageError} />
+      <Progress weightUnit={settings.weightUnit} sickDays={settings.sickDays} onStorageError={onStorageError} />
         </div>
       )}
 
@@ -345,6 +347,8 @@ export const Profile: React.FC<ProfileProps> = ({
         </span>
         <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
       </button>
+
+      <ReminderCard settings={settings} onUpdate={onUpdateProfile} />
 
       <Card className="space-y-3">
         <SectionTitle>My gym</SectionTitle>

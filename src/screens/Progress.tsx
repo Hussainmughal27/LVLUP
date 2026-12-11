@@ -10,9 +10,12 @@ import {
   formatVolume,
 } from '../utils/planHelpers';
 import { sessionName } from '../utils/sessionName';
+import { PersonalRecordsCard } from '../components/PersonalRecordsCard';
+import { HistoryCalendar } from '../components/HistoryCalendar';
 
 interface ProgressProps {
   weightUnit: WeightUnit;
+  sickDays: string[];
   onStorageError: () => void;
 }
 
@@ -24,7 +27,7 @@ const Stat: React.FC<{ label: string; value: string }> = ({ label, value }) => (
 );
 
 /** Totals and recent workouts. Lives inside the Profile tab. */
-export const Progress: React.FC<ProgressProps> = ({ weightUnit, onStorageError }) => {
+export const Progress: React.FC<ProgressProps> = ({ weightUnit, sickDays, onStorageError }) => {
   const [done, setDone] = useState<WorkoutSession[]>([]);
 
   useEffect(() => {
@@ -51,6 +54,10 @@ export const Progress: React.FC<ProgressProps> = ({ weightUnit, onStorageError }
         <Stat label="Sets" value={String(totalSets)} />
         <Stat label="Volume" value={formatVolume(totalVolume, weightUnit)} />
       </section>
+
+      <PersonalRecordsCard sessions={done} unit={weightUnit} />
+
+      <HistoryCalendar sessions={done} sickDays={sickDays} />
 
       <section className="space-y-2.5">
         <SectionTitle>{t('progress.recentWorkoutsTitle')}</SectionTitle>

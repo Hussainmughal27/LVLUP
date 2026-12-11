@@ -6,6 +6,7 @@ import {
   ExerciseHistoryEntry,
   Experience,
   Goal,
+  BodyEntry,
   Meal,
   Program,
   SetLog,
@@ -130,9 +131,29 @@ export function normalizeSettings(raw?: Partial<UserSettings>): UserSettings {
     trainWeekdays: sanitizeWeekdays(raw?.trainWeekdays),
     goalWeightKg: numberOrNull(raw?.goalWeightKg),
     waistCm: numberOrNull(raw?.waistCm),
+    bodyLog: sanitizeBodyLog(raw?.bodyLog),
     program: sanitizeProgram(raw?.program),
     mealLog: sanitizeMealLog(raw?.mealLog),
   };
+}
+
+function sanitizeBodyLog(value: unknown): BodyEntry[] {
+  if (!Array.isArray(value)) return [];
+  const byDate = new Map<string, BodyEntry>();
+  for (const e of value) {
+    if (!e || typeof e !== 'object') continue;
+    const { date, weightKg, waistCm } = e as Partial<BodyEntry>;
+    if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    if (typeof weightKg !== 'number' || !Number.isFinite(weightKg) || weightKg < 20 || weightKg > 400) continue;
+    const waist =
+      typeof waistCm === 'number' && Number.isFinite(waistCm) && waistCm >= 30 && waistCm <= 250
+        ? waistCm
+        : null;
+    byDate.set(date, { date, weightKg, waistCm: waist });
+  }
+  return Array.from(byDate.values())
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(-730);
 }
 
 function sanitizeWeekdays(value: unknown): number[] | null {

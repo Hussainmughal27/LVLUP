@@ -64,6 +64,12 @@ export interface TrainingPlan {
 export type Tone = 'clean' | 'spicy' | 'hype' | 'off';
 export type WeightUnit = 'kg' | 'lbs';
 
+export interface BodyEntry {
+  date: string; // YYYY-MM-DD
+  weightKg: number;
+  waistCm: number | null;
+}
+
 export type Sex = 'female' | 'male' | 'other';
 export type Experience = 'beginner' | 'intermediate' | 'advanced';
 
@@ -119,6 +125,8 @@ export interface UserSettings {
   // Optional body details from onboarding.
   goalWeightKg: number | null;
   waistCm: number | null;
+  // Weight (and optional waist) entries, one per day, oldest first.
+  bodyLog: BodyEntry[];
   // null = the original built-in program (kept for people who started before programs existed).
   program: Program | null;
   // Food log by local date (YYYY-MM-DD). Old days are dropped after about four months.

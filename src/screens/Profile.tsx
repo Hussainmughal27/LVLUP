@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Download, RefreshCw, Upload } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Download, RefreshCw, Upload } from 'lucide-react';
 import { SpeakButton } from '../components/SpeakButton';
 import { SpokenText } from '../components/SpokenText';
 import { Button } from '../components/ui/Button';
@@ -7,6 +7,8 @@ import { Card, SectionTitle } from '../components/ui/Card';
 import { AchievementIcon } from '../components/AchievementIcon';
 import { AchievementsSheet } from '../components/AchievementsSheet';
 import { ThemeCard } from '../components/ThemeCard';
+import { BodyCard } from '../components/BodyCard';
+import { getTheme } from '../utils/theme';
 import { Progress } from './Progress';
 import { ACHIEVEMENTS, getAchievement } from '../utils/achievements';
 import { LevelCard } from '../components/LevelCard';
@@ -55,6 +57,9 @@ interface ProfileProps {
         | 'trainingDays'
         | 'trainWeekdays'
         | 'program'
+        | 'bodyLog'
+        | 'goalWeightKg'
+        | 'waistCm'
       >
     >
   ) => void;
@@ -116,10 +121,12 @@ export const Profile: React.FC<ProfileProps> = ({
     }
   };
   const [achOpen, setAchOpen] = useState(false);
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [view, setViewState] = useState<ProfileView>(lastProfileView);
   const setView = (v: ProfileView) => {
     lastProfileView = v;
     setViewState(v);
+    setAppearanceOpen(false);
   };
   const recentAchievements = [...achievements]
     .sort((a, b) => b.unlockedAt - a.unlockedAt)
@@ -241,6 +248,8 @@ export const Profile: React.FC<ProfileProps> = ({
         <div className="anim-page space-y-5">
       <LevelCard info={levelInfo} />
 
+      <BodyCard settings={settings} onUpdate={onUpdateProfile} />
+
       <Card className="space-y-3">
         <div className="flex items-center justify-between">
           <SectionTitle>Achievements</SectionTitle>
@@ -274,9 +283,39 @@ export const Profile: React.FC<ProfileProps> = ({
         </div>
       )}
 
-      {view === 'settings' && (
+      {view === 'settings' && appearanceOpen && (
+        <div className="anim-page space-y-4">
+          <button
+            type="button"
+            onClick={() => setAppearanceOpen(false)}
+            className="flex min-h-11 items-center gap-2 text-sm font-bold text-muted"
+          >
+            <ArrowLeft className="h-5 w-5" />
+            Settings
+          </button>
+          <ThemeCard />
+        </div>
+      )}
+
+      {view === 'settings' && !appearanceOpen && (
         <div className="anim-page space-y-5">
-      <ThemeCard />
+      <button
+        type="button"
+        onClick={() => setAppearanceOpen(true)}
+        className="flex w-full items-center justify-between gap-3 rounded-3xl border border-line bg-surface p-4 text-left"
+      >
+        <span className="min-w-0">
+          <span className="block text-base font-extrabold">Appearance</span>
+          <span className="block truncate text-xs font-medium text-muted">
+            {(() => {
+              const th = getTheme();
+              const colors = { lime: 'Lime', green: 'Green', blue: 'Blue', red: 'Red', mono: 'Black and white' };
+              return `${th.mode === 'dark' ? 'Dark' : 'Light'} · ${colors[th.accent]} · ${th.surface[0].toUpperCase()}${th.surface.slice(1)}`;
+            })()}
+          </span>
+        </span>
+        <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
+      </button>
 
       <Card className="space-y-3">
         <SectionTitle>My gym</SectionTitle>

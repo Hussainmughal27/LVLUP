@@ -21,6 +21,7 @@ interface RestViewProps {
 const GO_VISIBLE_MS = 3000;
 const URGENT_MS = 10000;
 const SWIPE_PX = 220; // long on purpose, so a stray hand never skips the rest
+const WARN = '#fbbf24';
 const RADIUS = 100;
 const CIRC = 2 * Math.PI * RADIUS;
 
@@ -98,6 +99,7 @@ export const RestView: React.FC<RestViewProps> = ({
   const ss = String(totalSeconds % 60).padStart(2, '0');
   const fraction = totalMs > 0 ? Math.min(1, remainingMs / totalMs) : 0;
   const urgent = remainingMs > 0 && remainingMs <= URGENT_MS;
+  const ringColor = urgent ? WARN : 'var(--color-accent)';
 
   return (
     <>
@@ -119,18 +121,22 @@ export const RestView: React.FC<RestViewProps> = ({
         <p className="text-xs font-bold tracking-wider text-muted uppercase">{t('player.restTitle')}</p>
 
         <div className="rest-ring-in relative mt-6 h-[260px] w-[260px]">
-          <svg viewBox="0 0 240 240" className={`h-full w-full -rotate-90 ${finishedNow ? 'rest-snap' : ''}`}>
+          <svg
+            viewBox="0 0 240 240"
+            className={`h-full w-full -rotate-90 ${finishedNow ? 'rest-snap' : ''}`}
+            style={{ filter: `drop-shadow(0 0 ${urgent || finishedNow ? 14 : 8}px ${ringColor})` }}
+          >
             <circle cx="120" cy="120" r={RADIUS} className="fill-none stroke-elevated" strokeWidth="12" />
             <circle
               cx="120"
               cy="120"
               r={RADIUS}
-              className="fill-none stroke-accent"
+              stroke={ringColor}
               strokeWidth="12"
               strokeLinecap="round"
               strokeDasharray={CIRC}
               strokeDashoffset={CIRC * (1 - (finishedNow ? 1 : fraction))}
-              style={{ transition: 'stroke-dashoffset 260ms linear' }}
+              style={{ transition: 'stroke-dashoffset 260ms linear, stroke 400ms ease' }}
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -140,6 +146,7 @@ export const RestView: React.FC<RestViewProps> = ({
               <span
                 key={totalSeconds}
                 className={`rest-digit font-mono text-6xl font-black tabular-nums ${urgent ? 'rest-pulse' : ''}`}
+                style={urgent ? { color: WARN } : undefined}
                 aria-live="off"
               >
                 {mm}:{ss}

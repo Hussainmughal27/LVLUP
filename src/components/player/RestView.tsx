@@ -131,6 +131,7 @@ export const RestView: React.FC<RestViewProps> = ({
               cx="120"
               cy="120"
               r={RADIUS}
+              fill="none"
               stroke={ringColor}
               strokeWidth="12"
               strokeLinecap="round"

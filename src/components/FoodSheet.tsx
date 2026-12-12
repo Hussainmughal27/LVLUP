@@ -1,71 +1,70 @@
 import React, { useState } from 'react';
 import { Minus, Plus, X } from 'lucide-react';
-
-export interface FoodDraft {
-  name: string;
-  emoji?: string;
-  serving: string; // what one portion is, for example "1 plate"
-  kcal: number; // per portion
-  proteinG: number; // per portion
-}
+import { Food } from '../data/foods';
+import { MealEntry, quantityLabel } from '../utils/nutrition';
+import { amountOf, clampQuantity, entryFor, isLiquid, unitsFor } from '../utils/foodUnits';
 
 interface FoodSheetProps {
-  /** A food to log, or null to type your own. */
-  food: FoodDraft | null;
+  /** A food from the list, or null to type your own. */
+  food: Food | null;
   /** Name to start with when typing your own. */
   initialName?: string;
-  onAdd: (meal: { name: string; kcal: number; proteinG: number }) => void;
+  onAdd: (entry: MealEntry) => void;
   onClose: () => void;
 }
-
-const STEP = 0.5;
-const MIN_QTY = 0.5;
-const MAX_QTY = 20;
 
 const num = (value: string) => {
   const n = Number(value.replace(',', '.'));
   return Number.isFinite(n) && n >= 0 ? n : 0;
 };
 
-/** 1.5 -> "1½", 0.5 -> "½", 2 -> "2", 0.8 -> "0.8" */
-export function quantityLabel(q: number): string {
-  if (Math.abs(q * 2 - Math.round(q * 2)) > 1e-9) return String(Math.round(q * 100) / 100);
-  const whole = Math.floor(q);
-  if (q - whole >= 0.5) return whole > 0 ? `${whole}½` : '½';
-  return String(whole);
-}
-
 const fieldClass =
   'min-h-12 w-full rounded-2xl border border-line bg-bg px-4 text-base outline-none focus:border-accent';
 
-/** Asks how much was eaten, then logs it. Used for listed foods and for foods the person types. */
+const stepButton =
+  'flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-line bg-bg active:bg-elevated';
+
+/** Asks how much was eaten, in the unit that fits the food, then logs it. */
 export const FoodSheet: React.FC<FoodSheetProps> = ({ food, initialName, onAdd, onClose }) => {
-  const custom = food === null || food.kcal === 0;
-  const [name, setName] = useState(food?.name ?? initialName ?? '');
-  const [kcalText, setKcalText] = useState(food && food.kcal > 0 ? String(food.kcal) : '');
-  const [proteinText, setProteinText] = useState(food && food.kcal > 0 ? String(food.proteinG) : '');
+  const units = food ? unitsFor(food) : [];
+  const [unitId, setUnitId] = useState(units[0]?.id ?? 'portion');
+  const [name, setName] = useState(initialName ?? '');
+  const [kcalText, setKcalText] = useState('');
+  const [proteinText, setProteinText] = useState('');
   const [qtyText, setQtyText] = useState('1');
 
-  const qty = Math.min(MAX_QTY, num(qtyText));
-  const perKcal = custom ? num(kcalText) : food.kcal;
-  const perProtein = custom ? num(proteinText) : food.proteinG;
-  const totalKcal = Math.round(perKcal * qty);
-  const totalProtein = Math.round(perProtein * qty);
-  const finalName = (custom ? name.trim() : food.name) || '';
-  const valid = finalName !== '' && perKcal > 0 && qty > 0;
+  const unit = units.find((u) => u.id === unitId) ?? units[0] ?? null;
+  const qty = unit ? clampQuantity(unit, num(qtyText)) : Math.min(20, num(qtyText));
+  const entered = num(qtyText);
 
-  const bump = (delta: number) => {
-    const next = Math.min(MAX_QTY, Math.max(MIN_QTY, (qty || 1) + delta));
-    setQtyText(String(next));
+  let entry: MealEntry | null = null;
+  if (food && unit) {
+    if (entered > 0) entry = entryFor(food, unit, entered);
+  } else if (name.trim() !== '' && num(kcalText) > 0 && entered > 0) {
+    entry = {
+      key: `own:${name.trim().toLowerCase()}`,
+      name: name.trim(),
+      servings: Math.min(20, entered),
+      perKcal: num(kcalText),
+      perProteinG: num(proteinText),
+    };
+  }
+  const totalKcal = entry ? Math.round(entry.perKcal * entry.servings) : 0;
+  const totalProtein = entry ? Math.round(entry.perProteinG * entry.servings) : 0;
+  const unitText = food ? (isLiquid(food) ? 'ml' : 'g') : '';
+
+  const bump = (dir: 1 | -1) => {
+    const step = unit?.step ?? 0.5;
+    const base = entered > 0 ? entered : unit?.start ?? 1;
+    const next = Math.round((base + dir * step) * 100) / 100;
+    setQtyText(String(unit ? clampQuantity(unit, next) : Math.min(20, Math.max(0.5, next))));
   };
 
-  const submit = () => {
-    if (!valid) return;
-    onAdd({
-      name: qty === 1 ? finalName : `${finalName} ×${quantityLabel(qty)}`,
-      kcal: totalKcal,
-      proteinG: totalProtein,
-    });
+  const pickUnit = (id: string) => {
+    const u = units.find((x) => x.id === id);
+    if (!u) return;
+    setUnitId(id);
+    setQtyText(String(u.start));
   };
 
   return (
@@ -81,10 +80,13 @@ export const FoodSheet: React.FC<FoodSheetProps> = ({ food, initialName, onAdd, 
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="truncate text-xl font-extrabold">
-              {food?.emoji ? `${food.emoji} ` : ''}
-              {custom && !name ? 'Your own food' : finalName}
+              {food ? `${food.emoji} ${food.name}` : name.trim() || 'Your own food'}
             </h2>
-            {!custom && <p className="text-sm text-muted">1 portion = {food.serving || 'as you logged it'}</p>}
+            {food && (
+              <p className="text-sm text-muted">
+                {food.serving} ≈ {food.grams} {unitText} · {food.kcal} kcal
+              </p>
+            )}
           </div>
           <button
             type="button"
@@ -96,7 +98,7 @@ export const FoodSheet: React.FC<FoodSheetProps> = ({ food, initialName, onAdd, 
           </button>
         </div>
 
-        {custom && (
+        {!food && (
           <div className="mt-4 space-y-2">
             <input
               value={name}
@@ -124,34 +126,49 @@ export const FoodSheet: React.FC<FoodSheetProps> = ({ food, initialName, onAdd, 
           </div>
         )}
 
-        <p className="mt-5 text-xs font-bold tracking-wider text-muted uppercase">How many portions?</p>
-        <div className="mt-2 flex items-center gap-3">
-          <button
-            type="button"
-            aria-label="Less"
-            onClick={() => bump(-STEP)}
-            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-line bg-bg active:bg-elevated"
-          >
+        <p className="mt-5 text-xs font-bold tracking-wider text-muted uppercase">How much?</p>
+        {food && (
+          <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Unit">
+            {units.map((u) => (
+              <button
+                key={u.id}
+                type="button"
+                onClick={() => pickUnit(u.id)}
+                aria-pressed={u.id === unitId}
+                className={`min-h-10 rounded-full px-3.5 text-xs font-bold transition-colors ${
+                  u.id === unitId ? 'bg-accent text-accent-ink' : 'border border-line bg-bg text-muted'
+                }`}
+              >
+                {u.label}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="mt-3 flex items-center gap-3">
+          <button type="button" aria-label="Less" onClick={() => bump(-1)} className={stepButton}>
             <Minus className="h-5 w-5" />
           </button>
           <input
             value={qtyText}
             onChange={(e) => setQtyText(e.target.value)}
+            onBlur={() => setQtyText(String(qty > 0 ? qty : unit?.start ?? 1))}
             inputMode="decimal"
-            aria-label="Portions"
+            aria-label="Amount"
             className="h-14 min-w-0 flex-1 rounded-2xl border border-line bg-bg text-center font-mono text-3xl font-black outline-none focus:border-accent"
           />
-          <button
-            type="button"
-            aria-label="More"
-            onClick={() => bump(STEP)}
-            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-line bg-bg active:bg-elevated"
-          >
+          <button type="button" aria-label="More" onClick={() => bump(1)} className={stepButton}>
             <Plus className="h-5 w-5" />
           </button>
         </div>
+        {food && unit && entry && (
+          <p className="mt-2 text-center text-xs font-semibold text-muted">
+            {unit.id === 'portion'
+              ? `${quantityLabel(qty)} × ${food.serving} = ${amountOf(unit, qty)} ${unitText}`
+              : `${amountOf(unit, qty)} ${unitText}`}
+          </p>
+        )}
 
-        <div className="mt-5 flex items-end justify-between rounded-2xl bg-bg px-4 py-3">
+        <div className="mt-4 flex items-end justify-between rounded-2xl bg-bg px-4 py-3">
           <p className="font-mono text-3xl font-black text-accent">
             {totalKcal}
             <span className="text-base text-muted"> kcal</span>
@@ -161,8 +178,8 @@ export const FoodSheet: React.FC<FoodSheetProps> = ({ food, initialName, onAdd, 
 
         <button
           type="button"
-          onClick={submit}
-          disabled={!valid}
+          onClick={() => entry && onAdd(entry)}
+          disabled={!entry}
           className="mt-4 min-h-14 w-full rounded-2xl bg-accent text-base font-black text-accent-ink disabled:opacity-40 active:opacity-90"
         >
           Add

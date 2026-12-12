@@ -56,27 +56,77 @@ export function dailyTargets(
   return { kcal, proteinG, carbsG, fatG };
 }
 
+/** What one add action puts in the day: a food, how many portions, and what one portion holds. */
+export interface MealEntry {
+  key: string;
+  name: string;
+  servings: number;
+  perKcal: number;
+  perProteinG: number;
+}
+
+const round3 = (n: number) => Math.round(n * 1000) / 1000;
+
+function mealFrom(entry: MealEntry, servings: number): Pick<Meal, 'kcal' | 'proteinG' | 'servings'> {
+  return {
+    servings: round3(servings),
+    kcal: Math.round(entry.perKcal * servings),
+    proteinG: Math.round(entry.perProteinG * servings),
+  };
+}
+
+/** Adds a food to a day. The same food (same portion size) joins the entry already there. */
+export function addMealEntry(meals: Meal[], entry: MealEntry, id: string, at: number): Meal[] {
+  const i = meals.findIndex(
+    (m) => m.key === entry.key && m.perKcal !== undefined && Math.abs(m.perKcal - entry.perKcal) < 0.5
+  );
+  if (i === -1) {
+    return [
+      ...meals,
+      {
+        id,
+        at,
+        name: entry.name,
+        key: entry.key,
+        perKcal: entry.perKcal,
+        perProteinG: entry.perProteinG,
+        ...mealFrom(entry, entry.servings),
+      },
+    ];
+  }
+  const old = meals[i];
+  const total = (old.servings ?? 1) + entry.servings;
+  const next = [...meals];
+  next[i] = { ...old, ...mealFrom(entry, total) };
+  return next;
+}
+
+/** One more portion of something already logged. Older entries without portion data count as one portion. */
+export function addOneMore(meals: Meal[], id: string): Meal[] {
+  return meals.map((m) => {
+    if (m.id !== id) return m;
+    const entry: MealEntry = {
+      key: m.key ?? m.name.trim().toLowerCase(),
+      name: m.name,
+      servings: 1,
+      perKcal: m.perKcal ?? m.kcal,
+      perProteinG: m.perProteinG ?? m.proteinG,
+    };
+    return { ...m, key: entry.key, perKcal: entry.perKcal, perProteinG: entry.perProteinG, ...mealFrom(entry, (m.servings ?? 1) + 1) };
+  });
+}
+
+/** 1.5 -> "1½", 0.5 -> "½", 2 -> "2", 0.8 -> "0.8" */
+export function quantityLabel(q: number): string {
+  if (Math.abs(q * 2 - Math.round(q * 2)) > 1e-9) return String(Math.round(q * 100) / 100);
+  const whole = Math.floor(q);
+  if (q - whole >= 0.5) return whole > 0 ? `${whole}½` : '½';
+  return String(whole);
+}
+
 export function dayTotals(meals: Meal[]): { kcal: number; proteinG: number } {
   return meals.reduce(
     (acc, m) => ({ kcal: acc.kcal + m.kcal, proteinG: acc.proteinG + m.proteinG }),
     { kcal: 0, proteinG: 0 }
   );
-}
-
-/** Foods eaten recently, newest first, one per name, so they can be added again in one tap. */
-export function recentFoods(log: Record<string, Meal[]>, limit = 8): Meal[] {
-  const all = Object.keys(log)
-    .sort()
-    .reverse()
-    .flatMap((d) => [...log[d]].sort((a, b) => b.at - a.at));
-  const seen = new Set<string>();
-  const out: Meal[] = [];
-  for (const m of all) {
-    const key = m.name.trim().toLowerCase();
-    if (seen.has(key)) continue;
-    seen.add(key);
-    out.push(m);
-    if (out.length >= limit) break;
-  }
-  return out;
 }

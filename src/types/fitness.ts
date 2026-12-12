@@ -90,6 +90,11 @@ export interface Meal {
   proteinG: number;
   // Added at this time (ms), so the day list stays in the order eaten.
   at: number;
+  // Set for foods added from the list or by amount, so the same food adds up in one entry.
+  key?: string;
+  servings?: number; // how many portions, kcal and protein are for this many
+  perKcal?: number; // for one portion
+  perProteinG?: number;
 }
 
 export type SetType = 'working' | 'warmup' | 'drop' | 'failure';

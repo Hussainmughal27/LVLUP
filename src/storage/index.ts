@@ -207,6 +207,18 @@ function sanitizeProgram(value: unknown): Program | null {
 
 const MEAL_DAYS_KEPT = 120;
 
+/** The optional portion fields of a meal, kept only when they make sense together. */
+function sanitizeMealPortion(m: Partial<Meal>): Partial<Meal> {
+  const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+  if (typeof m.key !== 'string' || !finite(m.servings) || !finite(m.perKcal) || m.servings <= 0 || m.perKcal <= 0) return {};
+  return {
+    key: m.key.slice(0, 60),
+    servings: Math.min(1000, Math.round(m.servings * 1000) / 1000),
+    perKcal: Math.min(10000, m.perKcal),
+    perProteinG: finite(m.perProteinG) ? Math.min(500, Math.max(0, m.perProteinG)) : 0,
+  };
+}
+
 function sanitizeMealLog(value: unknown): Record<string, Meal[]> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
   const out: Record<string, Meal[]> = {};
@@ -232,6 +244,7 @@ function sanitizeMealLog(value: unknown): Record<string, Meal[]> {
         kcal: Math.min(10000, Math.max(0, Math.round(m.kcal))),
         proteinG: typeof m.proteinG === 'number' && Number.isFinite(m.proteinG) ? Math.min(500, Math.max(0, Math.round(m.proteinG))) : 0,
         at: typeof m.at === 'number' ? m.at : 0,
+        ...sanitizeMealPortion(m),
       }));
     if (meals.length > 0) out[date] = meals;
   }

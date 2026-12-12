@@ -1,11 +1,12 @@
-import React, { useMemo, useState } from 'react';
-import { ArrowLeft, ChevronRight, Plus, Search, X } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ChevronRight, Plus, ScanLine, Search, X } from 'lucide-react';
 import { Card, SectionTitle } from '../components/ui/Card';
 import { generateId, getLocalDateISO } from '../storage';
 import { navigate } from '../router';
 import { Meal, UserSettings } from '../types/fitness';
 import { FoodSheet, FoodDraft } from '../components/FoodSheet';
-import { FOODS, FOOD_GROUPS, FoodGroup } from '../data/foods';
+import { ScanSoonSheet } from '../components/ScanSoonSheet';
+import { emojiFor, FOODS, FOOD_GROUPS, FoodGroup } from '../data/foods';
 import { dailyTargets, dayTotals, recentFoods } from '../utils/nutrition';
 
 interface NutritionProps {
@@ -13,7 +14,12 @@ interface NutritionProps {
   onUpdateSettings: (patch: Partial<UserSettings>) => void;
 }
 
-const FIRST_SHOWN = 8;
+/** Fade the list out at the edges that have more to scroll, like a phone's own lists. */
+const fadeMask = (atTop: boolean, atBottom: boolean): React.CSSProperties => {
+  const mask = `linear-gradient(to bottom, ${atTop ? '#000' : 'transparent'} 0, #000 28px, #000 calc(100% - 36px), ${atBottom ? '#000' : 'transparent'} 100%)`;
+  return { maskImage: mask, WebkitMaskImage: mask };
+};
+
 
 const Bar: React.FC<{ value: number; max: number; over?: boolean }> = ({ value, max, over }) => (
   <div className="h-2.5 overflow-hidden rounded-full bg-bg">
@@ -29,7 +35,9 @@ export const Nutrition: React.FC<NutritionProps> = ({ settings, onUpdateSettings
   const [offset, setOffset] = useState(0); // 0 = today, -1 = yesterday ...
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<FoodGroup | 'all'>('all');
-  const [showAll, setShowAll] = useState(false);
+  const [scan, setScan] = useState(false);
+  const [edges, setEdges] = useState({ top: true, bottom: false });
+  const listRef = useRef<HTMLDivElement>(null);
   const [sheet, setSheet] = useState<{ food: FoodDraft | null; name?: string } | null>(null);
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
 
@@ -62,8 +70,20 @@ export const Nutrition: React.FC<NutritionProps> = ({ settings, onUpdateSettings
       ),
     [group, q],
   );
-  const searching = q !== '' || group !== 'all';
-  const shown = searching || showAll ? matches : matches.slice(0, FIRST_SHOWN);
+
+  const readEdges = () => {
+    const el = listRef.current;
+    if (!el) return;
+    const top = el.scrollTop <= 2;
+    const bottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
+    setEdges((cur) => (cur.top === top && cur.bottom === bottom ? cur : { top, bottom }));
+  };
+
+  // A new search or category starts from the top of the list.
+  useEffect(() => {
+    if (listRef.current) listRef.current.scrollTop = 0;
+    readEdges();
+  }, [group, q]);
 
   const showToast = (text: string, undo?: () => void) => {
     setToast({ text, undo });
@@ -167,38 +187,56 @@ export const Nutrition: React.FC<NutritionProps> = ({ settings, onUpdateSettings
             Nothing logged yet.
           </p>
         ) : (
-          meals.map((m) => (
-            <div key={m.id} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3">
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold">{m.name}</p>
-                <p className="font-mono text-[11px] text-muted">
-                  {m.kcal} kcal{m.proteinG > 0 ? ` · ${m.proteinG} g protein` : ''}
-                </p>
+          <div className="grid grid-cols-2 gap-2.5">
+            {meals.map((m) => (
+              <div key={m.id} className="flex flex-col rounded-2xl border border-line bg-surface p-3">
+                <div className="flex items-start gap-2.5">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-bg text-xl" aria-hidden>
+                    {emojiFor(m.name)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="line-clamp-2 text-sm leading-tight font-bold">{m.name}</p>
+                    <p className="mt-1 font-mono text-[11px] text-muted">
+                      {m.kcal} kcal{m.proteinG > 0 ? ` · ${m.proteinG} g` : ''}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => removeMeal(m)}
+                  className="mt-2.5 flex h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-line text-xs font-bold text-muted active:bg-elevated"
+                >
+                  <X className="h-3.5 w-3.5" />
+                  Remove
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => removeMeal(m)}
-                className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-line px-3 text-xs font-bold text-muted active:bg-elevated"
-              >
-                <X className="h-3.5 w-3.5" />
-                Remove
-              </button>
-            </div>
-          ))
+            ))}
+          </div>
         )}
       </section>
 
       <Card className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <SectionTitle>Add food</SectionTitle>
-          <button
-            type="button"
-            onClick={() => setSheet({ food: null })}
-            className="flex h-9 items-center gap-1.5 rounded-full border border-accent px-3.5 text-xs font-extrabold text-accent active:opacity-70"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            My own
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setScan(true)}
+              className="flex h-9 items-center gap-1.5 rounded-full border border-line bg-bg px-3 text-xs font-extrabold active:opacity-70"
+            >
+              <ScanLine className="h-3.5 w-3.5" />
+              Scan
+              <span className="rounded-md bg-accent px-1.5 py-0.5 text-[9px] font-black text-accent-ink">PRO</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSheet({ food: null })}
+              className="flex h-9 items-center gap-1.5 rounded-full border border-accent px-3.5 text-xs font-extrabold text-accent active:opacity-70"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              My own
+            </button>
+          </div>
         </div>
         <label className="relative block">
           <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-muted" />
@@ -224,7 +262,7 @@ export const Nutrition: React.FC<NutritionProps> = ({ settings, onUpdateSettings
             </button>
           ))}
         </div>
-        {shown.length === 0 ? (
+        {matches.length === 0 ? (
           <div className="space-y-2 py-2 text-center">
             <p className="text-sm text-muted">Not in the list.</p>
             <button
@@ -236,37 +274,38 @@ export const Nutrition: React.FC<NutritionProps> = ({ settings, onUpdateSettings
             </button>
           </div>
         ) : (
-          <ul className="divide-y divide-line">
-            {shown.map((f) => (
-              <li key={f.name}>
-                <button
-                  type="button"
-                  onClick={() => setSheet({ food: f })}
-                  className="flex min-h-14 w-full items-center gap-3 py-2 text-left active:opacity-70"
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-bold">{f.name}</span>
-                    <span className="block font-mono text-[11px] text-muted">
-                      {f.serving} · {f.kcal} kcal
-                      {f.proteinG > 0 ? ` · ${f.proteinG} g protein` : ''}
-                    </span>
-                  </span>
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-bg text-accent">
-                    <Plus className="h-4 w-4" />
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        {!searching && !showAll && matches.length > FIRST_SHOWN && (
-          <button
-            type="button"
-            onClick={() => setShowAll(true)}
-            className="min-h-11 w-full rounded-2xl border border-line text-sm font-bold text-muted"
+          <div
+            ref={listRef}
+            onScroll={readEdges}
+            className="max-h-[308px] overflow-y-auto overscroll-contain [scrollbar-width:none]"
+            style={fadeMask(edges.top, edges.bottom)}
           >
-            Show all {matches.length}
-          </button>
+            <ul>
+              {matches.map((f) => (
+                <li key={f.name}>
+                  <button
+                    type="button"
+                    onClick={() => setSheet({ food: f })}
+                    className="flex min-h-14 w-full items-center gap-3 py-2 text-left active:opacity-70"
+                  >
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-bg text-xl" aria-hidden>
+                      {f.emoji}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-bold">{f.name}</span>
+                      <span className="block font-mono text-[11px] text-muted">
+                        {f.serving} · {f.kcal} kcal
+                        {f.proteinG > 0 ? ` · ${f.proteinG} g protein` : ''}
+                      </span>
+                    </span>
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-bg text-accent">
+                      <Plus className="h-4 w-4" />
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
         {recent.length > 0 && (
           <div className="space-y-2 pt-1">
@@ -286,6 +325,8 @@ export const Nutrition: React.FC<NutritionProps> = ({ settings, onUpdateSettings
           </div>
         )}
       </Card>
+
+      {scan && <ScanSoonSheet onClose={() => setScan(false)} />}
 
       {sheet && (
         <FoodSheet

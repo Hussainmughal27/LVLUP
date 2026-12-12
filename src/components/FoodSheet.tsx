@@ -3,6 +3,7 @@ import { Minus, Plus, X } from 'lucide-react';
 
 export interface FoodDraft {
   name: string;
+  emoji?: string;
   serving: string; // what one portion is, for example "1 plate"
   kcal: number; // per portion
   proteinG: number; // per portion
@@ -79,7 +80,10 @@ export const FoodSheet: React.FC<FoodSheetProps> = ({ food, initialName, onAdd, 
         <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-line" />
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="truncate text-xl font-extrabold">{custom && !name ? 'Your own food' : finalName}</h2>
+            <h2 className="truncate text-xl font-extrabold">
+              {food?.emoji ? `${food.emoji} ` : ''}
+              {custom && !name ? 'Your own food' : finalName}
+            </h2>
             {!custom && <p className="text-sm text-muted">1 portion = {food.serving || 'as you logged it'}</p>}
           </div>
           <button

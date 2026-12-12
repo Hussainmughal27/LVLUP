@@ -29,7 +29,7 @@ import { dailyTargets, dayTotals } from '../utils/nutrition';
 import { getLocalDateISO } from '../storage';
 import { downloadBackup } from '../utils/backup';
 import { computeStreak, flameTier } from '../utils/streak';
-import { t, tArray } from '../i18n';
+import { t } from '../i18n';
 import { UserSettings, WorkoutSession } from '../types/fitness';
 import {
   computeSessionVolumeKg,
@@ -44,7 +44,6 @@ import {
   isDeloadWeek,
   getTodayWeekdayKey,
   getWeekDates,
-  EXERCISES,
   PLAN,
   sessionLabel,
   toDisplayWeight,
@@ -59,7 +58,7 @@ interface HomeProps {
   onUpdateSettings: (patch: Partial<UserSettings>) => void;
 }
 
-const PREVIEW_COUNT = 4;
+const PREVIEW_COUNT = 3;
 
 function greetingKey(hour: number): string {
   if (hour < 12) return 'home.greetingMorning';
@@ -105,21 +104,21 @@ const Hero: React.FC<{ children: React.ReactNode; photo?: string; focus?: string
 
 const Shortcut: React.FC<{
   label: string;
-  sub: string;
+  sub?: string;
   Icon: React.FC<{ className?: string }>;
   onClick: () => void;
 }> = ({ label, sub, Icon, onClick }) => (
   <button
     type="button"
     onClick={onClick}
-    className="flex min-h-[92px] flex-col items-start justify-between rounded-2xl border border-line bg-surface p-3 text-left transition-transform active:scale-[0.97] active:bg-elevated"
+    className="flex min-h-[84px] flex-col items-start justify-between rounded-2xl border border-line bg-surface p-3 text-left transition-transform active:scale-[0.97] active:bg-elevated"
   >
     <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/15 text-accent">
       <Icon className="h-5 w-5" />
     </span>
     <span className="min-w-0 max-w-full">
       <span className="block truncate text-sm font-extrabold">{label}</span>
-      <span className="block truncate text-[11px] font-medium text-muted">{sub}</span>
+      {sub && <span className="block truncate text-[11px] font-medium text-muted">{sub}</span>}
     </span>
   </button>
 );
@@ -261,9 +260,6 @@ export const Home: React.FC<HomeProps> = ({
     navigate('/train');
   };
 
-  const restTips = tArray('today.restTips');
-  const tip = restTips[now.getDate() % Math.max(restTips.length, 1)] ?? '';
-
   return (
     <div className="space-y-4 px-4 pt-5 pb-28">
       {/* Brand, greeting and where you are in the program */}
@@ -305,7 +301,7 @@ export const Home: React.FC<HomeProps> = ({
           <div className="min-w-0 flex-1 space-y-3">
             <div>
               <p className="text-sm font-extrabold">You missed yesterday's workout</p>
-              <p className="text-xs text-muted">Were you sick? Sick days keep your streak safe.</p>
+              <p className="text-xs text-muted">Were you sick?</p>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <Button onClick={markYesterdaySick} className="min-h-11 px-3">
@@ -356,7 +352,6 @@ export const Home: React.FC<HomeProps> = ({
               <p className="text-sm text-muted">{t('home.restBody')}</p>
             </div>
           </div>
-          <p className="rounded-2xl bg-bg p-3.5 text-sm leading-relaxed">{tip}</p>
           <Button variant="secondary" full onClick={() => setPickerOpen(true)}>
             {t('home.trainAnyway')}
           </Button>
@@ -452,18 +447,17 @@ export const Home: React.FC<HomeProps> = ({
       <section className="grid grid-cols-3 gap-2.5" aria-label="Shortcuts">
         <Shortcut
           label="Program"
-          sub={settings.program ? settings.program.name : 'Built-in'}
           Icon={CalendarIcon}
           onClick={() => go('program')}
         />
-        <Shortcut label="Routines" sub="Ready made" Icon={RoutinesIcon} onClick={() => go('explore')} />
+        <Shortcut label="Routines" Icon={RoutinesIcon} onClick={() => go('explore')} />
         <Shortcut
           label="Calories"
           sub={targets ? `${eatenToday} / ${targets.kcal} kcal` : 'Log food'}
           Icon={FoodIcon}
           onClick={() => navigate('/nutrition')}
         />
-        <Shortcut label="Exercises" sub={`${EXERCISES.length} moves`} Icon={BarbellIcon} onClick={() => go('exercises')} />
+        <Shortcut label="Exercises" Icon={BarbellIcon} onClick={() => go('exercises')} />
         <Shortcut
           label="Progress"
           sub={`${completed.length} workouts`}
@@ -475,7 +469,6 @@ export const Home: React.FC<HomeProps> = ({
         />
         <Shortcut
           label="My gym"
-          sub={`${EXERCISES.length - settings.unavailableExercises.length} available`}
           Icon={GymIcon}
           onClick={() => {
             setProfileView('settings');

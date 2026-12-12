@@ -183,9 +183,7 @@ export const ThemeCard: React.FC = () => {
           ))}
         </div>
         {theme.surface === 'liquid' && (
-          <p className="mt-2 text-[11px] leading-snug text-muted">
-            Liquid needs a recent phone. If scrolling feels slow, switch to Glass.
-          </p>
+          <p className="mt-2 text-[11px] text-muted">Slow on an old phone? Use Glass.</p>
         )}
       </div>
 
@@ -256,9 +254,6 @@ export const ThemeCard: React.FC = () => {
           </div>
         )}
         {error && <p className="mt-2 text-xs font-semibold text-danger">{error}</p>}
-        <p className="mt-2 text-[11px] leading-snug text-muted">
-          Your photo stays on this phone. Pick a darker or calmer picture so text stays easy to read.
-        </p>
       </div>
     </Card>
   );

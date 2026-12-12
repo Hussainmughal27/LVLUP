@@ -20,8 +20,7 @@ interface RestViewProps {
 
 const GO_VISIBLE_MS = 3000;
 const URGENT_MS = 10000;
-const SWIPE_PX = 90;
-const WARN = '#fbbf24';
+const SWIPE_PX = 220; // long on purpose, so a stray hand never skips the rest
 const RADIUS = 100;
 const CIRC = 2 * Math.PI * RADIUS;
 
@@ -38,7 +37,7 @@ export const RestView: React.FC<RestViewProps> = ({
 }) => {
   const [remainingMs, setRemainingMs] = useState(() => Math.max(0, endAt - Date.now()));
   const continueRef = useRef(onContinue);
-  const touchY = useRef<number | null>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const lastBuzz = useRef<number | null>(null);
   useEffect(() => {
     continueRef.current = onContinue;
@@ -99,44 +98,39 @@ export const RestView: React.FC<RestViewProps> = ({
   const ss = String(totalSeconds % 60).padStart(2, '0');
   const fraction = totalMs > 0 ? Math.min(1, remainingMs / totalMs) : 0;
   const urgent = remainingMs > 0 && remainingMs <= URGENT_MS;
-  const ringColor = urgent ? WARN : 'var(--color-accent)';
 
   return (
     <>
       <div
         className="anim-page flex flex-col items-center px-4 pt-6 pb-40"
         onTouchStart={(e) => {
-          touchY.current = e.touches[0]?.clientY ?? null;
+          const t0 = e.touches[0];
+          touchStart.current = t0 ? { x: t0.clientX, y: t0.clientY } : null;
         }}
         onTouchEnd={(e) => {
-          const start = touchY.current;
-          touchY.current = null;
-          const end = e.changedTouches[0]?.clientY;
-          if (start !== null && end !== undefined && start - end > SWIPE_PX) onContinue();
+          const start = touchStart.current;
+          touchStart.current = null;
+          const end = e.changedTouches[0];
+          if (!start || !end) return;
+          const up = start.y - end.y;
+          if (up > SWIPE_PX && Math.abs(end.x - start.x) < up / 2) onContinue();
         }}
       >
-        <p className="text-xs font-bold tracking-wider text-muted uppercase">
-          {t('player.restTitle')} · {exerciseName}
-        </p>
+        <p className="text-xs font-bold tracking-wider text-muted uppercase">{t('player.restTitle')}</p>
 
         <div className="rest-ring-in relative mt-6 h-[260px] w-[260px]">
-          <svg
-            viewBox="0 0 240 240"
-            className={`h-full w-full -rotate-90 ${finishedNow ? 'rest-snap' : ''}`}
-            style={{ filter: `drop-shadow(0 0 ${urgent || finishedNow ? 14 : 8}px ${ringColor})` }}
-          >
+          <svg viewBox="0 0 240 240" className={`h-full w-full -rotate-90 ${finishedNow ? 'rest-snap' : ''}`}>
             <circle cx="120" cy="120" r={RADIUS} className="fill-none stroke-elevated" strokeWidth="12" />
             <circle
               cx="120"
               cy="120"
               r={RADIUS}
-              className="fill-none"
-              stroke={ringColor}
+              className="fill-none stroke-accent"
               strokeWidth="12"
               strokeLinecap="round"
               strokeDasharray={CIRC}
               strokeDashoffset={CIRC * (1 - (finishedNow ? 1 : fraction))}
-              style={{ transition: 'stroke-dashoffset 260ms linear, stroke 400ms ease' }}
+              style={{ transition: 'stroke-dashoffset 260ms linear' }}
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -146,7 +140,6 @@ export const RestView: React.FC<RestViewProps> = ({
               <span
                 key={totalSeconds}
                 className={`rest-digit font-mono text-6xl font-black tabular-nums ${urgent ? 'rest-pulse' : ''}`}
-                style={urgent ? { color: WARN } : undefined}
                 aria-live="off"
               >
                 {mm}:{ss}
@@ -184,7 +177,6 @@ export const RestView: React.FC<RestViewProps> = ({
           />
         )}
 
-        {!finishedNow && <p className="mt-5 text-[11px] font-semibold text-muted">Swipe up to skip the rest</p>}
       </div>
 
       <PlayerFooter>

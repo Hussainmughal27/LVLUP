@@ -35,10 +35,7 @@ export const ReminderCard: React.FC<ReminderCardProps> = ({ settings, onUpdate }
         <Bell className="h-5 w-5 text-accent" />
         <SectionTitle>Workout reminder</SectionTitle>
       </div>
-      <p className="text-sm leading-snug text-muted">
-        Pick a time. We make a repeating calendar event for your training days ({weekdays.map((i) => DAY_NAMES[i]).join(', ')}), with
-        an alarm 10 minutes before and at the start.
-      </p>
+      <p className="text-sm text-muted">Repeats on {weekdays.map((i) => DAY_NAMES[i]).join(', ')} in your calendar.</p>
       <label className="block">
         <span className="text-sm font-bold">Time</span>
         <input
@@ -54,14 +51,7 @@ export const ReminderCard: React.FC<ReminderCardProps> = ({ settings, onUpdate }
       <Button variant="secondary" full onClick={create} disabled={weekdays.length === 0}>
         Add to my calendar
       </Button>
-      {sent && (
-        <p className="text-xs font-semibold text-accent">
-          Open the downloaded file to add it. If you change your training days or the time, add it again and delete the old event.
-        </p>
-      )}
-      <p className="text-[11px] leading-snug text-muted">
-        Why a calendar file? A web app cannot ring on its own when it is closed. Your calendar can.
-      </p>
+      {sent && <p className="text-xs font-semibold text-accent">Open the downloaded file to add it.</p>}
     </Card>
   );
 };

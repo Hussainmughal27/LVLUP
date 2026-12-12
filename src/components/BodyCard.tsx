@@ -224,7 +224,7 @@ export const BodyCard: React.FC<BodyCardProps> = ({ settings, onUpdate }) => {
 
       {bmiValue !== null && (
         <p className="text-xs leading-snug text-muted">
-          Your BMI is {bmiLabel(bmiValue)}. It is only a rough guide and does not show muscle or body shape.
+          BMI is {bmiLabel(bmiValue)}. A rough guide only.
           {goalKg !== null && currentKg
             ? ` ${Math.abs(Math.round(toDisplayWeight(currentKg - goalKg, unit) * 10) / 10)} ${unit} ${currentKg > goalKg ? 'to lose' : currentKg < goalKg ? 'to gain' : 'away'} to reach your goal.`
             : ''}
@@ -268,7 +268,7 @@ export const BodyCard: React.FC<BodyCardProps> = ({ settings, onUpdate }) => {
             >
               <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-line" />
               <h2 className="text-xl font-extrabold">Log today</h2>
-              <p className="mt-1 text-xs text-muted">One entry a day. Saving again today replaces it.</p>
+              
 
               <p className="mt-4 text-sm font-bold">Weight ({unit})</p>
               <div className="mt-2 grid grid-cols-[3.5rem_1fr_3.5rem] gap-2">

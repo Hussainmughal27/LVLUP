@@ -113,7 +113,6 @@ export const SetView: React.FC<SetViewProps> = ({
     !set.done &&
     (prevSet.weightKg !== set.weightKg || prevSet.reps !== set.reps);
   const frames = exercise?.media?.frames ?? [];
-  const firstCue = exercise?.cues[0];
   const repKind = isTime ? 'seconds' : 'reps';
   const muscleText = exercise?.muscle.replace(/_/g, ' ');
   const doneSets = log.sets.map((x, i) => ({ x, i })).filter(({ x }) => x.done);
@@ -364,17 +363,6 @@ export const SetView: React.FC<SetViewProps> = ({
               </li>
             ))}
           </ul>
-        )}
-
-        {firstCue && (
-          <button
-            type="button"
-            onClick={onOpenDetail}
-            className="flex w-full items-start gap-2.5 rounded-2xl border border-line bg-surface p-3.5 text-left text-sm leading-snug"
-          >
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-            <span>{firstCue}</span>
-          </button>
         )}
 
         {clipCount > 0 && (

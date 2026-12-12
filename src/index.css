@@ -179,11 +179,11 @@
 }
 @keyframes rest-pulse {
   0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.07); }
+  50% { transform: scale(1.04); }
 }
 @keyframes rest-snap {
   0% { transform: rotate(-90deg) scale(1); }
-  35% { transform: rotate(-90deg) scale(1.07); }
+  35% { transform: rotate(-90deg) scale(1.03); }
   100% { transform: rotate(-90deg) scale(1); }
 }
 /* A little overshoot, like a spring settling. No fill-mode: it would trap fixed children. */
@@ -424,3 +424,7 @@
 :root[data-surface='liquid'][data-theme='light'] .btn-glass {
   border-color: rgb(255 255 255 / 0.85);
 }
+
+
+/* ---------- Finishing touches ---------- */
+h1, h2 { letter-spacing: -0.02em; }

@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { CheckCircle2, Share2 } from 'lucide-react';
 import { t } from '../i18n';
 import { Tone, WeightUnit, WorkoutSession } from '../types/fitness';
 import { pickMessage } from '../utils/messages';
@@ -7,6 +7,7 @@ import { SpokenText } from '../components/SpokenText';
 import { sessionName } from '../utils/sessionName';
 import { XPEarnedCard } from '../components/XPEarnedCard';
 import { AwardResult } from '../utils/progression';
+import { shareWorkout } from '../utils/shareWorkout';
 import {
   computeSessionVolumeKg,
   countDoneSets,
@@ -42,6 +43,16 @@ export const FinishSummary: React.FC<FinishSummaryProps> = ({
       }),
     [tone, displayName, session]
   );
+
+  const [shareNote, setShareNote] = useState('');
+  const onShare = async () => {
+    try {
+      const result = await shareWorkout(session, weightUnit);
+      setShareNote(result === 'saved' ? 'Picture saved to your downloads.' : '');
+    } catch {
+      setShareNote('Could not make the picture.');
+    }
+  };
 
   const { done: doneSets } = countDoneSets(session);
   const volumeKg = computeSessionVolumeKg(session);
@@ -145,6 +156,16 @@ export const FinishSummary: React.FC<FinishSummaryProps> = ({
           );
         })}
       </section>
+
+      <button
+        type="button"
+        onClick={onShare}
+        className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border border-line bg-surface text-sm font-extrabold active:opacity-80"
+      >
+        <Share2 className="h-4 w-4" />
+        Share this workout
+      </button>
+      {shareNote && <p className="text-center text-xs font-semibold text-muted">{shareNote}</p>}
 
       <button
         type="button"

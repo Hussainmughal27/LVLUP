@@ -112,8 +112,8 @@ export const RestView: React.FC<RestViewProps> = ({
           touchStart.current = null;
           const end = e.changedTouches[0];
           if (!start || !end) return;
-          const up = start.y - end.y;
-          if (up > SWIPE_PX && Math.abs(end.x - start.x) < up / 2) onContinue();
+          const up = start.y - end.clientY;
+          if (up > SWIPE_PX && Math.abs(end.clientX - start.x) < up / 2) onContinue();
         }}
       >
         <p className="text-xs font-bold tracking-wider text-muted uppercase">{t('player.restTitle')}</p>
